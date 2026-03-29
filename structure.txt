@@ -1,0 +1,584 @@
+Folder PATH listing
+Volume serial number is 5225-6292
+C:.
+¦   .gitignore
+¦   README.md
+¦   requirements.txt
+¦   structure.txt
+¦   yolov8n.pt
+¦   
++---data
+¦   +---dataset
+¦   ¦   ¦   data.yaml
+¦   ¦   ¦   README.roboflow.txt
+¦   ¦   ¦   
+¦   ¦   +---train
+¦   ¦       ¦   labels.cache
+¦   ¦       ¦   
+¦   ¦       +---images
+¦   ¦       ¦       Screenshot (1)_png.rf.Zq1kdRJstMl75fdRCPTm.png
+¦   ¦       ¦       Screenshot (10)_png.rf.8ZS2Q9ZAvtfnIB8y1u9R.png
+¦   ¦       ¦       Screenshot (11)_png.rf.Kk1M3JQPdWa4JzHCak0a.png
+¦   ¦       ¦       Screenshot (12)_png.rf.14wbSzaUJM2ztyruYrFB.png
+¦   ¦       ¦       Screenshot (13)_png.rf.P3VSba6auRiLgjdHutyB.png
+¦   ¦       ¦       Screenshot (14)_png.rf.AgpcqgoITSmooCkFXz24.png
+¦   ¦       ¦       Screenshot (15)_png.rf.6pdQutb3Z0wbQdsk9eHa.png
+¦   ¦       ¦       Screenshot (16)_png.rf.ag72lrvzBg2Df8ElARW6.png
+¦   ¦       ¦       Screenshot (17)_png.rf.pN2P1YkomWT5gP1bCd5H.png
+¦   ¦       ¦       Screenshot (18)_png.rf.rAb9jePEwYCbHBEhWCwL.png
+¦   ¦       ¦       Screenshot (19)_png.rf.iwyv26UxF9qrQMbj0F03.png
+¦   ¦       ¦       Screenshot (2)_png.rf.L66cmaAJfl3uF7qj7IaI.png
+¦   ¦       ¦       Screenshot (20)_png.rf.RZWe7dBfEDUgSzIW6pcK.png
+¦   ¦       ¦       Screenshot (21)_png.rf.72pdqwXTHyqQMzUa1lfl.png
+¦   ¦       ¦       Screenshot (22)_png.rf.zXKFvcnR8TYW7SKODtqT.png
+¦   ¦       ¦       Screenshot (23)_png.rf.qhft3pH6BfMCID5motSs.png
+¦   ¦       ¦       Screenshot (24)_png.rf.OK1GXNKcGFjw4KJJ8i0k.png
+¦   ¦       ¦       Screenshot (25)_png.rf.xgp5O7d0bYGu4WCyuI9p.png
+¦   ¦       ¦       Screenshot (26)_png.rf.s4Gyb7kbog5wpMa9ciu8.png
+¦   ¦       ¦       Screenshot (27)_png.rf.JnhQmrtyWchYpXd7PARV.png
+¦   ¦       ¦       Screenshot (28)_png.rf.j9Jsz3DFOSYB0isX7D5t.png
+¦   ¦       ¦       Screenshot (29)_png.rf.nNSWtecd9r0Ew7eI5zJy.png
+¦   ¦       ¦       Screenshot (3)_png.rf.GPKRQsGlTBmuzv3ERitA.png
+¦   ¦       ¦       Screenshot (4)_png.rf.KCAw5I8Q68fDipro6eXw.png
+¦   ¦       ¦       Screenshot (5)_png.rf.qtRYHWKVprYCjrWkmW93.png
+¦   ¦       ¦       Screenshot (6)_png.rf.CtyvLptcgg15YD3VY5ZW.png
+¦   ¦       ¦       Screenshot (7)_png.rf.HLkOXagbkIegt4W1Po0w.png
+¦   ¦       ¦       Screenshot (8)_png.rf.M7Sdo9auR3qgVmYC0r9d.png
+¦   ¦       ¦       Screenshot (9)_png.rf.pfbBvJ4PxDOJCEjQodbF.png
+¦   ¦       ¦       
+¦   ¦       +---labels
+¦   ¦               Screenshot (1)_png.rf.Zq1kdRJstMl75fdRCPTm.txt
+¦   ¦               Screenshot (10)_png.rf.8ZS2Q9ZAvtfnIB8y1u9R.txt
+¦   ¦               Screenshot (11)_png.rf.Kk1M3JQPdWa4JzHCak0a.txt
+¦   ¦               Screenshot (12)_png.rf.14wbSzaUJM2ztyruYrFB.txt
+¦   ¦               Screenshot (13)_png.rf.P3VSba6auRiLgjdHutyB.txt
+¦   ¦               Screenshot (14)_png.rf.AgpcqgoITSmooCkFXz24.txt
+¦   ¦               Screenshot (15)_png.rf.6pdQutb3Z0wbQdsk9eHa.txt
+¦   ¦               Screenshot (16)_png.rf.ag72lrvzBg2Df8ElARW6.txt
+¦   ¦               Screenshot (17)_png.rf.pN2P1YkomWT5gP1bCd5H.txt
+¦   ¦               Screenshot (18)_png.rf.rAb9jePEwYCbHBEhWCwL.txt
+¦   ¦               Screenshot (19)_png.rf.iwyv26UxF9qrQMbj0F03.txt
+¦   ¦               Screenshot (2)_png.rf.L66cmaAJfl3uF7qj7IaI.txt
+¦   ¦               Screenshot (20)_png.rf.RZWe7dBfEDUgSzIW6pcK.txt
+¦   ¦               Screenshot (21)_png.rf.72pdqwXTHyqQMzUa1lfl.txt
+¦   ¦               Screenshot (22)_png.rf.zXKFvcnR8TYW7SKODtqT.txt
+¦   ¦               Screenshot (23)_png.rf.qhft3pH6BfMCID5motSs.txt
+¦   ¦               Screenshot (24)_png.rf.OK1GXNKcGFjw4KJJ8i0k.txt
+¦   ¦               Screenshot (25)_png.rf.xgp5O7d0bYGu4WCyuI9p.txt
+¦   ¦               Screenshot (26)_png.rf.s4Gyb7kbog5wpMa9ciu8.txt
+¦   ¦               Screenshot (27)_png.rf.JnhQmrtyWchYpXd7PARV.txt
+¦   ¦               Screenshot (28)_png.rf.j9Jsz3DFOSYB0isX7D5t.txt
+¦   ¦               Screenshot (29)_png.rf.nNSWtecd9r0Ew7eI5zJy.txt
+¦   ¦               Screenshot (3)_png.rf.GPKRQsGlTBmuzv3ERitA.txt
+¦   ¦               Screenshot (4)_png.rf.KCAw5I8Q68fDipro6eXw.txt
+¦   ¦               Screenshot (5)_png.rf.qtRYHWKVprYCjrWkmW93.txt
+¦   ¦               Screenshot (6)_png.rf.CtyvLptcgg15YD3VY5ZW.txt
+¦   ¦               Screenshot (7)_png.rf.HLkOXagbkIegt4W1Po0w.txt
+¦   ¦               Screenshot (8)_png.rf.M7Sdo9auR3qgVmYC0r9d.txt
+¦   ¦               Screenshot (9)_png.rf.pfbBvJ4PxDOJCEjQodbF.txt
+¦   ¦               
+¦   +---processed
+¦   +---raw
+¦           pool.mp4
+¦           pool1.mp4
+¦           
++---frames
+¦       frame_1.jpg
+¦       frame_10.jpg
+¦       frame_100.jpg
+¦       frame_101.jpg
+¦       frame_102.jpg
+¦       frame_104.jpg
+¦       frame_105.jpg
+¦       frame_106.jpg
+¦       frame_107.jpg
+¦       frame_11.jpg
+¦       frame_110.jpg
+¦       frame_111.jpg
+¦       frame_112.jpg
+¦       frame_113.jpg
+¦       frame_114.jpg
+¦       frame_115.jpg
+¦       frame_116.jpg
+¦       frame_117.jpg
+¦       frame_118.jpg
+¦       frame_119.jpg
+¦       frame_12.jpg
+¦       frame_120.jpg
+¦       frame_121.jpg
+¦       frame_13.jpg
+¦       frame_130.jpg
+¦       frame_131.jpg
+¦       frame_132.jpg
+¦       frame_133.jpg
+¦       frame_134.jpg
+¦       frame_135.jpg
+¦       frame_136.jpg
+¦       frame_137.jpg
+¦       frame_138.jpg
+¦       frame_139.jpg
+¦       frame_14.jpg
+¦       frame_140.jpg
+¦       frame_141.jpg
+¦       frame_142.jpg
+¦       frame_144.jpg
+¦       frame_145.jpg
+¦       frame_147.jpg
+¦       frame_148.jpg
+¦       frame_149.jpg
+¦       frame_15.jpg
+¦       frame_150.jpg
+¦       frame_151.jpg
+¦       frame_152.jpg
+¦       frame_153.jpg
+¦       frame_154.jpg
+¦       frame_157.jpg
+¦       frame_159.jpg
+¦       frame_16.jpg
+¦       frame_160.jpg
+¦       frame_161.jpg
+¦       frame_162.jpg
+¦       frame_163.jpg
+¦       frame_164.jpg
+¦       frame_165.jpg
+¦       frame_166.jpg
+¦       frame_167.jpg
+¦       frame_168.jpg
+¦       frame_17.jpg
+¦       frame_170.jpg
+¦       frame_171.jpg
+¦       frame_172.jpg
+¦       frame_173.jpg
+¦       frame_174.jpg
+¦       frame_175.jpg
+¦       frame_177.jpg
+¦       frame_179.jpg
+¦       frame_18.jpg
+¦       frame_181.jpg
+¦       frame_184.jpg
+¦       frame_185.jpg
+¦       frame_186.jpg
+¦       frame_187.jpg
+¦       frame_188.jpg
+¦       frame_19.jpg
+¦       frame_190.jpg
+¦       frame_192.jpg
+¦       frame_193.jpg
+¦       frame_194.jpg
+¦       frame_195.jpg
+¦       frame_197.jpg
+¦       frame_198.jpg
+¦       frame_199.jpg
+¦       frame_2.jpg
+¦       frame_20.jpg
+¦       frame_200.jpg
+¦       frame_201.jpg
+¦       frame_202.jpg
+¦       frame_203.jpg
+¦       frame_204.jpg
+¦       frame_205.jpg
+¦       frame_206.jpg
+¦       frame_207.jpg
+¦       frame_21.jpg
+¦       frame_215.jpg
+¦       frame_216.jpg
+¦       frame_217.jpg
+¦       frame_219.jpg
+¦       frame_22.jpg
+¦       frame_221.jpg
+¦       frame_222.jpg
+¦       frame_223.jpg
+¦       frame_224.jpg
+¦       frame_225.jpg
+¦       frame_226.jpg
+¦       frame_227.jpg
+¦       frame_228.jpg
+¦       frame_229.jpg
+¦       frame_23.jpg
+¦       frame_230.jpg
+¦       frame_231.jpg
+¦       frame_235.jpg
+¦       frame_236.jpg
+¦       frame_237.jpg
+¦       frame_239.jpg
+¦       frame_24.jpg
+¦       frame_240.jpg
+¦       frame_241.jpg
+¦       frame_244.jpg
+¦       frame_246.jpg
+¦       frame_247.jpg
+¦       frame_248.jpg
+¦       frame_249.jpg
+¦       frame_25.jpg
+¦       frame_250.jpg
+¦       frame_252.jpg
+¦       frame_254.jpg
+¦       frame_255.jpg
+¦       frame_258.jpg
+¦       frame_259.jpg
+¦       frame_26.jpg
+¦       frame_260.jpg
+¦       frame_261.jpg
+¦       frame_263.jpg
+¦       frame_264.jpg
+¦       frame_265.jpg
+¦       frame_266.jpg
+¦       frame_267.jpg
+¦       frame_268.jpg
+¦       frame_269.jpg
+¦       frame_27.jpg
+¦       frame_270.jpg
+¦       frame_271.jpg
+¦       frame_272.jpg
+¦       frame_273.jpg
+¦       frame_277.jpg
+¦       frame_278.jpg
+¦       frame_279.jpg
+¦       frame_28.jpg
+¦       frame_280.jpg
+¦       frame_282.jpg
+¦       frame_283.jpg
+¦       frame_285.jpg
+¦       frame_287.jpg
+¦       frame_288.jpg
+¦       frame_289.jpg
+¦       frame_29.jpg
+¦       frame_290.jpg
+¦       frame_292.jpg
+¦       frame_294.jpg
+¦       frame_298.jpg
+¦       frame_30.jpg
+¦       frame_300.jpg
+¦       frame_301.jpg
+¦       frame_302.jpg
+¦       frame_303.jpg
+¦       frame_304.jpg
+¦       frame_305.jpg
+¦       frame_306.jpg
+¦       frame_307.jpg
+¦       frame_308.jpg
+¦       frame_309.jpg
+¦       frame_31.jpg
+¦       frame_310.jpg
+¦       frame_311.jpg
+¦       frame_312.jpg
+¦       frame_314.jpg
+¦       frame_315.jpg
+¦       frame_316.jpg
+¦       frame_317.jpg
+¦       frame_319.jpg
+¦       frame_32.jpg
+¦       frame_320.jpg
+¦       frame_321.jpg
+¦       frame_322.jpg
+¦       frame_323.jpg
+¦       frame_324.jpg
+¦       frame_325.jpg
+¦       frame_328.jpg
+¦       frame_33.jpg
+¦       frame_330.jpg
+¦       frame_331.jpg
+¦       frame_332.jpg
+¦       frame_333.jpg
+¦       frame_334.jpg
+¦       frame_335.jpg
+¦       frame_336.jpg
+¦       frame_337.jpg
+¦       frame_339.jpg
+¦       frame_34.jpg
+¦       frame_342.jpg
+¦       frame_343.jpg
+¦       frame_344.jpg
+¦       frame_345.jpg
+¦       frame_346.jpg
+¦       frame_347.jpg
+¦       frame_348.jpg
+¦       frame_349.jpg
+¦       frame_35.jpg
+¦       frame_350.jpg
+¦       frame_351.jpg
+¦       frame_352.jpg
+¦       frame_353.jpg
+¦       frame_354.jpg
+¦       frame_355.jpg
+¦       frame_356.jpg
+¦       frame_357.jpg
+¦       frame_358.jpg
+¦       frame_359.jpg
+¦       frame_36.jpg
+¦       frame_360.jpg
+¦       frame_365.jpg
+¦       frame_366.jpg
+¦       frame_368.jpg
+¦       frame_369.jpg
+¦       frame_371.jpg
+¦       frame_372.jpg
+¦       frame_373.jpg
+¦       frame_374.jpg
+¦       frame_377.jpg
+¦       frame_379.jpg
+¦       frame_38.jpg
+¦       frame_380.jpg
+¦       frame_381.jpg
+¦       frame_382.jpg
+¦       frame_383.jpg
+¦       frame_384.jpg
+¦       frame_385.jpg
+¦       frame_387.jpg
+¦       frame_388.jpg
+¦       frame_389.jpg
+¦       frame_39.jpg
+¦       frame_395.jpg
+¦       frame_396.jpg
+¦       frame_398.jpg
+¦       frame_399.jpg
+¦       frame_4.jpg
+¦       frame_40.jpg
+¦       frame_400.jpg
+¦       frame_402.jpg
+¦       frame_406.jpg
+¦       frame_407.jpg
+¦       frame_408.jpg
+¦       frame_409.jpg
+¦       frame_41.jpg
+¦       frame_410.jpg
+¦       frame_411.jpg
+¦       frame_412.jpg
+¦       frame_413.jpg
+¦       frame_414.jpg
+¦       frame_415.jpg
+¦       frame_417.jpg
+¦       frame_418.jpg
+¦       frame_419.jpg
+¦       frame_42.jpg
+¦       frame_421.jpg
+¦       frame_422.jpg
+¦       frame_423.jpg
+¦       frame_424.jpg
+¦       frame_425.jpg
+¦       frame_427.jpg
+¦       frame_43.jpg
+¦       frame_430.jpg
+¦       frame_432.jpg
+¦       frame_433.jpg
+¦       frame_434.jpg
+¦       frame_435.jpg
+¦       frame_436.jpg
+¦       frame_437.jpg
+¦       frame_44.jpg
+¦       frame_440.jpg
+¦       frame_441.jpg
+¦       frame_442.jpg
+¦       frame_444.jpg
+¦       frame_445.jpg
+¦       frame_446.jpg
+¦       frame_45.jpg
+¦       frame_450.jpg
+¦       frame_451.jpg
+¦       frame_452.jpg
+¦       frame_453.jpg
+¦       frame_454.jpg
+¦       frame_455.jpg
+¦       frame_456.jpg
+¦       frame_457.jpg
+¦       frame_458.jpg
+¦       frame_459.jpg
+¦       frame_46.jpg
+¦       frame_460.jpg
+¦       frame_461.jpg
+¦       frame_462.jpg
+¦       frame_463.jpg
+¦       frame_464.jpg
+¦       frame_465.jpg
+¦       frame_466.jpg
+¦       frame_467.jpg
+¦       frame_468.jpg
+¦       frame_469.jpg
+¦       frame_47.jpg
+¦       frame_470.jpg
+¦       frame_471.jpg
+¦       frame_473.jpg
+¦       frame_475.jpg
+¦       frame_479.jpg
+¦       frame_48.jpg
+¦       frame_481.jpg
+¦       frame_482.jpg
+¦       frame_487.jpg
+¦       frame_489.jpg
+¦       frame_490.jpg
+¦       frame_492.jpg
+¦       frame_496.jpg
+¦       frame_498.jpg
+¦       frame_5.jpg
+¦       frame_500.jpg
+¦       frame_501.jpg
+¦       frame_502.jpg
+¦       frame_503.jpg
+¦       frame_505.jpg
+¦       frame_506.jpg
+¦       frame_508.jpg
+¦       frame_509.jpg
+¦       frame_51.jpg
+¦       frame_511.jpg
+¦       frame_513.jpg
+¦       frame_514.jpg
+¦       frame_517.jpg
+¦       frame_519.jpg
+¦       frame_52.jpg
+¦       frame_522.jpg
+¦       frame_523.jpg
+¦       frame_525.jpg
+¦       frame_527.jpg
+¦       frame_53.jpg
+¦       frame_531.jpg
+¦       frame_532.jpg
+¦       frame_537.jpg
+¦       frame_538.jpg
+¦       frame_54.jpg
+¦       frame_540.jpg
+¦       frame_541.jpg
+¦       frame_542.jpg
+¦       frame_543.jpg
+¦       frame_544.jpg
+¦       frame_545.jpg
+¦       frame_546.jpg
+¦       frame_547.jpg
+¦       frame_548.jpg
+¦       frame_549.jpg
+¦       frame_55.jpg
+¦       frame_550.jpg
+¦       frame_551.jpg
+¦       frame_552.jpg
+¦       frame_553.jpg
+¦       frame_56.jpg
+¦       frame_57.jpg
+¦       frame_58.jpg
+¦       frame_6.jpg
+¦       frame_60.jpg
+¦       frame_61.jpg
+¦       frame_62.jpg
+¦       frame_63.jpg
+¦       frame_64.jpg
+¦       frame_65.jpg
+¦       frame_66.jpg
+¦       frame_67.jpg
+¦       frame_68.jpg
+¦       frame_69.jpg
+¦       frame_7.jpg
+¦       frame_73.jpg
+¦       frame_74.jpg
+¦       frame_75.jpg
+¦       frame_76.jpg
+¦       frame_77.jpg
+¦       frame_78.jpg
+¦       frame_79.jpg
+¦       frame_8.jpg
+¦       frame_81.jpg
+¦       frame_82.jpg
+¦       frame_83.jpg
+¦       frame_84.jpg
+¦       frame_85.jpg
+¦       frame_86.jpg
+¦       frame_87.jpg
+¦       frame_88.jpg
+¦       frame_89.jpg
+¦       frame_9.jpg
+¦       frame_90.jpg
+¦       frame_91.jpg
+¦       frame_94.jpg
+¦       frame_95.jpg
+¦       frame_97.jpg
+¦       frame_98.jpg
+¦       frame_99.jpg
+¦       
++---notebooks
++---outputs
+¦   +---logs
+¦   ¦       detections.csv
+¦   ¦       
+¦   +---reports
+¦   +---videos
++---runs
+¦   +---detect
+¦       +---train
+¦       ¦   ¦   args.yaml
+¦       ¦   ¦   
+¦       ¦   +---weights
+¦       +---train2
+¦           ¦   args.yaml
+¦           ¦   BoxF1_curve.png
+¦           ¦   BoxPR_curve.png
+¦           ¦   BoxP_curve.png
+¦           ¦   BoxR_curve.png
+¦           ¦   confusion_matrix.png
+¦           ¦   confusion_matrix_normalized.png
+¦           ¦   labels.jpg
+¦           ¦   results.csv
+¦           ¦   results.png
+¦           ¦   train_batch0.jpg
+¦           ¦   train_batch1.jpg
+¦           ¦   train_batch2.jpg
+¦           ¦   train_batch80.jpg
+¦           ¦   train_batch81.jpg
+¦           ¦   train_batch82.jpg
+¦           ¦   val_batch0_labels.jpg
+¦           ¦   val_batch0_pred.jpg
+¦           ¦   
+¦           +---weights
+¦                   best.pt
+¦                   last.pt
+¦                   
++---src
+¦   ¦   main.py
+¦   ¦   
+¦   +---core
+¦   ¦   ¦   config.py
+¦   ¦   ¦   pipeline.py
+¦   ¦   ¦   
+¦   ¦   +---__pycache__
+¦   ¦           pipeline.cpython-311.pyc
+¦   ¦           
+¦   +---detection
+¦   ¦   ¦   ball_detection.py
+¦   ¦   ¦   extract.py
+¦   ¦   ¦   table_detection.py
+¦   ¦   ¦   yolo_detector.py
+¦   ¦   ¦   
+¦   ¦   +---__pycache__
+¦   ¦           ball_detection.cpython-311.pyc
+¦   ¦           yolo_detector.cpython-311.pyc
+¦   ¦           
+¦   +---features
+¦   ¦       game_metrics.py
+¦   ¦       shot_features.py
+¦   ¦       
+¦   +---preprocessing
+¦   ¦   ¦   scene_detection.py
+¦   ¦   ¦   segmentation.py
+¦   ¦   ¦   
+¦   ¦   +---__pycache__
+¦   ¦           scene_detection.cpython-311.pyc
+¦   ¦           
+¦   +---ranking
+¦   ¦       rule_based.py
+¦   ¦       scoring.py
+¦   ¦       
+¦   +---tracking
+¦   ¦   ¦   ball_tracker.py
+¦   ¦   ¦   ball_tracking.py
+¦   ¦   ¦   trajectory.py
+¦   ¦   ¦   
+¦   ¦   +---__pycache__
+¦   ¦           ball_tracker.cpython-311.pyc
+¦   ¦           
+¦   +---utils
+¦   ¦   ¦   video_utils.py
+¦   ¦   ¦   
+¦   ¦   +---__pycache__
+¦   ¦           video_utils.cpython-311.pyc
+¦   ¦           
+¦   +---visualization
+¦           draw_paths.py
+¦           overlay_stats.py
+¦           
++---tests

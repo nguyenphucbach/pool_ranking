@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['ball', 'cue', 'cueball']
+
+roboflow:
+  workspace: bachs-workspace-zkcgg
+  project: ball-cue-detection
+  version: 4
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/bachs-workspace-zkcgg/ball-cue-detection/dataset/4
