@@ -1,20 +1,7 @@
-# Python
+data/
+runs/
+*.pt
+*.mp4
+*.avi
 __pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-.env
-*.egg-info/
-.pytest_cache/
-
-# Large media (exceeds GitHub file size limits; use Git LFS or external storage)
-data/raw/*.mp4
-data/raw/*.avi
-data/raw/*.mov
-
-# IDE / OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
+*.pyc
