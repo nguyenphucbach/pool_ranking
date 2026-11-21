@@ -8,7 +8,7 @@ class RackDetector:
     def __init__(self) -> None:
         self.confirm_frames = 15
         self.spread_multiplier = 12.0  # max cluster size, in ball radii
-        self.min_ball_count = 10
+        self.min_ball_count = 6  # YOLO separates only ~7 balls of a tight 9-ball rack; all object balls must be in the cluster
         self.reset()
 
     def reset(self) -> None:

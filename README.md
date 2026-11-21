@@ -25,6 +25,7 @@ Options:
 | `--model` | `runs/detect/train6/weights/best.pt` | YOLO weights |
 | `--stride` | `2` | Process 1 of every N frames |
 | `--scale` | `0.8` | Display window scale |
+| `--view` | `end` | Camera position: `end` = behind a short rail (long rails run into the image), `side` = side/broadcast view. Wrong value puts the side pockets on the wrong rails. |
 
 With `make`: `make install`, `make run VIDEO=path/to/video.mp4`, `make check`.
 
@@ -42,34 +43,34 @@ Unit tests in `tests/` cover each `game/` module, the table mapper and the track
 | Overlay | Meaning |
 |---------|---------|
 | Green quad | Table area you clicked |
-| Box per ball | White = cue ball, green = object ball; gray = ball not moving during a shot |
+| Box per ball | Tracked balls (a still ball briefly missed by YOLO keeps its box). White = cue ball, green = object ball; gray = ball not moving during a shot |
 | Thick green box | Active cue stick (closest to the cue ball) |
 | ID label | Shown only on moving balls (`CUE n` for the cue ball) |
 | Yellow line | Cue ball path in the current shot |
 | Red line | Target ball path (closest ball to the cue ball at strike time) |
 | `SHOT: IDLE/ACTIVE` | Shot state |
 | `CUE STRIKE` | Strike just detected |
-| Top right | Balls on table / potted count |
+| Top right | Balls on table (cue ball included) / potted. 9-ball: the two always add up to 10 |
 
 Every 5th processed frame is appended to `outputs/logs/detections.csv` as `frame_id, ball_id, x, y, label` (table coordinates, 1000x500).
 
 ## How it works
 
 ```
-frame ─► YOLODetector ─► filter + map to table (TableMapper) ─► BallTracker ─► IDStabilizer ─► game logic ─► overlay / CSV
+frame ─► YOLODetector ─► filter + map to table (TableMapper) ─► BallTracker ─► game logic ─► overlay / CSV
 ```
 
-- **Coordinates.** Detection happens in image pixels. Ball centers are mapped through a homography (from your 4 clicks) into a fixed **1000x500 table space**; all tracking and game logic run there, and points are mapped back only for drawing.
-- **Detection** (`detection/yolo_detector.py`). One YOLOv8 model with 3 classes: `ball`, `cue` (stick), `cueball`. Inference on a half-size frame. The pipeline keeps balls with confidence ≥ 0.5, box size 8–60 px, and center inside the table.
-- **Tracking** (`tracking/ball_tracker.py`). Greedy matching on a cost of distance, hue-histogram difference (Bhattacharyya), motion prediction error, distance to a static anchor, and confidence. Balls that stay still for 10 frames are *identity-locked* (nearest detection only). Lost balls can be revived by color (recent history) or by position + color (lost buffer). After a scene cut the tracker freezes re-ID for 15 frames.
-- **ID smoothing** (`tracking/id_stabilizer.py`). Majority vote over the last 10 raw IDs per spatial slot removes brief ID swaps.
+- **Coordinates.** Detection happens in image pixels. Ball centers are mapped through a homography (from your 4 clicks) into a fixed **1000x500 table space** whose long side is always the table's long side (`--view` says which image rails are the long ones); all tracking and game logic run there, and points are mapped back only for drawing.
+- **Detection** (`detection/yolo_detector.py`). One YOLOv8 model with 3 classes: `ball`, `cue` (stick), `cueball`. Inference on the full frame at `imgsz` 960. The pipeline keeps balls with confidence ≥ 0.5, box size 8–60 px, and center inside the table.
+- **Tracking** (`tracking/ball_tracker.py`). Greedy matching on a cost of distance, hue-histogram difference (Bhattacharyya), motion prediction error, distance to a static anchor, and confidence. Balls that stay still for 10 frames are *identity-locked* (nearest detection only). Lost balls can be revived by color (recent history) or by position + color (lost buffer). A still ball missed for up to 3 frames is still reported (`coast_frames`). After a scene cut the tracker freezes re-ID for 15 frames.
 - **Game logic** (`game/`, wired together in `core/pipeline.py`):
   - *Scale*: thresholds are derived each frame from the mean ball radius in table px, so zoom does not matter.
   - *Shot state*: IDLE→ACTIVE when the fastest ball exceeds an adaptive noise threshold; camera pans are removed by subtracting the mean flow when all balls move alike; ACTIVE→IDLE after 15 still frames.
   - *Cue strike*: cue ball speed spike, or active stick touching/near the cue ball with a small nudge.
   - *Target ball*: closest object ball to the cue ball at strike time.
-  - *Pots*: a ball lingering deep in a pocket zone, or vanishing near a pocket while moving toward it; undone if it reappears at the same spot within 3 s.
-  - *New rack*: 10+ still balls packed together for 15 frames resets pot counts.
+  - *Pots*: a ball lingering deep in a pocket zone, or vanishing while rolling toward a pocket within ~12 ball radii of it (fast balls blur out before the pocket); undone if it reappears at the same spot within 3 s.
+  - *Ball count* (`game/count.py`, 9-ball): on table (cue included) + potted = 10, always. Pots come from the rules above; when no shot is running and the balls seen or hidden hold steady for ~2 s but disagree with 10 - potted, potted is corrected: more balls means a false pot (always fixed); fewer balls means a missed pot, fixed only in the first steady stretch after a shot (balls leave the table only in a shot, so two touching balls seen as one between shots do not count as a pot). A hidden ball counts while its last spot is covered (a player or cue in front of the camera) and stops once that spot shows bare cloth again (`game/cloth.py`).
+  - *New rack*: all object balls (at least 6 seen) still and packed together for 15 frames resets pot counts.
   - *Scene cut*: large frame difference resets cue, target, occlusion and shot state.
 
 ## Project layout
@@ -85,6 +86,8 @@ pool-ranking/
 │   │   ├── cue.py                  # cue stick, cue ball path, strike detection
 │   │   ├── motion.py               # per-ball step and velocity
 │   │   ├── pots.py                 # occlusion / pocket-zone pots, undo, ball count
+│   │   ├── cloth.py                # bare-cloth check (hidden vs gone)
+│   │   ├── count.py                # 9-ball count: on table + potted = 10
 │   │   ├── rack.py                 # new rack detection
 │   │   ├── shot.py                 # shot state machine (IDLE / ACTIVE)
 │   │   ├── target.py               # target ball after a strike
@@ -92,8 +95,7 @@ pool-ranking/
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
 │   └── tracking/
-│       ├── ball_tracker.py         # ID assignment
-│       └── id_stabilizer.py        # ID smoothing
+│       └── ball_tracker.py         # ID assignment
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
 ├── tests/                          # pytest unit tests
 ├── requirements.txt
