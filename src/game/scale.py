@@ -10,6 +10,7 @@ class TableScale:
         self.contact_distance = 25.0
         self.motion_jitter = 1.8
         self.pocket_radius = 54.0
+        self.pocket_reach_px = 144.0  # a fast ball heading at a pocket may vanish this far out (blur)
         self.pocket_outer_radius_px = 52.0
         self.pocket_inner_radius_px = 30.0
         self.pocket_still_speed_px = 2.0
@@ -35,6 +36,7 @@ class TableScale:
         self.contact_distance = r * 2.2
         self.motion_jitter = r * 0.15
         self.pocket_radius = r * 4.5
+        self.pocket_reach_px = r * 12.0
         self.pocket_outer_radius_px = self.pocket_radius
         self.pocket_inner_radius_px = self.pocket_radius * (30.0 / 52.0)
         self.pocket_still_speed_px = max(self.motion_jitter * 1.5, 0.3)

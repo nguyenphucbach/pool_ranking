@@ -4,6 +4,8 @@ from game.pots import PotDetector, nearest_pocket
 from game.rack import RackDetector
 
 FAR = (9, 500.0, 250.0, "ball")  # a ball that never moves, mid-table
+BARE = lambda tx, ty: True  # noqa: E731  every spot shows cloth
+COVERED = lambda tx, ty: False  # noqa: E731  every spot is covered (e.g. a player in front)
 
 
 class Table:
@@ -51,6 +53,34 @@ def test_occlusion_pot(scale, capsys):
     assert t.potted_log == [3]
     assert t.pots.potted == {3}
     assert "[POCKET] Ball 3" in capsys.readouterr().out
+
+
+def test_fast_ball_vanishing_short_of_the_pocket_is_potted(scale):
+    """Motion blur: YOLO loses a fast ball ~100 px before the pocket; it still counts if it was heading there."""
+    t = Table(scale)
+    for k in range(3):  # 870,370 -> 910,410, straight at (1000, 500); last seen ~127 px out
+        t.step([(3, 870.0 + 20 * k, 370.0 + 20 * k, "ball"), FAR])
+    for _ in range(t.pots.occlusion_min_frames):
+        t.step([FAR])
+    assert t.potted_log == [3]
+
+
+def test_fast_ball_vanishing_near_a_pocket_but_heading_past_it_is_not_potted(scale):
+    t = Table(scale)
+    for k in range(3):  # along the bottom rail toward the middle of the table, away from (1000, 500)
+        t.step([(3, 930.0 - 20 * k, 470.0, "ball"), FAR])
+    for _ in range(40):
+        t.step([FAR])
+    assert t.potted_log == []
+
+
+def test_ball_lost_beyond_pocket_reach_is_not_potted(scale):
+    t = Table(scale)
+    for k in range(3):  # heading at (1000, 500) but last seen ~170 px out
+        t.step([(3, 820.0 + 20 * k, 330.0 + 20 * k, "ball"), FAR])
+    for _ in range(40):
+        t.step([FAR])
+    assert t.potted_log == []
 
 
 def test_occlusion_needs_enough_missing_frames(scale):
@@ -107,24 +137,69 @@ def test_new_rack_clears_pots(scale):
     assert t.pots.potted == set() and t.pots.recently_potted == {} and t.pots.missing_frames == {}
 
 
-def test_ball_count_is_debounced(scale):
+def test_count_includes_the_cue_ball(scale):
     t = Table(scale)
-    two = [(1, 300.0, 250.0, "ball"), (2, 400.0, 250.0, "ball"), (0, 600.0, 250.0, "cueball")]
-    assert t.pots.stable_ball_count(two) == 2  # cue ball excluded
-    one = two[1:]
-    shown = [t.pots.stable_ball_count(one) for _ in range(t.pots.count_stable_frames)]
-    assert shown[:-1] == [2] * (t.pots.count_stable_frames - 1)
-    assert shown[-1] == 1
+    objs = [(1, 300.0, 250.0, "ball"), (2, 400.0, 250.0, "ball"), (0, 600.0, 250.0, "cueball")]
+    assert t.pots.count_balls_on_table(objs, BARE, scale) == 3
 
 
-def test_hidden_still_ball_is_still_counted(scale):
-    """A ball hidden while it was still (e.g. behind a player) stays on the count; a moving one does not."""
-    t = Table(scale, shot_active=False)
+def test_hidden_balls_stay_counted_while_their_spot_is_covered(scale):
+    """A player walks in front of the camera: every ball behind them, still or moving, stays on the count."""
+    t = Table(scale)  # during a shot
     still, mover = (1, 300.0, 250.0, "ball"), (2, 600.0, 250.0, "ball")
     t.step([still, mover])
-    t.step([still, (2, 620.0, 250.0, "ball")])  # ball 2 moves this frame
-    t.step([])                                  # both vanish
-    assert t.pots._count_balls_on_table([]) == 1
+    t.step([still, (2, 620.0, 250.0, "ball")])  # ball 2 is rolling
+    t.step([])                                  # both hidden
+    assert t.pots.count_balls_on_table([], COVERED, scale) == 2
+
+
+def test_hidden_ball_in_a_pocket_mouth_is_not_counted(scale):
+    """A pocket mouth is dark, so it never looks like bare cloth: a ball lost there must not count forever."""
+    t = Table(scale, shot_active=False)
+    t.step([(1, 437.0, 22.0, "ball")])  # at the mouth of the (500, 0) side pocket
+    t.step([])
+    assert t.pots.count_balls_on_table([], COVERED, scale) == 0
+
+
+def test_reset_does_not_bring_old_ids_back_as_hidden(scale):
+    t = Table(scale, shot_active=False)
+    t.step([(1, 300.0, 250.0, "ball")])
+    t.pots.new_rack()
+    t.step([(2, 600.0, 250.0, "ball")])
+    t.step([(2, 600.0, 250.0, "ball")])
+    assert t.pots.count_balls_on_table([(2, 600.0, 250.0, "ball")], COVERED, scale) == 1
+
+
+def test_scratched_cue_ball_is_never_potted(scale):
+    t = Table(scale)
+    for k in range(3):
+        t.step([(0, 950.0 + 10 * k, 450.0 + 10 * k, "cueball"), FAR])
+    for _ in range(40):
+        t.step([FAR])
+    assert t.potted_log == []
+
+
+def test_hidden_ball_whose_spot_shows_cloth_is_not_counted(scale):
+    """The cloth is visible where the ball was: it rolled on or was potted, so it is not on the count there."""
+    t = Table(scale)
+    t.step([(1, 300.0, 250.0, "ball")])
+    t.step([])
+    assert t.pots.count_balls_on_table([], BARE, scale) == 0
+
+
+def test_hidden_ball_seen_again_under_a_new_id_is_counted_once(scale):
+    t = Table(scale)
+    t.step([(1, 300.0, 250.0, "ball"), (5, 302.0, 252.0, "ball")])  # two stale ids for one ball
+    t.step([])
+    assert t.pots.count_balls_on_table([], COVERED, scale) == 1
+    assert t.pots.count_balls_on_table([(8, 301.0, 250.0, "ball")], COVERED, scale) == 1
+
+
+def test_potted_ball_is_not_counted_as_hidden(scale):
+    t = Table(scale)
+    roll_into_bottom_right_and_vanish(t, t.pots.occlusion_min_frames)
+    assert t.pots.potted == {3}
+    assert t.pots.count_balls_on_table([FAR], COVERED, scale) == 1
 
 
 def rack_objects(n=15, cx=700.0, cy=250.0):

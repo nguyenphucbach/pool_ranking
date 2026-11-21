@@ -86,3 +86,23 @@ def test_motion_forget():
     m.update([(1, 0.0, 0.0, "ball")], {1}, {}, threshold=2.0)
     m.forget(1)
     assert 1 not in m.prev_positions and 1 not in m.prev_velocities and 1 not in m.last_seen_moving
+
+
+def test_motion_ignores_a_stale_previous_position():
+    """A ball id unseen for many frames must not get a velocity from where it was long ago."""
+    from game.motion import BallMotion
+    m = BallMotion()
+    m.update([(2, 437.0, 22.0, "ball")], {2}, {}, threshold=2.0)
+    for _ in range(m.max_gap_frames + 1):
+        m.update([], set(), {}, threshold=2.0)
+    m.update([(2, 423.0, 54.0, "ball")], {2}, {}, threshold=2.0)
+    assert m.prev_velocities[2] == (0.0, 0.0)
+
+
+def test_motion_velocity_over_a_short_gap_is_per_frame():
+    from game.motion import BallMotion
+    m = BallMotion()
+    m.update([(2, 100.0, 100.0, "ball")], {2}, {}, threshold=2.0)
+    m.update([], set(), {}, threshold=2.0)
+    m.update([(2, 120.0, 100.0, "ball")], {2}, {}, threshold=2.0)
+    assert m.prev_velocities[2] == (10.0, 0.0)

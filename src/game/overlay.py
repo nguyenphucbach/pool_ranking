@@ -38,19 +38,22 @@ def draw_path(img, mapper, path: list, color, thickness: int) -> None:
         cv2.line(img, p1, p2, color, thickness, cv2.LINE_AA)
 
 
-def draw_overlay(out, mapper, balls: list, objects: list, moving_ids: set, *, shot_active: bool,
+def draw_overlay(out, mapper, objects: list, moving_ids: set, *, ball_radius: float, shot_active: bool,
                  shot_state: str, target_path, show_strike: bool, table_polygon,
                  balls_on_table: int, potted: int) -> None:
     """Ball boxes, moving-ball IDs, target path (None = no target), HUD text and the table outline."""
-    # Boxes: during a shot, gray out still balls (relies on balls/objects index alignment).
-    by_index = shot_active and len(balls) == len(objects)
-    for i, (x1, y1, x2, y2, _cx, _cy, det_label, _conf) in enumerate(balls):
-        if by_index:
-            tid, _, _, lab = objects[i]
-            color = GRAY if tid not in moving_ids else (WHITE if is_cueball(lab) else GREEN)
+    # Boxes come from tracked balls (so a ball missed by YOLO for a frame or two does not blink);
+    # the box size is the table-space ball radius projected back into the image. During a shot, still balls are gray.
+    for tid, x, y, lab in objects:
+        cx, cy = mapper.inverse_map_point(x, y)
+        rx = abs(mapper.inverse_map_point(x + ball_radius, y)[0] - cx)
+        ry = abs(mapper.inverse_map_point(x, y + ball_radius)[1] - cy)
+        r = max(3, int(round(max(rx, ry))))
+        if shot_active and tid not in moving_ids:
+            color = GRAY
         else:
-            color = WHITE if is_cueball(det_label) else GREEN
-        cv2.rectangle(out, (x1, y1), (x2, y2), color, 1)
+            color = WHITE if is_cueball(lab) else GREEN
+        cv2.rectangle(out, (cx - r, cy - r), (cx + r, cy + r), color, 1)
 
     # IDs of moving balls only.
     for tid, x, y, lab in objects:
@@ -72,7 +75,7 @@ def draw_overlay(out, mapper, balls: list, objects: list, moving_ids: set, *, sh
                 GREEN if shot_active else RED, 2, cv2.LINE_AA)
     cv2.polylines(out, [table_polygon.reshape((-1, 1, 2))], isClosed=True, color=GREEN, thickness=2)
 
-    text = f"Balls on table: {balls_on_table}   Potted: {potted}"
+    text = f"On table (incl. cue): {balls_on_table}   Potted: {potted}"
     (tw, th), _ = cv2.getTextSize(text, FONT, 0.8, 2)
     w = out.shape[1]
     cv2.rectangle(out, (w - tw - 30, 10), (w - 10, 10 + th + 20), (0, 0, 0), -1)

@@ -11,6 +11,8 @@ import numpy as np
 
 from detection.yolo_detector import YOLODetector
 from game import overlay
+from game.cloth import ClothCheck
+from game.count import NineBallCount
 from game.cue import CuePath, CueStick, StrikeDetector
 from game.labels import is_cue_stick, is_cueball
 from game.motion import BallMotion
@@ -21,19 +23,22 @@ from game.shot import ShotStateMachine
 from game.target import TargetTracker
 from preprocessing.table_mapper import TableMapper
 from tracking.ball_tracker import BallTracker
-from tracking.id_stabilizer import IDStabilizer
 
 
 class Pipeline:
-    def __init__(self, fps: float = 30.0, model_path=None, log_path: str = os.path.join("outputs", "logs", "detections.csv")):
+    def __init__(self, fps: float = 30.0, model_path=None, log_path: str = os.path.join("outputs", "logs", "detections.csv"),
+                 view: str = "end"):
+        """view: "end" = camera behind a short rail (long rails go into the image), "side" = broadcast side view."""
+        if view not in ("end", "side"):
+            raise ValueError("view must be 'end' or 'side'")
         self.fps = float(fps) if fps and fps > 1e-6 else 30.0
+        self.view = view
         self.mapper = TableMapper()
         self.detector = YOLODetector(model_path) if model_path else YOLODetector()
         self.tracker = BallTracker()
-        self.id_stabilizer = IDStabilizer()
         self.frame_id = 0
 
-        # CSV log: every 5th processed frame, stabilized (id, x, y, label) in table space.
+        # CSV log: every 5th processed frame, tracked (id, x, y, label) in table space.
         os.makedirs(os.path.dirname(log_path) or ".", exist_ok=True)
         self._csv_file = open(log_path, "a", newline="", encoding="utf-8")
         self._csv_writer = csv.writer(self._csv_file)
@@ -78,6 +83,11 @@ class Pipeline:
         # Target ball (red line): closest object ball to the cue ball at strike time
         self.target = TargetTracker()
 
+        # Bare-cloth check: keeps balls hidden behind a player on the ball count
+        self.cloth = ClothCheck()
+        # 9-ball: on table (cue included) + potted = 10; recounts fix missed / false pots
+        self.count = NineBallCount()
+
     # ------------------------------------------------------------------ resets
 
     def _on_scene_cut(self) -> None:
@@ -108,7 +118,7 @@ class Pipeline:
         if len(self.click_points) < 4:
             return
         pts = self.mapper.order_points(np.array(self.click_points, dtype=np.float32))
-        self.mapper.set_manual_corners(pts)
+        self.mapper.set_manual_corners(pts, end_view=self.view == "end")
         self.table_polygon_np = pts.astype(np.int32)
         self.table_initialized = True
         print("✅ Table initialized and locked")
@@ -131,6 +141,8 @@ class Pipeline:
         if not self.table_initialized:
             return overlay.draw_setup_prompt(frame, self.click_points)
 
+        if not self.cloth.ready:
+            self.cloth.learn(frame, self.table_polygon_np)
         detections = self.detector.detect(frame)
         self.stick.update_proximity(detections)
         output = frame.copy()
@@ -138,8 +150,7 @@ class Pipeline:
         balls, positions, cue_sticks = self._split_detections(detections)
         self.scale.update(balls, self.mapper)
 
-        tracked = self.tracker.update(frame, balls, self.frame_id, positions)
-        objects = self.id_stabilizer.update(tracked)
+        objects = self.tracker.update(frame, balls, self.frame_id, positions)
         current_ids = {tid for tid, _, _, _ in objects}
         cue_ball = next(((float(x), float(y)) for _, x, y, lab in objects if is_cueball(lab)), None)
 
@@ -164,6 +175,11 @@ class Pipeline:
             self.tracker.remove_track(tid)  # potted ids are never reused
         if self.rack.update(objects, self.motion.last_frame_move, self.scale, self.frame_id):
             self.pots.new_rack()
+            self.count.new_rack()
+        observed = self.pots.count_balls_on_table(
+            objects, lambda tx, ty: self.cloth.is_bare(frame, self.mapper, tx, ty, self.scale.ball_radius_table_px),
+            self.scale)
+        self.count.update(observed, len(self.pots.potted), settled=not self.shot.active, frame_id=self.frame_id)
 
         # Spike check reads the path's previous position, so it runs before the path update.
         cue_pos, cue_detected = self.cue_path.prepare(cue_ball, self.scale)
@@ -181,14 +197,15 @@ class Pipeline:
             self._csv_writer.writerows([[self.frame_id, tid, x, y, lab] for tid, x, y, lab in objects])
 
         overlay.draw_overlay(
-            output, self.mapper, balls, objects, moving_ids,
+            output, self.mapper, objects, moving_ids,
+            ball_radius=self.scale.ball_radius_table_px,
             shot_active=self.shot.active,
             shot_state=self.shot.state,
             target_path=self.target.path,
             show_strike=self.strike.visible(self.frame_id),
             table_polygon=self.table_polygon_np,
-            balls_on_table=self.pots.stable_ball_count(objects),
-            potted=len(self.pots.potted),
+            balls_on_table=self.count.on_table(len(self.pots.potted)),
+            potted=self.count.potted(len(self.pots.potted)),
         )
         if self.show_warped_debug:
             cv2.imshow("warped_table", self.mapper.warp_frame(frame))

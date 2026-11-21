@@ -20,7 +20,7 @@ class TargetTracker:
         return self.trajectory if self.ball_id is not None else None
 
     def update(self, objects: list, *, shot_active: bool, strike_detected: bool, contact_distance: float) -> None:
-        """objects: stabilized (id, x, y, label) in table space."""
+        """objects: tracked (id, x, y, label) in table space."""
         if not shot_active:
             return
         if self.ball_id is not None and any(tid == self.ball_id and is_cueball(lab) for tid, _, _, lab in objects):

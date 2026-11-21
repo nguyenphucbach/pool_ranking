@@ -15,9 +15,16 @@ class TableMapper:
     def __init__(self) -> None:
         self.H: Optional[np.ndarray] = None
 
-    def set_manual_corners(self, src_pts: np.ndarray) -> None:
-        """src_pts: (4, 2) in order [top-left, top-right, bottom-right, bottom-left]."""
+    def set_manual_corners(self, src_pts: np.ndarray, end_view: bool = False) -> None:
+        """src_pts: (4, 2) image corners in order [top-left, top-right, bottom-right, bottom-left].
+
+        Table space is always long side = DST_W. With a side view the long rails run left-right in the
+        image; with an end view (camera behind a short rail) they run into the depth of the image, so the
+        corners are rotated by one: the left rail (bottom-left -> top-left) becomes the table's top edge.
+        """
         src = np.asarray(src_pts, dtype=np.float32).reshape(4, 2)
+        if end_view:
+            src = np.roll(src, 1, axis=0)  # [bl, tl, tr, br]
         dst = np.float32([[0, 0], [self.DST_W, 0], [self.DST_W, self.DST_H], [0, self.DST_H]])
         self.H = cv2.getPerspectiveTransform(src, dst)
 

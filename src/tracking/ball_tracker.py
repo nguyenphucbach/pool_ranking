@@ -107,6 +107,7 @@ class BallTracker:
         lost_track_ttl_frames: int = 60,
         lost_reid_max_distance: float = 120.0,
         lost_reid_max_color_diff: float = 0.40,
+        coast_frames: int = 3,
     ) -> None:
         self.max_distance = max_distance
         self.max_missed = max_missed
@@ -130,6 +131,7 @@ class BallTracker:
         self.lost_track_ttl_frames = lost_track_ttl_frames
         self.lost_reid_max_distance = lost_reid_max_distance
         self.lost_reid_max_color_diff = lost_reid_max_color_diff
+        self.coast_frames = coast_frames  # a still (locked) ball missed for <= this many frames is still reported
 
         self.next_id = 1
         self.freeze_frames = 0  # set by the pipeline after a scene cut
@@ -264,9 +266,11 @@ class BallTracker:
                 self._create_track(track_id, det_idx, positions, colors, labels, prior_color=None)
 
         visible = {tid: td for tid, td in self.tracks.items() if td["missed"] == 0}
+        reported = {tid: td for tid, td in self.tracks.items()
+                    if td["missed"] == 0 or (td["locked"] and td["missed"] <= self.coast_frames)}
         tracked = [
             (tid, td["position"][0], td["position"][1], Counter(td["label_history"]).most_common(1)[0][0])
-            for tid, td in visible.items()
+            for tid, td in reported.items()
         ]
         self._refresh_history(visible, frame_id)
         self._update_anchors(visible)

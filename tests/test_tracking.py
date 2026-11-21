@@ -1,8 +1,7 @@
-"""BallTracker and IDStabilizer."""
+"""BallTracker."""
 import numpy as np
 
 from tracking.ball_tracker import BallTracker, _bhattacharyya, extract_color_feature
-from tracking.id_stabilizer import IDStabilizer
 
 FRAME = np.zeros((500, 1000, 3), np.uint8)
 
@@ -47,6 +46,23 @@ def test_short_gap_keeps_the_id():
     assert step(tr, 4, [(102, 100)])[0][0] == tid
 
 
+def test_still_ball_coasts_through_short_detection_gaps():
+    tr = BallTracker()
+    for f in range(1, 10):
+        tid = step(tr, f, [(100, 100)])[0][0]
+    shown = [[o[0] for o in step(tr, f, [])] for f in range(10, 10 + tr.coast_frames + 1)]
+    assert shown[:-1] == [[tid]] * tr.coast_frames  # still reported while YOLO misses it
+    assert shown[-1] == []
+    assert step(tr, 20, [(100, 100)])[0][0] == tid
+
+
+def test_moving_ball_does_not_coast():
+    tr = BallTracker()
+    for f in range(1, 10):
+        step(tr, f, [(100 + 10 * f, 100)])
+    assert step(tr, 10, []) == []
+
+
 def test_color_feature_is_normalized_and_distinguishes_colors():
     red = np.zeros((40, 40, 3), np.uint8)
     red[:] = (0, 0, 255)
@@ -63,18 +79,3 @@ def test_empty_crop_gives_uniform_histogram():
     h = extract_color_feature(FRAME, 50, 50, 50, 50)
     assert np.allclose(h, 1.0 / len(h))
 
-
-def test_stabilizer_smooths_a_brief_id_swap():
-    st = IDStabilizer()
-    raw = [5, 5, 5, 8, 5, 5]
-    out = [st.update([(tid, 100.0, 100.0, "ball")])[0][0] for tid in raw]
-    assert out == [5] * len(raw)
-
-
-def test_stabilizer_keeps_separate_slots_apart():
-    st = IDStabilizer()
-    out = st.update([(1, 100.0, 100.0, "ball"), (2, 600.0, 100.0, "ball")])
-    assert [o[0] for o in out] == [1, 2]
-    out = st.update([(1, 102.0, 100.0, "ball"), (2, 602.0, 100.0, "ball")])
-    assert [o[0] for o in out] == [1, 2]
-    assert out[0][1] == 102.0  # positions pass through unchanged

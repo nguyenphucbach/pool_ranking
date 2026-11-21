@@ -21,8 +21,8 @@ class YOLODetector:
         conf_threshold: float = 0.05,
         min_conf_filter: float = 0.1,
         iou_threshold: float = 0.3,
-        imgsz: int = 416,
-        inference_scale: float = 0.5,
+        imgsz: int = 960,
+        inference_scale: float = 1.0,
         device: str = "cpu",
     ) -> None:
         self.model_path = Path(model_path)

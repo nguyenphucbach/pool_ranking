@@ -26,6 +26,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--model", default=str(DEFAULT_MODEL), help="YOLO weights (.pt)")
     p.add_argument("--stride", type=int, default=2, help="process 1 of every N frames")
     p.add_argument("--scale", type=float, default=0.8, help="display window scale")
+    p.add_argument("--view", choices=("end", "side"), default="end",
+                   help="camera position: end = behind a short rail (long rails go into the image), side = side view")
     return p.parse_args()
 
 
@@ -42,7 +44,7 @@ def main() -> None:
     if not cap.isOpened():
         raise SystemExit(f"Cannot open video: {args.video}")
 
-    pipeline = Pipeline(fps=cap.get(cv2.CAP_PROP_FPS) or 30.0, model_path=args.model)
+    pipeline = Pipeline(fps=cap.get(cv2.CAP_PROP_FPS) or 30.0, model_path=args.model, view=args.view)
     cv2.namedWindow(WINDOW_TITLE, cv2.WINDOW_NORMAL)
     cv2.setMouseCallback(WINDOW_TITLE, pipeline.mouse_callback)
 

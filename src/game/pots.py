@@ -36,8 +36,7 @@ class PotDetector:
         self.was_active_when_lost: dict[int, bool] = {}
         self.track_labels: dict[int, str] = {}
         self.occlusion_min_frames = 31
-        self.far_prune_frames = 200
-        self.direction_min_alignment = 0.35  # cosine(velocity, direction to pocket)
+        self.direction_min_alignment = 0.5  # cosine(velocity, direction to pocket)
 
         # Pocket zones and undo
         self.candidates: dict = {}
@@ -50,24 +49,19 @@ class PotDetector:
         self.total_in_zone_frames = 15
         self.min_inner_frames = 5
 
-        # HUD ball count (debounced)
-        self.count_stable_frames = 10
-        self._reset_count()
+        # Ball count: a hidden ball this close to a pocket is not counted (a dark pocket mouth never looks bare)
+        self.count_pocket_exclusion = 2.0  # x pocket_radius
 
     # ----------------------------------------------------------------- resets
-
-    def _reset_count(self) -> None:
-        self._balls_display: int | None = None
-        self._balls_candidate: int | None = None
-        self._balls_candidate_frames = 0
 
     def reset_occlusion(self) -> None:
         self.missing_frames.clear()
         self.last_positions.clear()
         self.motion.last_seen_moving.clear()
+        self.motion.prev_positions.clear()  # else old ids come back as "missing" ghosts
+        self.motion.prev_velocities.clear()
         self.was_active_when_lost.clear()
         self.track_labels.clear()
-        self._reset_count()
 
     def new_rack(self) -> None:
         self.potted.clear()
@@ -130,8 +124,8 @@ class PotDetector:
         newly: list = []
 
         def confirm(tid: int) -> None:
-            if not in_shot_window or tid in self.potted:
-                return
+            if not in_shot_window or tid in self.potted or is_cueball(self.track_labels.get(tid, "")):
+                return  # a scratched cue ball comes back: never a pot
             self.potted.add(tid)
             self.candidates.pop(tid, None)
             pos = self.last_positions.get(tid)
@@ -145,8 +139,7 @@ class PotDetector:
         for tid in list(self.missing_frames.keys()):
             if tid in current_ids:
                 continue
-            self._prune_if_far(tid, scale)
-            if tid in self.missing_frames and self._eligible_by_occlusion(tid, scale):
+            if self._eligible_by_occlusion(tid, scale):
                 confirm(tid)
 
         # Pocket zones: visible ball lingering in a pocket (then still, deep inside)
@@ -189,7 +182,8 @@ class PotDetector:
         return newly
 
     def _eligible_by_occlusion(self, tid: int, scale) -> bool:
-        """Missing long enough, last seen near a pocket, moving when lost, and heading toward the pocket."""
+        """Missing long enough, moving when lost, and either heading toward a pocket within reach
+        (fast balls blur out well before the pocket) or, with no usable velocity, lost inside a pocket."""
         if self.missing_frames.get(tid, 0) < self.occlusion_min_frames:
             return False
         pos = self.last_positions.get(tid)
@@ -197,52 +191,36 @@ class PotDetector:
             return False
         lx, ly = pos
         dist, (px, py) = nearest_pocket(lx, ly)
-        if dist >= scale.pocket_radius or not self.was_active_when_lost.get(tid, False):
+        if dist >= scale.pocket_reach_px or not self.was_active_when_lost.get(tid, False):
             return False
-        vel = self.motion.prev_velocities.get(tid)
-        if vel is not None:
-            vx, vy = vel
-            speed = math.hypot(vx, vy)
-            to_x, to_y = px - lx, py - ly
-            to_len = math.hypot(to_x, to_y)
-            if speed > 1e-3 and to_len > 1e-3:
-                if (vx * to_x + vy * to_y) / (speed * to_len) < self.direction_min_alignment:
-                    return False
-        return True
-
-    def _prune_if_far(self, tid: int, scale) -> None:
-        """Forget long-missing balls that were nowhere near a pocket."""
-        if self.missing_frames.get(tid, 0) < self.far_prune_frames:
-            return
-        pos = self.last_positions.get(tid)
-        if pos is None or nearest_pocket(*pos)[0] > scale.pocket_radius * 1.5:
-            self._forget(tid)
+        vx, vy = self.motion.prev_velocities.get(tid, (0.0, 0.0))
+        speed = math.hypot(vx, vy)
+        if speed <= 1e-3 or dist <= 1e-3:
+            return dist < scale.pocket_radius
+        return (vx * (px - lx) + vy * (py - ly)) / (speed * dist) >= self.direction_min_alignment
 
     # ------------------------------------------------------------- counting
 
-    def _count_balls_on_table(self, objects: list) -> int:
-        """Visible object balls + hidden ones that were still when lost (cue ball excluded)."""
-        visible = {tid for tid, _, _, lab in objects if not is_cueball(lab)}
-        hidden = sum(
-            1 for tid, mf in self.missing_frames.items()
-            if mf > 0 and tid not in visible and tid not in self.potted
-            and not is_cueball(self.track_labels.get(tid, ""))
-            and not self.was_active_when_lost.get(tid, False)
-        )
-        return len(visible) + hidden
+    def count_balls_on_table(self, objects: list, spot_is_bare, scale) -> int:
+        """Visible balls + hidden ones, cue ball included.
 
-    def stable_ball_count(self, objects: list) -> int:
-        """Ball count for the HUD; a new value must hold for a few frames before it shows."""
-        raw = self._count_balls_on_table(objects)
-        if self._balls_display is None:
-            self._balls_display = raw
-        elif raw == self._balls_display:
-            self._balls_candidate, self._balls_candidate_frames = None, 0
-        else:
-            if self._balls_candidate == raw:
-                self._balls_candidate_frames += 1
-            else:
-                self._balls_candidate, self._balls_candidate_frames = raw, 1
-            if self._balls_candidate_frames >= self.count_stable_frames:
-                self._balls_display, self._balls_candidate, self._balls_candidate_frames = raw, None, 0
-        return self._balls_display
+        A missing ball still counts while its last spot is covered (player, arm, cue): it is hidden, not gone.
+        It does not count once that spot shows bare cloth (it rolled on, or was potted), when a ball is seen
+        there again under another id, or when the spot is in a pocket mouth.
+        spot_is_bare(tx, ty) -> bool: the image shows bare cloth at that table point.
+        """
+        same_ball_px = scale.ball_radius_table_px * 2.0
+        visible = {tid for tid, *_ in objects}
+        counted = [(float(x), float(y)) for _, x, y, _ in objects]
+        for tid, mf in self.missing_frames.items():
+            if mf == 0 or tid in visible or tid in self.potted:
+                continue
+            pos = self.last_positions.get(tid)
+            if pos is None or nearest_pocket(*pos)[0] < scale.pocket_radius * self.count_pocket_exclusion:
+                continue
+            if spot_is_bare(*pos):
+                continue
+            if any(math.hypot(pos[0] - cx, pos[1] - cy) < same_ball_px for cx, cy in counted):
+                continue
+            counted.append(pos)
+        return len(counted)
