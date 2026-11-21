@@ -1,7 +1,20 @@
-data/
-runs/
-*.pt
-*.mp4
-*.avi
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+
+# Data and media (local only; see README)
+data/
+frames/
+*.mp4
+*.avi
+
+# Runtime output
+outputs/
+
+# Model weights: only the default detector is versioned
+*.pt
+runs/**
+!runs/**/
+!runs/detect/train6/weights/best.pt
