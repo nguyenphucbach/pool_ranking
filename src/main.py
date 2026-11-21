@@ -50,13 +50,20 @@ def _read_opencv_key() -> int:
 
 def main():
     cap = open_video(VIDEO_PATH)
-    pipeline = Pipeline()
+    fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+    if fps <= 1e-6:
+        fps = 30.0
+    pipeline = Pipeline(fps=fps)
     video_frame_id = 0
     ema_fps = 0.0
     paused = False
     last_display_frame = None
 
     cv2.namedWindow(WINDOW_TITLE, cv2.WINDOW_NORMAL)
+    cv2.setMouseCallback(
+        WINDOW_TITLE,
+        pipeline.mouse_callback,
+    )
 
     while True:
         if not paused:
