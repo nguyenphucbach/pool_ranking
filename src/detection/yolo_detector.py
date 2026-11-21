@@ -10,17 +10,12 @@ from ultralytics import YOLO
 
 Detection = Tuple[int, int, int, int, int, int, str, float]
 LegacyDetection = Tuple[int, int, int, int, str, float]
-CueStickDetection = Tuple[float, float, float, float, float, str]
-
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_CUE_MODEL = _REPO_ROOT / "runs" / "detect" / "train5" / "weights" / "best.pt"
 
 
 class YOLODetector:
     def __init__(
         self,
-        model_path: str | Path = Path("runs/detect/train4/weights/best.pt"),
+        model_path: str | Path = Path("runs/detect/train6/weights/best.pt"),
         conf_threshold: float = 0.05,
         min_conf_filter: float = 0.1,
         imgsz: int = 416,
@@ -28,8 +23,7 @@ class YOLODetector:
         inference_scale: float = 0.5,
         debug: bool = False,
         include_centers: bool = True,
-        cue_model_path: str | Path | None = _DEFAULT_CUE_MODEL,
-        cue_conf: float = 0.25,
+        iou_threshold: float = 0.3,
     ) -> None:
         self.model_path = Path(model_path)
         if not self.model_path.exists():
@@ -42,16 +36,8 @@ class YOLODetector:
         self.inference_scale = float(inference_scale)
         self.debug = bool(debug)
         self.include_centers = bool(include_centers)
+        self.iou_threshold = float(iou_threshold)
         self.model = YOLO(str(self.model_path))
-
-        self.cue_conf = float(cue_conf)
-        self.cue_model: YOLO | None = None
-        if cue_model_path is not None:
-            cp = Path(cue_model_path)
-            if cp.exists():
-                self.cue_model = YOLO(str(cp))
-            elif self.debug:
-                print(f"[YOLO] Cue model not found (optional): {cp}")
 
     def detect(self, frame, draw_boxes: bool = True) -> tuple:
         t0 = perf_counter()
@@ -69,6 +55,7 @@ class YOLODetector:
         results = self.model.predict(
             source=infer_frame,
             conf=self.conf_threshold,
+            iou=self.iou_threshold,
             imgsz=self.imgsz,
             device=self.device,
             verbose=False,
@@ -135,8 +122,9 @@ class YOLODetector:
                 detections.append((x1, y1, x2, y2, label, confidence))
 
             if draw_boxes:
-                is_cue = label.lower() in {"cue", "cue_ball", "cueball", "white", "white_ball"}
-                color = (255, 255, 255) if is_cue else (0, 255, 0)
+                n = label.lower().replace(" ", "").replace("-", "_")
+                is_cueball = n in {"cueball", "cue_ball", "white", "whiteball", "white_ball"}
+                color = (255, 255, 255) if is_cueball else (0, 255, 0)
                 cv2.rectangle(output_frame, (x1, y1), (x2, y2), color, 1)
 
         self._debug_report(len(detections), t0)
@@ -153,35 +141,6 @@ class YOLODetector:
                 cv2.LINE_AA,
             )
         return output_frame, detections
-
-    def detect_cue(self, frame) -> List[CueStickDetection]:
-        """Separate cue-stick model; not merged with ball detections."""
-        if self.cue_model is None:
-            return []
-
-        results = self.cue_model.predict(
-            source=frame,
-            conf=self.cue_conf,
-            imgsz=self.imgsz,
-            device=self.device,
-            verbose=False,
-        )
-        detections: List[CueStickDetection] = []
-        if not results:
-            return detections
-
-        for r in results:
-            boxes = getattr(r, "boxes", None)
-            if boxes is None or len(boxes) == 0:
-                continue
-            xyxy = boxes.xyxy
-            confs = boxes.conf
-            for i in range(len(boxes)):
-                x1, y1, x2, y2 = (float(v) for v in xyxy[i].tolist())
-                conf = float(confs[i].item()) if confs is not None else 0.0
-                detections.append((x1, y1, x2, y2, conf, "cue_stick"))
-
-        return detections
 
     def _debug_report(self, detection_count: int, start_time: float) -> None:
         if not self.debug:
