@@ -28,6 +28,15 @@ Options:
 
 With `make`: `make install`, `make run VIDEO=path/to/video.mp4`, `make check`.
 
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Unit tests in `tests/` cover each `game/` module, the table mapper and the trackers with small synthetic inputs (no model or video needed; the suite runs in well under a second).
+
 ## What you see
 
 | Overlay | Meaning |
@@ -54,7 +63,7 @@ frame ─► YOLODetector ─► filter + map to table (TableMapper) ─► Ball
 - **Detection** (`detection/yolo_detector.py`). One YOLOv8 model with 3 classes: `ball`, `cue` (stick), `cueball`. Inference on a half-size frame. The pipeline keeps balls with confidence ≥ 0.5, box size 8–60 px, and center inside the table.
 - **Tracking** (`tracking/ball_tracker.py`). Greedy matching on a cost of distance, hue-histogram difference (Bhattacharyya), motion prediction error, distance to a static anchor, and confidence. Balls that stay still for 10 frames are *identity-locked* (nearest detection only). Lost balls can be revived by color (recent history) or by position + color (lost buffer). After a scene cut the tracker freezes re-ID for 15 frames.
 - **ID smoothing** (`tracking/id_stabilizer.py`). Majority vote over the last 10 raw IDs per spatial slot removes brief ID swaps.
-- **Game logic** (`core/pipeline.py`):
+- **Game logic** (`game/`, wired together in `core/pipeline.py`):
   - *Scale*: thresholds are derived each frame from the mean ball radius in table px, so zoom does not matter.
   - *Shot state*: IDLE→ACTIVE when the fastest ball exceeds an adaptive noise threshold; camera pans are removed by subtracting the mean flow when all balls move alike; ACTIVE→IDLE after 15 still frames.
   - *Cue strike*: cue ball speed spike, or active stick touching/near the cue ball with a small nudge.
@@ -69,14 +78,27 @@ frame ─► YOLODetector ─► filter + map to table (TableMapper) ─► Ball
 pool-ranking/
 ├── src/
 │   ├── main.py                     # CLI, video loop, keys
-│   ├── core/pipeline.py            # per-frame logic and overlay
+│   ├── core/pipeline.py            # per-frame orchestration (calls the game/ modules in order)
+│   ├── game/
+│   │   ├── scale.py                # ball-size-derived thresholds
+│   │   ├── labels.py               # class-name helpers
+│   │   ├── cue.py                  # cue stick, cue ball path, strike detection
+│   │   ├── motion.py               # per-ball step and velocity
+│   │   ├── pots.py                 # occlusion / pocket-zone pots, undo, ball count
+│   │   ├── rack.py                 # new rack detection
+│   │   ├── shot.py                 # shot state machine (IDLE / ACTIVE)
+│   │   ├── target.py               # target ball after a strike
+│   │   └── overlay.py              # drawing only
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
 │   └── tracking/
 │       ├── ball_tracker.py         # ID assignment
 │       └── id_stabilizer.py        # ID smoothing
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
+├── tests/                          # pytest unit tests
 ├── requirements.txt
+├── requirements-dev.txt            # + pytest
+├── pytest.ini
 └── Makefile
 ```
 
@@ -99,13 +121,15 @@ train4 has the best metrics; try it with `--model runs/detect/train4/weights/bes
 
 ## Tuning
 
-Most thresholds are attributes set in `Pipeline.__init__` (grouped by feature) and `BallTracker.__init__`. Useful ones:
+Thresholds are attributes set in each class's `__init__`: `Pipeline` (detection filter, scene cut), the `game/` classes (one per feature) and `BallTracker`. Distances that scale with zoom live in `TableScale`. Useful ones:
 
 | What | Where |
 |------|-------|
 | Detection filter | `Pipeline.detection_min_confidence`, `detection_box_min/max`, `table_margin` |
 | Scene-cut sensitivity | `Pipeline.scene_change_threshold` |
-| Shot start/stop | `Pipeline.shot_speed_start_scale`, `shot_speed_stop_scale`, `shot_still_end_frames` |
+| Shot start/stop | `ShotStateMachine.start_scale`, `stop_scale`, `still_end_frames` |
+| Pot detection | `PotDetector.occlusion_min_frames`, `candidate_min_frames`, `undo_window_frames` |
+| Strike detection | `StrikeDetector.min_speed_px`, `rest_speed_max`, `contact_threshold` |
 | Warped table window | `Pipeline.show_warped_debug = True` |
 | YOLO inference | `YOLODetector(conf_threshold, imgsz, inference_scale, device)` |
 
@@ -115,4 +139,4 @@ Most thresholds are attributes set in `Pipeline.__init__` (grouped by feature) a
 - Per-player / per-match metrics
 - Rule-based, then learned, skill ranking
 - Annotated video export and match reports
-- Tests for tracker and table mapping
+- End-to-end test on a short annotated clip
