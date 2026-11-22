@@ -38,6 +38,19 @@ python -m pytest
 
 Unit tests in `tests/` cover each `game/` module, the table mapper and the trackers with small synthetic inputs (no model or video needed; the suite runs in well under a second).
 
+### Offline: record once, score against ground truth
+
+The goal is an exact result per rack, not a live number, so a video can be analyzed after the fact. Recording runs YOLO over the whole video once (slow, headless) and saves what each processed frame saw; scoring then takes seconds and can be rerun after every change.
+
+```bash
+python src/offline/record.py --video data/raw/pool.mp4 --corners "479,285 867,280 1031,626 249,618"
+python src/offline/score.py --truth groundtruth/pool.json --record outputs/records/pool.jsonl
+```
+
+- `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), tracker output, cue sticks, shot state, the live count and log events. `--corners` are the 4 table corners in image px (same as clicking them).
+- `groundtruth/<video>.json` is counted by eye: per rack, the break, the re-rack, and each pot with the last frame the ball is seen and the first frame it is gone.
+- `score.py` reports per rack the pots found, missed and false, whether the pot count is exact, and whether each rack start was found.
+
 ## What you see
 
 | Overlay | Meaning |
@@ -95,11 +108,15 @@ pool-ranking/
 │   │   ├── shot.py                 # shot state machine (IDLE / ACTIVE)
 │   │   ├── target.py               # target ball after a strike
 │   │   └── overlay.py              # drawing only
+│   ├── offline/
+│   │   ├── record.py               # pass 1: record a whole video (headless)
+│   │   └── score.py                # score racks and pots against ground truth
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
 │   └── tracking/
 │       └── ball_tracker.py         # ID assignment
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
+├── groundtruth/                    # hand-counted racks and pots per video
 ├── tests/                          # pytest unit tests
 ├── requirements.txt
 ├── requirements-dev.txt            # + pytest
