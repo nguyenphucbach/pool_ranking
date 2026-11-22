@@ -50,7 +50,8 @@ Unit tests in `tests/` cover each `game/` module, the table mapper and the track
 | Red line | Target ball path (closest ball to the cue ball at strike time) |
 | `SHOT: IDLE/ACTIVE` | Shot state |
 | `CUE STRIKE` | Strike just detected |
-| Top right | Balls on table (cue ball included) / potted. 9-ball: the two always add up to 10 |
+| Top right | `On table` (cue included) + `Potted` always add up to 11 (10-ball). `Seen` = balls counted in the image; the text turns red when it has disagreed with `On table` for ~1 s (also logged as `[MISMATCH]` / `[MATCH]`) |
+| Row of dots | One per learned ball, in its own color; hollow and crossed out = not on the table |
 
 Every 5th processed frame is appended to `outputs/logs/detections.csv` as `frame_id, ball_id, x, y, label` (table coordinates, 1000x500).
 
@@ -68,8 +69,9 @@ frame ─► YOLODetector ─► filter + map to table (TableMapper) ─► Ball
   - *Shot state*: IDLE→ACTIVE when the fastest ball exceeds an adaptive noise threshold; camera pans are removed by subtracting the mean flow when all balls move alike; ACTIVE→IDLE after 15 still frames.
   - *Cue strike*: cue ball speed spike, or active stick touching/near the cue ball with a small nudge.
   - *Target ball*: closest object ball to the cue ball at strike time.
-  - *Pots*: a ball lingering deep in a pocket zone, or vanishing while rolling toward a pocket within ~12 ball radii of it (fast balls blur out before the pocket); undone if it reappears at the same spot within 3 s.
-  - *Ball count* (`game/count.py`, 9-ball): on table (cue included) + potted = 10, always. Pots come from the rules above; when no shot is running and the balls seen or hidden hold steady for ~2 s but disagree with 10 - potted, potted is corrected: more balls means a false pot (always fixed); fewer balls means a missed pot, fixed only in the first steady stretch after a shot (balls leave the table only in a shot, so two touching balls seen as one between shots do not count as a pot). A hidden ball counts while its last spot is covered (a player or cue in front of the camera) and stops once that spot shows bare cloth again (`game/cloth.py`).
+  - *Pots*: a ball lingering deep in a pocket zone; or vanishing while rolling toward a pocket within ~12 ball radii of it (fast balls blur out before the pocket); or vanishing near a pocket during a shot when its spot shows bare cloth 8-31 frames later and no new ball has appeared meanwhile (a ball next to a pocket can drop between two processed frames, never seen moving). Undone if it reappears at the same spot within 3 s.
+  - *Ball count* (`game/count.py`, 10-ball): on table (cue included) + potted = 11, always (`BallCount(total=...)` in `Pipeline`). Pots come from the rules above; when no shot is running and the balls seen or hidden hold steady for ~1.3 s but disagree with 11 - potted, potted is corrected: more balls means a false pot (always fixed); fewer balls means a missed pot, fixed in the first steady stretch after a shot (balls leave the table only in a shot, so two touching balls seen as one between shots do not count as a pot), or at any steady moment once a ball known by its color has gone without a confirmed pot. A hidden ball counts while its last spot is covered (a player or cue in front of the camera) and stops once that spot shows bare cloth again (`game/cloth.py`).
+  - *Ball identity* (`game/identity.py`): each ball of the set has its own color. Once the table is still with every ball detected and none hidden, one color per ball is learned (relearned after a new rack; a ball missed then is added later). Every frame each detection is matched to one ball (color, plus a preference for the ball's own last spot so similar colors do not swap). A ball stays on the table while matched recently or while its last spot is covered (hidden, or merged with a touching ball); it is gone after a confirmed pot, a bare spot (checked on the middle of the ball, so it works next to a rail), another ball matched on its spot since, or a pocket mouth (at once if it was rolling, after ~10 s unseen if it sat still). This count is the `Seen` number and feeds the recount.
   - *New rack*: all object balls (at least 6 seen) still and packed together for 15 frames resets pot counts.
   - *Scene cut*: large frame difference resets cue, target, occlusion and shot state.
 
@@ -87,7 +89,8 @@ pool-ranking/
 │   │   ├── motion.py               # per-ball step and velocity
 │   │   ├── pots.py                 # occlusion / pocket-zone pots, undo, ball count
 │   │   ├── cloth.py                # bare-cloth check (hidden vs gone)
-│   │   ├── count.py                # 9-ball count: on table + potted = 10
+│   │   ├── count.py                # 10-ball count: on table + potted = 11
+│   │   ├── identity.py             # which ball is which, by color
 │   │   ├── rack.py                 # new rack detection
 │   │   ├── shot.py                 # shot state machine (IDLE / ACTIVE)
 │   │   ├── target.py               # target ball after a strike
