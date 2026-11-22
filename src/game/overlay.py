@@ -40,7 +40,7 @@ def draw_path(img, mapper, path: list, color, thickness: int) -> None:
 
 def draw_overlay(out, mapper, objects: list, moving_ids: set, *, ball_radius: float, shot_active: bool,
                  shot_state: str, target_path, show_strike: bool, table_polygon,
-                 balls_on_table: int, potted: int) -> None:
+                 balls_on_table: int, potted: int, seen: int, mismatch: bool, swatches=()) -> None:
     """Ball boxes, moving-ball IDs, target path (None = no target), HUD text and the table outline."""
     # Boxes come from tracked balls (so a ball missed by YOLO for a frame or two does not blink);
     # the box size is the table-space ball radius projected back into the image. During a shot, still balls are gray.
@@ -75,8 +75,18 @@ def draw_overlay(out, mapper, objects: list, moving_ids: set, *, ball_radius: fl
                 GREEN if shot_active else RED, 2, cv2.LINE_AA)
     cv2.polylines(out, [table_polygon.reshape((-1, 1, 2))], isClosed=True, color=GREEN, thickness=2)
 
-    text = f"On table (incl. cue): {balls_on_table}   Potted: {potted}"
+    # On table = total - potted; Seen = balls counted in the image (visible + hidden). Red when they disagree.
+    text = f"On table (incl. cue): {balls_on_table}   Seen: {seen}   Potted: {potted}"
     (tw, th), _ = cv2.getTextSize(text, FONT, 0.8, 2)
     w = out.shape[1]
     cv2.rectangle(out, (w - tw - 30, 10), (w - 10, 10 + th + 20), (0, 0, 0), -1)
-    cv2.putText(out, text, (w - tw - 20, 10 + th + 5), FONT, 0.8, YELLOW, 2, cv2.LINE_AA)
+    cv2.putText(out, text, (w - tw - 20, 10 + th + 5), FONT, 0.8, RED if mismatch else YELLOW, 2, cv2.LINE_AA)
+
+    # One dot per learned ball (its own color); a ball not on the table is drawn hollow and crossed out.
+    y = 10 + th + 40
+    for k, (bgr, on) in enumerate(swatches):
+        x = w - 25 - 26 * (len(swatches) - 1 - k)
+        cv2.circle(out, (x, y), 10, bgr, -1 if on else 2, cv2.LINE_AA)
+        cv2.circle(out, (x, y), 10, WHITE, 1, cv2.LINE_AA)
+        if not on:
+            cv2.line(out, (x - 8, y - 8), (x + 8, y + 8), RED, 2, cv2.LINE_AA)

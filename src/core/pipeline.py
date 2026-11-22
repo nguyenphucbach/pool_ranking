@@ -12,11 +12,12 @@ import numpy as np
 from detection.yolo_detector import YOLODetector
 from game import overlay
 from game.cloth import ClothCheck
-from game.count import NineBallCount
+from game.count import BallCount
+from game.identity import BallIdentity
 from game.cue import CuePath, CueStick, StrikeDetector
 from game.labels import is_cue_stick, is_cueball
 from game.motion import BallMotion
-from game.pots import PotDetector
+from game.pots import PotDetector, nearest_pocket
 from game.rack import RackDetector
 from game.scale import TableScale
 from game.shot import ShotStateMachine
@@ -85,8 +86,10 @@ class Pipeline:
 
         # Bare-cloth check: keeps balls hidden behind a player on the ball count
         self.cloth = ClothCheck()
-        # 9-ball: on table (cue included) + potted = 10; recounts fix missed / false pots
-        self.count = NineBallCount()
+        # 10-ball: on table (cue included) + potted = 11; recounts fix missed / false pots
+        self.count = BallCount(total=11)
+        # Which ball is which, by color (learned once the balls are apart); its count feeds the recount
+        self.identity = BallIdentity()
 
     # ------------------------------------------------------------------ resets
 
@@ -168,18 +171,34 @@ class Pipeline:
             self.pots.drop_far_candidates(objects, self.scale)
         moving_ids = self.motion.update(objects, current_ids, self.shot.rel_motion_by_id, self.shot.motion_threshold)
 
+        def spot_is_bare(tx: float, ty: float) -> bool:
+            return self.cloth.is_bare(frame, self.mapper, tx, ty, self.scale.ball_radius_table_px)
+
         potted = self.pots.update_pots(objects, current_ids, shot_active=self.shot.active,
                                        in_shot_window=self.shot.in_window(self.frame_id), scale=self.scale,
-                                       frame_id=self.frame_id)
+                                       frame_id=self.frame_id, spot_is_bare=spot_is_bare)
         for tid in potted:
             self.tracker.remove_track(tid)  # potted ids are never reused
+            pot_pos = self.pots.recently_potted.get(tid, {}).get("pos")
+            if pot_pos is not None:
+                self.identity.mark_potted(pot_pos, self.frame_id, max_px=self.scale.ball_radius_table_px * 6.0)
         if self.rack.update(objects, self.motion.last_frame_move, self.scale, self.frame_id):
             self.pots.new_rack()
             self.count.new_rack()
-        observed = self.pots.count_balls_on_table(
-            objects, lambda tx, ty: self.cloth.is_bare(frame, self.mapper, tx, ty, self.scale.ball_radius_table_px),
-            self.scale)
-        self.count.update(observed, len(self.pots.potted), settled=not self.shot.active, frame_id=self.frame_id)
+            self.identity.reset()
+        observed = self.pots.count_balls_on_table(objects, spot_is_bare, self.scale)
+        self.identity.update(frame, balls, positions, self.frame_id, settled=not self.shot.active,
+                             same_spot_px=self.scale.ball_radius_table_px * 2.0)
+        if not self.identity.ready:
+            # Learn when still, every tracked ball detected this frame and none hidden
+            self.identity.try_learn(frame, balls, positions, frame_id=self.frame_id,
+                                    ok=not self.shot.active and len(balls) == len(objects) == observed)
+        if self.identity.ready:
+            pocket_mouth = self.scale.pocket_radius * self.pots.count_pocket_exclusion
+            observed = self.identity.count_on_table(self.frame_id, spot_is_bare,
+                                                    lambda tx, ty: nearest_pocket(tx, ty)[0] < pocket_mouth)
+        self.count.update(observed, len(self.pots.potted), settled=not self.shot.active, frame_id=self.frame_id,
+                          by_identity=self.identity.lost_a_known_ball)
 
         # Spike check reads the path's previous position, so it runs before the path update.
         cue_pos, cue_detected = self.cue_path.prepare(cue_ball, self.scale)
@@ -206,6 +225,9 @@ class Pipeline:
             table_polygon=self.table_polygon_np,
             balls_on_table=self.count.on_table(len(self.pots.potted)),
             potted=self.count.potted(len(self.pots.potted)),
+            seen=self.count.seen,
+            mismatch=self.count.mismatch,
+            swatches=self.identity.swatches(),
         )
         if self.show_warped_debug:
             cv2.imshow("warped_table", self.mapper.warp_frame(frame))

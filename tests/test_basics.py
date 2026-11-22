@@ -82,7 +82,7 @@ def test_overlay_draws_without_changing_inputs(mapper):
     overlay.draw_overlay(out, mapper, objects, {1}, ball_radius=12.0, shot_active=True, shot_state="ACTIVE",
                          target_path=[(100.0, 100.0), (150.0, 150.0)], show_strike=True,
                          table_polygon=np.int32([[0, 0], [999, 0], [999, 499], [0, 499]]),
-                         balls_on_table=1, potted=0)
+                         balls_on_table=1, potted=0, seen=1, mismatch=False)
     assert out.any()
     assert objects == before
     assert tuple(out[88, 100]) == overlay.GREEN  # moving ball: box edge at radius 12 (identity mapper)

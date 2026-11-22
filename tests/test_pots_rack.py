@@ -11,8 +11,9 @@ COVERED = lambda tx, ty: False  # noqa: E731  every spot is covered (e.g. a play
 class Table:
     """Runs pots + motion in the same order as Pipeline.process_frame."""
 
-    def __init__(self, scale, shot_active=True, in_window=True):
+    def __init__(self, scale, shot_active=True, in_window=True, spot_is_bare=None):
         self.scale = scale
+        self.spot_is_bare = spot_is_bare
         self.motion = BallMotion()
         self.pots = PotDetector(30.0, self.motion, scale)
         self.shot_active = shot_active
@@ -28,7 +29,7 @@ class Table:
         self.motion.clear_frame()
         self.motion.update(objects, ids, {}, threshold=2.0)
         newly = self.pots.update_pots(objects, ids, shot_active=self.shot_active, in_shot_window=self.in_window,
-                                      scale=self.scale, frame_id=self.frame_id)
+                                      scale=self.scale, frame_id=self.frame_id, spot_is_bare=self.spot_is_bare)
         self.potted_log += newly
         return newly
 
@@ -101,6 +102,84 @@ def test_ball_moving_away_from_pocket_is_not_potted(scale):
         t.step([(3, 985.0 - 5 * k, 485.0 - 5 * k, "ball"), FAR])
     for _ in range(40):
         t.step([FAR])
+    assert t.potted_log == []
+
+
+NEAR_POCKET = (4, 940.0, 450.0, "ball")  # ~78 px from (1000, 500): beyond pocket_radius, within reach
+
+
+def sit_then_vanish(t, missing_frames, ball=NEAR_POCKET, others=(FAR,)):
+    """A still ball next to a pocket drops between two processed frames: never seen moving."""
+    for _ in range(5):
+        t.step([ball, *others])
+    for _ in range(missing_frames):
+        t.step(list(others))
+
+
+def test_still_ball_next_to_a_pocket_that_vanishes_is_potted(scale, capsys):
+    t = Table(scale, spot_is_bare=BARE)
+    sit_then_vanish(t, t.pots.vanish_min_frames)
+    assert t.potted_log == [4]
+    assert "(vanished)" in capsys.readouterr().out
+
+
+def test_vanish_needs_enough_missing_frames(scale):
+    t = Table(scale, spot_is_bare=BARE)
+    sit_then_vanish(t, t.pots.vanish_min_frames - 1)
+    assert t.potted_log == []
+
+
+def test_vanished_ball_whose_spot_is_covered_is_not_potted(scale):
+    """A player stands over the ball: hidden, not potted."""
+    t = Table(scale, spot_is_bare=COVERED)
+    sit_then_vanish(t, t.pots.occlusion_min_frames - 1)
+    assert t.potted_log == []
+
+
+def test_vanished_ball_is_not_potted_if_a_new_ball_shows_up(scale):
+    """It may have rolled on and been picked up again under a new id."""
+    t = Table(scale, spot_is_bare=BARE)
+    for _ in range(5):
+        t.step([NEAR_POCKET, FAR])
+    t.step([FAR])
+    for _ in range(t.pots.occlusion_min_frames - 2):
+        t.step([FAR, (12, 700.0, 300.0, "ball")])
+    assert t.potted_log == []
+
+
+def test_vanish_is_blocked_by_a_new_ball_even_if_it_goes_away_again(scale):
+    t = Table(scale, spot_is_bare=BARE)
+    for _ in range(5):
+        t.step([NEAR_POCKET, FAR])
+    t.step([FAR, (12, 700.0, 300.0, "ball")])  # a new id flashes up once
+    for _ in range(t.pots.occlusion_min_frames - 2):
+        t.step([FAR])
+    assert t.potted_log == []
+
+
+def test_an_old_loss_is_not_potted_later_by_the_vanish_rule(scale):
+    """The spot only shows cloth long after the loss (e.g. a player stood there): too late to call it a pot."""
+    spot = {"bare": False}
+    t = Table(scale, spot_is_bare=lambda tx, ty: spot["bare"])
+    sit_then_vanish(t, t.pots.vanish_max_frames)
+    spot["bare"] = True
+    for _ in range(10):
+        t.step([FAR])
+    assert t.potted_log == []
+
+
+def test_vanish_rule_needs_a_shot_and_a_pocket(scale):
+    idle = Table(scale, shot_active=False, spot_is_bare=BARE)
+    sit_then_vanish(idle, idle.pots.occlusion_min_frames - 1)
+    assert idle.potted_log == []
+    mid = Table(scale, spot_is_bare=BARE)
+    sit_then_vanish(mid, mid.pots.occlusion_min_frames - 1, ball=(4, 600.0, 250.0, "ball"))
+    assert mid.potted_log == []
+
+
+def test_vanish_rule_is_off_without_a_cloth_check(scale):
+    t = Table(scale)
+    sit_then_vanish(t, t.pots.occlusion_min_frames - 1)
     assert t.potted_log == []
 
 
