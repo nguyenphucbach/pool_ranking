@@ -1,0 +1,73 @@
+"""offline.analyze: segments, chains and pots from synthetic recordings."""
+from offline import analyze as A
+
+YELLOW, GOLD = (190, 135, 200), (200, 130, 205)  # look-alikes (two yellow balls)
+BLUE, BLACK, RED, GREEN, WHITE = (70, 146, 86), (33, 129, 124), (120, 187, 165), (155, 82, 152), (250, 126, 131)
+
+
+def recording(balls, frames, events=None):
+    """balls: [(color, [(track id, first frame, last frame, (x, y)), ...]), ...] -> recorded frames (stride 2)."""
+    out = []
+    for f in frames:
+        fr = {"f": f, "balls": [], "tracks": [], "shot": 0, "events": (events or {}).get(f, [])}
+        for color, spans in balls:
+            for tid, f0, f1, (x, y) in spans:
+                if f0 <= f <= f1:
+                    label = "cueball" if color == WHITE else "ball"
+                    fr["balls"].append([x, y, 0, 0, 10, 10, label, 0.9, *color])
+                    fr["tracks"].append([tid, x, y, label])
+        out.append(fr)
+    return out
+
+
+def obs(f, pos, color):
+    return (f, pos, color, False)
+
+
+def test_a_track_is_split_where_its_id_jumps_or_moves_onto_another_color():
+    seq = [obs(f, (100.0, 100.0), YELLOW) for f in range(0, 40, 2)]
+    seq += [obs(f, (100.0, 100.0), GREEN) for f in range(40, 60, 2)]  # same spot, other ball
+    seq += [obs(f, (600.0, 300.0), GREEN) for f in range(60, 80, 2)]  # jump
+    parts = A._split_hops(seq)
+    assert [(p[0][0], p[-1][0]) for p in parts] == [(0, 38), (40, 58), (60, 78)]
+
+
+def test_a_ball_given_a_new_id_is_one_ball():
+    frames = recording([(RED, [(1, 0, 100, (200, 200)), (7, 160, 400, (700, 300))])], range(0, 402, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    assert len(balls) == 1 and [s["id"] for s in balls[0]] == [1, 7]
+
+
+def test_look_alike_balls_seen_together_never_merge_and_the_pot_is_timed_right():
+    # yellow is potted at 300; gold moves at 500 and gets a new id: it must continue gold, not yellow
+    frames = recording([(YELLOW, [(1, 0, 300, (200, 200))]),
+                        (GOLD, [(2, 0, 500, (600, 200)), (3, 520, 900, (800, 400))])], range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    ends = sorted(c[-1]["t1"] for c in balls)
+    assert ends == [300, 900]
+
+
+def test_a_new_id_right_where_a_ball_was_just_lost_continues_it_even_if_it_looks_like_another():
+    # the blue ball rolls into a rail's shadow and looks black; the black ball was potted long before
+    frames = recording([(BLACK, [(1, 0, 100, (900, 60))]),
+                        (BLUE, [(2, 0, 400, (110, 245))]),
+                        (BLACK, [(3, 430, 900, (112, 244))])], range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    blue = next(c for c in balls if c[0]["id"] == 2)
+    assert [s["id"] for s in blue] == [2, 3]
+
+
+def test_analyze_finds_the_pots_and_ignores_balls_put_back_for_the_next_rack():
+    racked = {1000: ["[NEW RACK] detected at frame 500"], 9000: ["[NEW RACK] detected at frame 4500"]}
+    spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
+    balls = spread + [
+        (BLUE, [(1, 1010, 3000, (200, 100)), (40, 8500, 8990, (300, 300))]),   # potted at 3000, put back at 8500
+        (GOLD, [(5, 1010, 4000, (100, 450)), (42, 8520, 8990, (330, 300))]),   # potted at 4000, put back at 8520
+        (GREEN, [(2, 1010, 5000, (500, 40)), (41, 8400, 8990, (510, 45))]),    # potted at 5000, put back by its pocket
+        (BLACK, [(3, 1010, 8990, (700, 300))]),                                # still on the table
+        (WHITE, [(4, 1010, 8990, (800, 200))]),
+    ]
+    racks = A.analyze(recording(balls, range(990, 9002, 2), racked))
+    rack = racks[1]
+    assert rack["break"] == 1010 and rack["end"] == 8500
+    assert [p["frame"] for p in rack["pots"] if p["frame"] > 1100] == [3000, 4000, 5000]

@@ -44,12 +44,14 @@ The goal is an exact result per rack, not a live number, so a video can be analy
 
 ```bash
 python src/offline/record.py --video data/raw/pool.mp4 --corners "479,285 867,280 1031,626 249,618"
-python src/offline/score.py --truth groundtruth/pool.json --record outputs/records/pool.jsonl
+python src/offline/analyze.py --record outputs/records/pool.jsonl --truth groundtruth/pool.json
+python src/offline/score.py --truth groundtruth/pool.json --record outputs/records/pool.jsonl   # the live count
 ```
 
 - `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), tracker output, cue sticks, shot state, the live count and log events. `--corners` are the 4 table corners in image px (same as clicking them).
-- `groundtruth/<video>.json` is counted by eye: per rack, the break, the re-rack, and each pot with the last frame the ball is seen and the first frame it is gone.
-- `score.py` reports per rack the pots found, missed and false, whether the pot count is exact, and whether each rack start was found.
+- `analyze.py` finds each rack's pots with hindsight. The tracker keeps one id per ball while it can follow it, so each id gives a *segment* with a steady median color (split where the id jumps or moves onto a ball of another color). Segments are linked into one *chain* per ball: the balls are the segments alive just after the break; a later segment continues the ball lost moments ago right where it starts, else the free ball of the closest color (two look-alike balls seen at the same time are never one chain). The rack ends when re-racking starts (balls gone for a while come back); a ball is potted when its chain ends before that, at its last sighting. A ball put back while re-racking, even next to its pocket, does not count as still in play.
+- `groundtruth/<video>.json` is counted by eye: per rack, the break, the re-rack, and each pot with the last frame the ball is seen and the first frame it is gone. In local events the opponent may waive an easy last ball, so a rack can end with the 10 still on the table.
+- `score.py` reports per rack the pots found, missed and false, whether the pot count is exact, and whether each rack start was found. Run directly, it scores the live pipeline's count.
 
 ## What you see
 
@@ -110,6 +112,7 @@ pool-ranking/
 │   │   └── overlay.py              # drawing only
 │   ├── offline/
 │   │   ├── record.py               # pass 1: record a whole video (headless)
+│   │   ├── analyze.py              # pass 2: racks and pots with hindsight
 │   │   └── score.py                # score racks and pots against ground truth
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
