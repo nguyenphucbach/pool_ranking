@@ -17,7 +17,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from offline import scoreboard, store  # noqa: E402
+from offline import players, scoreboard, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
@@ -137,12 +137,16 @@ def main() -> None:
         thumbs = scoreboard.sample(video, scoreboard.parse_boxes(args.score_boxes), {fr["f"] for fr in frames})
         for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
             r["winner"] = None if w is None else "AB"[w]
+        players.attribute(frames, racks, header["fps"], header["corners"])  # names come from the winners
     for k, r in enumerate(racks, 1):
         on_break = sum(1 for p in r["pots"] if p["on_break"])
+        names = args.players or ("A", "B")
         won = r.get("winner")
-        who = "" if won is None else f", won by {(args.players or ('A', 'B'))['AB'.index(won)]}"
+        who = "" if won is None else f", won by {names['AB'.index(won)]}"
+        by = [p.get("by") for p in r["pots"] if not p["on_break"]]
+        split = "" if not any(by) else " (" + ", ".join(f"{names[i]} {by.count(c)}" for i, c in enumerate("AB")) + ")"
         print(f"rack {k}: break {r['break']} end {r['end']}  {on_break} potted on the break, "
-              f"{len(r['pots']) - on_break} in play{who}")
+              f"{len(r['pots']) - on_break} in play{split}{who}")
 
     os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
     db = store.connect(args.db)

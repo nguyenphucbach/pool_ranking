@@ -6,7 +6,7 @@ Tables:
     racks:   match_id, rack (1-based), start_frame, break_frame (NULL if the video starts mid-rack), end_frame,
              winner ('A' = player_a, 'B' = player_b, NULL if not known)
     pots:    match_id, rack, frame (in the analyzed video), seconds (into the source), color (L, a, b),
-             on_break (1: dropped from the break shot, the break's result)
+             on_break (1: dropped from the break shot, the break's result), by ('A'/'B': who potted it, NULL if not known)
 
 Analyzing the same source and clip again replaces its rows.
 """
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS racks (
 CREATE TABLE IF NOT EXISTS pots (
     match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
     frame INTEGER NOT NULL, seconds REAL NOT NULL, color_l REAL, color_a REAL, color_b REAL,
-    on_break INTEGER NOT NULL DEFAULT 0);
+    on_break INTEGER NOT NULL DEFAULT 0, by TEXT);
 """
 
 
@@ -36,6 +36,8 @@ def connect(path: str) -> sqlite3.Connection:
         db.execute("ALTER TABLE pots ADD COLUMN on_break INTEGER NOT NULL DEFAULT 0")
     if "winner" not in [c[1] for c in db.execute("PRAGMA table_info(racks)")]:  # a database from before winners
         db.execute("ALTER TABLE racks ADD COLUMN winner TEXT")
+    if "by" not in [c[1] for c in db.execute("PRAGMA table_info(pots)")]:  # a database from before `by`
+        db.execute("ALTER TABLE pots ADD COLUMN by TEXT")
     return db
 
 
@@ -57,7 +59,7 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
                        (mid, k, r["start"], r["break"], r["end"], r.get("winner")))
             for p in r["pots"]:
                 lab = [float(v) for v in p["color"]] if p.get("color") is not None else [None] * 3
-                db.execute("INSERT INTO pots VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                db.execute("INSERT INTO pots VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                            (mid, k, p["frame"], match["clip_start"] + p["frame"] / match["fps"], *lab,
-                            int(bool(p.get("on_break")))))
+                            int(bool(p.get("on_break"))), p.get("by")))
     return mid
