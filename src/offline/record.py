@@ -27,6 +27,8 @@ from core.pipeline import Pipeline  # noqa: E402
 from game.identity import ball_color  # noqa: E402
 from game.labels import is_cue_stick  # noqa: E402
 
+BATCH = 8  # processed frames per YOLO call
+
 
 def parse_corners(text: str) -> list:
     pts = [tuple(int(v) for v in p.split(",")) for p in text.split()]
@@ -91,39 +93,56 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
         return seen["tracks"]
 
     p.tracker.update = spy_track
+    # YOLO runs on BATCH frames at once; the pipeline then takes each frame's detections in turn
+    detect_batch, pending = p.detector.detect_batch, []
+    p.detector.detect = lambda frame: pending.pop(0)
     written = 0
     with open(out, "w", encoding="utf-8") as f:
         f.write(json.dumps({"video": os.path.basename(video), "corners": corners, "view": view, "stride": stride,
                             "fps": fps, "frame_count": total}) + "\n")
-        n = 0
-        while max_frames is None or n < max_frames:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            n += 1
-            if n % stride:
-                continue
-            seen.clear()
-            log = io.StringIO()
-            with contextlib.redirect_stdout(log):
-                p.process_frame(frame)
-            balls = [_ball(frame, det, pos) for det, pos in zip(seen.get("balls", []), seen.get("positions", []))]
-            edge = [_ball(frame, det, pos) for det, pos in _edge_balls(p, seen.get("raw", []))]
-            tracks = [[int(t), round(float(x), 1), round(float(y), 1), lab] for t, x, y, lab in seen.get("tracks", [])]
-            f.write(json.dumps({
-                "f": n, "balls": balls, "edge": edge, "tracks": tracks,
-                "sticks": [[int(v) for v in s] for s in seen.get("sticks", [])],
-                "shot": int(p.shot.active),
-                "on_table": p.count.on_table(len(p.pots.potted)), "potted": p.count.potted(len(p.pots.potted)),
-                "seen": p.count.seen,
-                "events": [ln for ln in log.getvalue().splitlines() if ln and not ln.startswith("[OCCLUDE]")],
-            }) + "\n")
-            written += 1
-            if total and written % 500 == 0:
-                print(f"  {n}/{total} frames", flush=True)
+        n, ended = 0, False
+        while not ended:
+            batch = []  # (frame number, frame)
+            while len(batch) < BATCH and (max_frames is None or n < max_frames):
+                if (n + 1) % stride:
+                    ok, frame = cap.grab(), None  # skipped frame: not decoded into an image
+                else:
+                    ok, frame = cap.read()
+                if not ok:
+                    break
+                n += 1
+                if frame is not None:
+                    batch.append((n, frame))
+            ended = len(batch) < BATCH
+            if batch:
+                pending[:] = detect_batch([frame for _, frame in batch])
+            for fn, frame in batch:
+                written += _record_frame(f, p, seen, fn, frame)
+                if total and written % 500 == 0:
+                    print(f"  {fn}/{total} frames", flush=True)
     p.close()
     cap.release()
     return written
+
+
+def _record_frame(f, p, seen: dict, n: int, frame) -> int:
+    """Run the pipeline on one frame and write what it saw. Returns 1."""
+    seen.clear()
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log):
+        p.process_frame(frame)
+    balls = [_ball(frame, det, pos) for det, pos in zip(seen.get("balls", []), seen.get("positions", []))]
+    edge = [_ball(frame, det, pos) for det, pos in _edge_balls(p, seen.get("raw", []))]
+    tracks = [[int(t), round(float(x), 1), round(float(y), 1), lab] for t, x, y, lab in seen.get("tracks", [])]
+    f.write(json.dumps({
+        "f": n, "balls": balls, "edge": edge, "tracks": tracks,
+        "sticks": [[int(v) for v in s] for s in seen.get("sticks", [])],
+        "shot": int(p.shot.active),
+        "on_table": p.count.on_table(len(p.pots.potted)), "potted": p.count.potted(len(p.pots.potted)),
+        "seen": p.count.seen,
+        "events": [ln for ln in log.getvalue().splitlines() if ln and not ln.startswith("[OCCLUDE]")],
+    }) + "\n")
+    return 1
 
 
 def main() -> None:
