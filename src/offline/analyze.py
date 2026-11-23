@@ -44,6 +44,7 @@ LINK_PER_PX = 0.05  # color-distance units per table px from where a ball was la
 CONTINUE_GAP = 12  # video frames: a segment starting this soon after its own id ended carries the same ball on
 CONTINUE_PX = 3 * SAME_SPOT  # ... from about where it ended (a jump means the id moved to another ball)
 CONTINUE_COLOR = 50.0  # ... and with a color not this far off
+CARRY_SPEED = 10.0  # table px per video frame: a hidden ball keeping its id is seen again no further than this
 NEW_BALL_WINDOW = 1800  # video frames (~1 min): a steady, unknown ball this soon is one that was hidden
 NEW_BALL_MIN = 30  # ... seen at least this many times
 MAX_BALLS = 11  # 10-ball: 10 object balls and the cue ball
@@ -144,20 +145,19 @@ def chains(segs: list, at: int) -> list:
         if s["t0"] <= at <= s["t1"] or s["t1"] < at:
             continue
         free = [c for c in balls if c[-1]["t1"] < s["t0"] and c[0]["cue"] == s["cue"]]
-        # the same tracker id carrying straight on (split only because its color drifted, e.g. blur to still)
-        same = [c for c in free if c[-1]["id"] == s["id"] and s["t0"] - c[-1]["t1"] <= CONTINUE_GAP
-                and np.hypot(s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1]) <= CONTINUE_PX
+        # the same tracker id carrying on: split only because its color drifted (e.g. blur to still), or hidden a
+        # moment and seen again further on, at a speed a ball can roll
+        same = [c for c in free if c[-1]["id"] == s["id"] and _carries_on(c[-1], s)
                 and color_distance(c[-1]["color"], s["color"]) <= CONTINUE_COLOR]
-        if same:
-            same[0].append(s)
-            continue
         # a ball lost a moment ago right where this segment starts (the tracker gave it a new id), even if its
         # color now looks like another ball's (e.g. a blue ball in the shadow of a rail looks black)
         # (or right after it was lost, a little further on: two balls that collide get their ids swapped)
         here = [c for c in free if color_distance(c[-1]["color"], s["color"]) <= HERE_COLOR
                 and (_near(c[-1], s, SAME_SPOT, NEAR_GAP) or _near(c[-1], s, CONTINUE_PX, CONTINUE_GAP))]
-        if here:
-            min(here, key=lambda c: color_distance(c[-1]["color"], s["color"]) + HERE_PER_PX * np.hypot(
+        # the closest in color and place wins: after a collision the id carrying on may be the other ball's
+        close = same + [c for c in here if not any(c is x for x in same)]
+        if close:
+            min(close, key=lambda c: color_distance(c[-1]["color"], s["color"]) + HERE_PER_PX * np.hypot(
                 s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1])).append(s)
             continue
         if s["n"] < REVIVE_MIN:
@@ -171,6 +171,17 @@ def chains(segs: list, at: int) -> list:
         elif s["t0"] - at <= NEW_BALL_WINDOW and s["n"] >= NEW_BALL_MIN and len(balls) < MAX_BALLS:
             balls.append([s])  # a ball hidden (behind a player, in a cluster) when the balls were taken
     return balls
+
+
+def _carries_on(a: dict, b: dict) -> bool:
+    """Segment b, of the same tracker id, can be the same ball as a: right after it from about where it ended (an
+    id that jumps at once moved to another ball), or, once lost for a while (hidden), within NEAR_GAP frames from
+    no further than a ball rolls in that time."""
+    gap = b["t0"] - a["t1"]
+    px = np.hypot(b["p0"][0] - a["p1"][0], b["p0"][1] - a["p1"][1])
+    if 0 < gap <= CONTINUE_GAP:
+        return px <= CONTINUE_PX
+    return CONTINUE_GAP < gap <= NEAR_GAP and px <= CARRY_SPEED * gap
 
 
 def _near(a: dict, b: dict, px: float, gap: int) -> bool:
