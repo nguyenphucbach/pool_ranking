@@ -48,7 +48,7 @@ python src/offline/analyze.py --record outputs/records/pool.jsonl --truth ground
 python src/offline/score.py --truth groundtruth/pool.json --record outputs/records/pool.jsonl   # the live count
 ```
 
-- `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), the balls dropped only for sitting within the margin of the table edge (pocket jaws, rails), tracker output, cue sticks, shot state, the live count and log events. `--corners` are the 4 table corners in image px (same as clicking them). YOLO runs on 8 frames at a time, on the GPU when torch has CUDA: an 8-minute 60 fps clip takes about 4.5 minutes on an RTX 5060 laptop (about 20 on its CPU). Frames from another camera (a broadcast cutting to an overhead view) or a full-screen graphic are skipped: a frame counts as the main camera when most of its thumbnail matches the median picture of 60 frames spread over the video (players in front still match 0.8 and up, other cameras under 0.5).
+- `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), the balls dropped only for sitting within the margin of the table edge (pocket jaws, rails), tracker output, cue sticks, shot state, the live count and log events, and on every 4th line the people in view (COCO `yolov8n.pt`) with their shirt's color (for telling the players apart later). `--corners` are the 4 table corners in image px (same as clicking them). YOLO runs on 8 frames at a time, on the GPU when torch has CUDA: an 8-minute 60 fps clip takes about 4.5 minutes on an RTX 5060 laptop (about 20 on its CPU). Frames from another camera (a broadcast cutting to an overhead view) or a full-screen graphic are skipped: a frame counts as the main camera when most of its thumbnail matches the median picture of 60 frames spread over the video (players in front still match 0.8 and up, other cameras under 0.5).
 - `analyze.py` finds each rack's pots with hindsight. Its thresholds count video frames, not seconds: tuned on 30 and 60 fps videos alike, they work on both (rescaling them to either rate broke the other).
   - *Racks*: a break is a packed cluster of object balls (YOLO separates only some balls of a tight rack) held for a moment, then at least 4 object balls seen away from it within a second (a rack close to the camera may show all its balls, so many balls seen is not enough). A broadcast that cuts to another camera for the break counts too: racked right before the cut, spread right after.
   - *Balls*: the tracker keeps one id per ball while it can follow it, so each id gives a *segment* with a steady median color (split where the id jumps, or moves onto a ball of another color). Segments are linked into one *chain* per ball: the balls are the segments alive just after the break; a later segment continues the ball lost moments ago right where it starts (a little further on right after a collision, when the tracker swaps ids), or its own id carrying on (also after the ball was hidden for up to a second, from no further than it can roll), whichever is closest in color and place; else the free ball of the closest color. Two look-alike balls seen at the same time are never one chain; a few frames of noise do not bring back a ball gone for seconds; a steady unknown ball in the first minute is one that was hidden when the balls were taken. A segment ends at its last real detection (the tracker keeps guessing a while after, e.g. through a camera cut).
@@ -60,14 +60,15 @@ python src/offline/score.py --truth groundtruth/pool.json --record outputs/recor
 ### One command: video to saved stats
 
 ```bash
-python src/offline/run.py --url "https://www.youtube.com/watch?v=..." --players "A" "B" --game 9ball --start 10:00 --end 18:00
+python src/offline/run.py --url "https://www.youtube.com/watch?v=..." --players "A" "B" --game 9ball --start 10:00 --end 18:00 --score-boxes "665,920,708,975 1207,920,1250,975"
 python src/offline/run.py --video data/raw/pool12.mp4 --start 10:00 --end 18:00 --corners "598,408 1038,408 1212,893 403,893"
 ```
 
 - Downloads with `yt-dlp` (best mp4 up to 1080p, no audio) into `data/raw/`, or takes a local file. With `--start` / `--end` only that part is downloaded.
 - For a local file, `--start` / `--end` cut with `ffmpeg` without re-encoding (a second or two for 8 minutes; the cut snaps to the keyframe before `--start`). Needs `ffmpeg` on PATH.
 - Without `--corners`, a window shows a frame: click the 4 table corners (any order), then press a key. The corners are printed for next time.
-- Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, where the clip starts), `racks` (break and end frames) and `pots` (frame, seconds into the source video, color, `on_break`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
+- `--score-boxes`: the scoreboard's score digits of player A then B (same order as `--players`). Each rack's winner is the player whose score changes (`scoreboard.py`): the digits' shape (ink vs background, so a see-through board and people walking behind it do not count) is compared before and after each moment, on main-camera frames only, leaving out moments where both boxes change at once (a replay or a graphic hiding the board). Changes go to the racks in order, so a board updating after the next break still credits the right rack. This works however the rack ended (last ball potted, waived or conceded) and whoever breaks.
+- Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, where the clip starts), `racks` (break and end frames, winner) and `pots` (frame, seconds into the source video, color, `on_break`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
 
 ## What you see
 
@@ -131,6 +132,7 @@ pool-ranking/
 │   │   ├── analyze.py              # pass 2: racks and pots with hindsight
 │   │   ├── score.py                # score racks and pots against ground truth
 │   │   ├── store.py                # matches, racks and pots in SQLite
+│   │   ├── scoreboard.py           # rack winners from the broadcast's score boxes
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table

@@ -17,7 +17,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from offline import store  # noqa: E402
+from offline import scoreboard, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
@@ -100,6 +100,8 @@ def main() -> None:
     a.add_argument("--start", help="cut from here (s, m:ss or h:mm:ss)")
     a.add_argument("--end", help="cut up to here")
     a.add_argument("--corners", help="4 table corners in image px: 'x,y x,y x,y x,y' (else click them)")
+    a.add_argument("--score-boxes", help="the scoreboard's score digits of player A then B, in image px: "
+                                         "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner")
     a.add_argument("--view", choices=("end", "side"), default="end")
     a.add_argument("--rerecord", action="store_true", help="record again even if a recording exists")
     a.add_argument("--db", default=DB)
@@ -131,10 +133,16 @@ def main() -> None:
         print(f"reusing {rec} (same corners)")
     header, frames = load_record(rec)
     racks = analyze(frames, GAMES.get(args.game))
+    if args.score_boxes:
+        thumbs = scoreboard.sample(video, scoreboard.parse_boxes(args.score_boxes), {fr["f"] for fr in frames})
+        for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
+            r["winner"] = None if w is None else "AB"[w]
     for k, r in enumerate(racks, 1):
         on_break = sum(1 for p in r["pots"] if p["on_break"])
+        won = r.get("winner")
+        who = "" if won is None else f", won by {(args.players or ('A', 'B'))['AB'.index(won)]}"
         print(f"rack {k}: break {r['break']} end {r['end']}  {on_break} potted on the break, "
-              f"{len(r['pots']) - on_break} in play")
+              f"{len(r['pots']) - on_break} in play{who}")
 
     os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
     db = store.connect(args.db)
