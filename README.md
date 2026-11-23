@@ -68,7 +68,8 @@ python src/offline/run.py --video data/raw/pool12.mp4 --start 10:00 --end 18:00 
 - For a local file, `--start` / `--end` cut with `ffmpeg` without re-encoding (a second or two for 8 minutes; the cut snaps to the keyframe before `--start`). Needs `ffmpeg` on PATH.
 - Without `--corners`, a window shows a frame: click the 4 table corners (any order), then press a key. The corners are printed for next time.
 - `--score-boxes`: the scoreboard's score digits of player A then B (same order as `--players`). Each rack's winner is the player whose score changes (`scoreboard.py`): the digits' shape (ink vs background, so a see-through board and people walking behind it do not count) is compared before and after each moment, on main-camera frames only, leaving out moments where both boxes change at once (a replay or a graphic hiding the board). Changes go to the racks in order, so a board updating after the next break still credits the right rack. This works however the rack ended (last ball potted, waived or conceded) and whoever breaks.
-- Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, where the clip starts), `racks` (break and end frames, winner) and `pots` (frame, seconds into the source video, color, `on_break`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
+- With the score boxes, each pot in play also gets who potted it (`players.py`). The player not shooting sits in their seat, so the two seats are found as the two spots behind the far end of the table taken by turns (at most pots exactly one is taken; spectators sit at the same time), and the empty seat's owner is shooting; whose seat is whose comes from the rack winners (the winner is shooting at the rack's last pot). Without seats in view, the shirt of the person nearest the cue ball is used instead (weaker: a shirt looks different front and back).
+- Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, where the clip starts), `racks` (break and end frames, winner) and `pots` (frame, seconds into the source video, color, `on_break`, `by`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
 
 ## What you see
 
@@ -133,6 +134,7 @@ pool-ranking/
 │   │   ├── score.py                # score racks and pots against ground truth
 │   │   ├── store.py                # matches, racks and pots in SQLite
 │   │   ├── scoreboard.py           # rack winners from the broadcast's score boxes
+│   │   ├── players.py              # who potted each ball: who is out of their seat
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
