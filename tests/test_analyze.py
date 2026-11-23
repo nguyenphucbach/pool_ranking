@@ -107,3 +107,21 @@ def test_a_ball_hanging_in_a_pocket_jaw_is_still_on_the_table():
     assert A._still_at_edge(seg, jaw) == 1598
     other = [{"f": f, "edge": [[985.0, 488.0, 0, 0, 10, 10, "ball", 0.9, *RED]]} for f in range(1002, 1600, 2)]
     assert A._still_at_edge(seg, other) == 1000
+
+
+def test_balls_that_swap_ids_in_a_collision_keep_their_own_colors():
+    # right after the break the brown ball is blurred dark, close to black; the two collide and swap ids
+    brown_blur, brown = (79, 132, 140), (103, 132, 144)
+    frames = recording([(brown_blur, [(1, 0, 400, (300, 300))]), (brown, [(2, 402, 900, (305, 300))]),
+                        (BLACK, [(2, 0, 400, (330, 300)), (1, 402, 900, (335, 300))])], range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    by_first = {c[0]["id"]: [s["id"] for s in c] for c in balls}
+    assert by_first == {1: [1, 2], 2: [2, 1]}
+
+
+def test_a_ball_keeping_its_id_while_hidden_along_the_far_rail_is_one_ball():
+    # the tracker keeps the id across 40 frames and 237 px; far away the ball also looks lighter
+    frames = recording([((123, 158, 161), [(5, 0, 2500, (600, 20))]),
+                        ((143, 178, 173), [(5, 2540, 2900, (837, 20))])], range(0, 2902, 2))
+    balls = A.chains(A.segments(frames, 0, 3000), at=10)
+    assert len(balls) == 1 and balls[0][-1]["t1"] == 2900
