@@ -125,3 +125,62 @@ def test_a_ball_keeping_its_id_while_hidden_along_the_far_rail_is_one_ball():
                         ((143, 178, 173), [(5, 2540, 2900, (837, 20))])], range(0, 2902, 2))
     balls = A.chains(A.segments(frames, 0, 3000), at=10)
     assert len(balls) == 1 and balls[0][-1]["t1"] == 2900
+
+
+def test_frames_from_another_camera_do_not_match_the_main_view():
+    from offline.record import view_match
+    rng = np.random.default_rng(0)
+    ref = rng.integers(0, 255, (36, 64)).astype(np.int16)
+    player = ref.copy()
+    player[:, :20] = 0  # a player in front hides a third of the picture
+    other = rng.integers(0, 255, (36, 64)).astype(np.int16)
+    assert view_match(ref, ref) == 1.0 and view_match(player, ref) > 0.6 > view_match(other, ref)
+
+
+def packed(f0, f1, n=9):
+    """Frames with n object balls racked tight (all of them seen) and the cue ball away."""
+    return [{"f": f, "balls": [[300 + 10 * k, 250 + 5 * (k % 3), 0, 0, 10, 10, "ball", 0.9, *RED] for k in range(n)]
+             + [[800, 250, 0, 0, 10, 10, "cueball", 0.9, *WHITE]], "tracks": [], "shot": 0, "events": []}
+            for f in range(f0, f1 + 1, 2)]
+
+
+def scattered(f0, f1, n):
+    """Frames with n object balls spread over the table."""
+    return [{"f": f, "balls": [[100 + 90 * k, 100 + 60 * (k % 4), 0, 0, 10, 10, "ball", 0.9, *RED] for k in range(n)],
+             "tracks": [], "shot": 0, "events": []} for f in range(f0, f1 + 1, 2)]
+
+
+def test_a_rack_close_to_the_camera_is_not_a_break_until_its_balls_leave_it():
+    # YOLO sees all 9 racked balls and the cue ball: 10 balls, still racked
+    assert A.find_breaks(packed(0, 300)) == []
+    assert A.find_breaks(packed(0, 300) + scattered(302, 500, 9)) == [302]
+
+
+def test_a_break_shown_from_another_camera_is_found_when_the_main_camera_comes_back():
+    # the main camera shows the racked table, cuts away for the break, and comes back to the balls spread
+    assert A.find_breaks(packed(0, 300) + scattered(480, 700, 8)) == [480]
+
+
+def test_a_rack_ends_where_the_camera_cut_away_if_it_comes_back_to_the_next_rack():
+    frames = counts([(0, 1000, 5)]) + packed(1600, 1800)  # re-racked while another camera was on
+    assert A._rerack_off_camera(frames, 0, 2000) == 1001
+    assert A._rerack_off_camera(counts([(0, 1000, 5), (1600, 1800, 5)]), 0, 2000) is None
+
+
+def test_balls_potted_right_after_the_break_are_the_breaks_result_and_unseen_ones_are_counted():
+    racked = [(RED, [(90 + k, 900, 1008, (300 + 22 * k, 250))]) for k in range(5)]
+    spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
+    frames = recording(racked + spread + [
+        (BLUE, [(1, 1010, 3000, (200, 100)), (40, 8500, 8990, (300, 300))]),
+        (GOLD, [(5, 1010, 4000, (100, 450)), (42, 8520, 8990, (330, 300))]),
+        (GREEN, [(2, 1010, 5000, (500, 40)), (41, 8400, 8990, (510, 45))]),
+        (BLACK, [(3, 1010, 8990, (700, 300))]),
+        (WHITE, [(4, 1010, 8990, (800, 200))]),
+    ], range(900, 9002, 2))
+    rack = A.analyze(frames)[1]
+    assert [(p["frame"], p["on_break"]) for p in rack["pots"] if p["frame"] > 1100] == [
+        (3000, False), (4000, False), (5000, False)]
+    assert all(p["on_break"] for p in rack["pots"] if p["frame"] <= 1100)
+    # a full rack has one object ball more than were ever seen after the break: it went down on the break, off camera
+    extra = [p for p in A.analyze(frames, rack_balls=rack["balls"])[1]["pots"] if p["pos"] is None]
+    assert [(p["frame"], p["on_break"]) for p in extra] == [(1010, True)]

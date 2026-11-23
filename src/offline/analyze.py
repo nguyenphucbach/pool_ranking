@@ -26,14 +26,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from game.identity import color_distance  # noqa: E402
 from offline.score import format_report, load_record, score  # noqa: E402
 
+# Thresholds in video frames are not rescaled by frame rate: tuned on 30 and 60 fps videos alike, they work on both
+# (rescaling them to either rate broke the other).
 SAME_SPOT = 24.0  # table px: two ball radii
-SPREAD_COUNT = 10  # this many balls seen at once = the rack has been broken
+SPREAD_OUT = 4  # object balls seen away from the rack's cluster = the rack has been broken
+BREAK_WINDOW = 60  # video frames after the cluster was last seen for the balls to roll out of it
+CAMERA_GAP = 30  # video frames missing from a recording = the camera was away (another camera, a graphic)
 RACK_MIN = 4  # object balls seen packed together = a rack (YOLO splits only some of a tight rack)
 RACK_SPREAD = 130  # table px: the extent of a racked cluster
 RACK_HOLD = 30  # video frames the cluster must sit there
 BREAK_LOOKBACK = 20  # video frames between the last clustered frame and the spread (blur at the break)
-MIN_RACK_FRAMES = 1800  # video frames (~1 min): no rack is shorter
+MIN_RACK_FRAMES = 1800  # video frames (1 min at 30 fps): no rack is shorter
 SETTLE = 60  # video frames after the break before the balls are taken (still, spread)
+BREAK_SHOT = 300  # video frames after the break: a ball potted this soon dropped from the break shot
 MIN_SEGMENT = 5  # detections: shorter segments are blur or noise
 HOP_COLOR = 15.0  # a detection this far from its segment's color so far is another ball
 HOP_RUN = 3  # ... once this many come in a row
@@ -45,44 +50,78 @@ CONTINUE_GAP = 12  # video frames: a segment starting this soon after its own id
 CONTINUE_PX = 3 * SAME_SPOT  # ... from about where it ended (a jump means the id moved to another ball)
 CONTINUE_COLOR = 50.0  # ... and with a color not this far off
 CARRY_SPEED = 10.0  # table px per video frame: a hidden ball keeping its id is seen again no further than this
-NEW_BALL_WINDOW = 1800  # video frames (~1 min): a steady, unknown ball this soon is one that was hidden
+NEW_BALL_WINDOW = 1800  # video frames (1 min at 30 fps): a steady, unknown ball this soon is one that was hidden
 NEW_BALL_MIN = 30  # ... seen at least this many times
 MAX_BALLS = 11  # 10-ball: 10 object balls and the cue ball
 HERE_COLOR = 50.0  # ... and a color not this far from the ball's last segment
 HERE_PER_PX = 0.5  # picking among balls lost right there: color distance + this per px
-REVIVE_GAP = 90  # video frames (~3 s): a ball unseen this long ...
+REVIVE_GAP = 90  # video frames (3 s at 30 fps): a ball unseen this long ...
 REVIVE_MIN = 8  # ... comes back only with a segment of at least this many detections
 NEAR_GAP = 60  # video frames: a new segment where a ball was lost this recently continues that ball
 CUE_LIGHTNESS = 215  # median L above this = cue ball (never potted, comes back after a scratch)
-RETURN_GAP = 200  # video frames (~7 s): gone this long, then back away from where it was = put back on the table
+RETURN_GAP = 200  # video frames (~7 s at 30 fps): gone this long, then back away from where it was = put back on the table
 RETURNS_TO_END = 2  # this many returns within RETURN_WINDOW = re-racking
 RETURN_WINDOW = 450
 END_MARGIN = 30  # a ball seen this close to the rack end is still on the table
-CUT_MARGIN = 300  # ... this close (~10 s) when the video ends mid-rack: no re-rack to tell a pot from a ball hidden
+CUT_MARGIN = 300  # ... this close (10 s at 30 fps) when the video ends mid-rack: no re-rack to tell a pot from a ball hidden
 EDGE_PX = 3 * SAME_SPOT  # a ball lost near the table edge and then seen in a jaw this close by
 VALLEY_WINDOW = 150  # video frames: balls on the table ~ the most seen at once within this
 VALLEY_RISE = 2  # balls: a re-rack brings at least this many back
-END_NEAR_VALLEY = 1200  # video frames (~40 s): re-racking starts this close to the valley
+END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this close to the valley
 
 
 def find_breaks(frames: list) -> list:
-    """Frames where a rack is broken: many balls seen at once (SPREAD_COUNT) right after the object balls sat in a
-    tight cluster (at least RACK_MIN within RACK_SPREAD table px) for RACK_HOLD video frames. YOLO separates only
-    some balls of a tight rack, so the cluster is never complete."""
-    breaks, held_since, last_cluster = [], None, None
+    """Frames where a rack is broken: SPREAD_OUT object balls seen away from where the object balls sat in a tight
+    cluster (at least RACK_MIN within RACK_SPREAD table px) for RACK_HOLD video frames, within BREAK_WINDOW of it, or
+    right after the camera came back if it cut away from the racked table (a broadcast showing the break from above).
+    The break is the first frame without the cluster.
+    YOLO separates only some balls of a tight rack, so the cluster is never complete; a rack close to the camera
+    may show all its balls, so many balls seen is not enough: they must have left the cluster."""
+    breaks, held_since, last_cluster, center, prev, broke_at, cut = [], None, None, None, None, None, False
     for fr in frames:
         f = fr["f"]
-        if len(fr["balls"]) >= SPREAD_COUNT and last_cluster is not None and f - last_cluster <= BREAK_LOOKBACK                 and held_since is not None and last_cluster - held_since >= RACK_HOLD                 and (not breaks or f - breaks[-1] >= MIN_RACK_FRAMES):
-            breaks.append(f)
+        if prev is not None and prev == last_cluster:
+            broke_at = f  # the first frame without the cluster: the break, if the balls then roll out of it
+            cut = f - prev > CAMERA_GAP
+        if last_cluster is not None and (f - last_cluster <= BREAK_WINDOW or cut and f == broke_at)                 and held_since is not None and last_cluster - held_since >= RACK_HOLD                 and _spread_out(fr, center) >= SPREAD_OUT and (not breaks or broke_at - breaks[-1] >= MIN_RACK_FRAMES):
+            breaks.append(broke_at)
             held_since = last_cluster = None
-            continue
-        pts = [(b[0], b[1]) for b in fr["balls"] if b[6] != "cueball"]
-        tight = len(pts) >= RACK_MIN and np.hypot(max(x for x, _ in pts) - min(x for x, _ in pts),
-                                                  max(y for _, y in pts) - min(y for _, y in pts)) <= RACK_SPREAD
-        if tight:
-            held_since = f if held_since is None or f - last_cluster > BREAK_LOOKBACK else held_since
-            last_cluster = f
+        else:
+            c = _cluster(fr)
+            if c is not None:
+                held_since = f if held_since is None or f - last_cluster > BREAK_LOOKBACK else held_since
+                last_cluster, center = f, c
+        prev = f
     return breaks
+
+
+def _cluster(fr: dict):
+    """Center of the object balls if they sit in a tight cluster (a rack), else None."""
+    pts = [(b[0], b[1]) for b in fr["balls"] if b[6] != "cueball"]
+    if len(pts) < RACK_MIN:
+        return None
+    xs, ys = [x for x, _ in pts], [y for _, y in pts]
+    if np.hypot(max(xs) - min(xs), max(ys) - min(ys)) > RACK_SPREAD:
+        return None
+    return (sum(xs) / len(xs), sum(ys) / len(ys))
+
+
+def _spread_out(fr: dict, center) -> int:
+    """Object balls seen further than RACK_SPREAD from a cluster's center."""
+    return sum(1 for b in fr["balls"] if b[6] != "cueball" and np.hypot(b[0] - center[0], b[1] - center[1]) > RACK_SPREAD)
+
+
+def _rerack_off_camera(frames: list, start: int, stop: int) -> int | None:
+    """Where the camera cut away for good before the next rack: the last cut in [start, stop) after which the table
+    is seen racked (the re-rack happened off camera). None if there is no such cut."""
+    found, prev = None, None
+    for fr in frames:
+        if not start <= fr["f"] < stop:
+            continue
+        if prev is not None and fr["f"] - prev > CAMERA_GAP and _cluster(fr) is not None:
+            found = prev + 1
+        prev = fr["f"]
+    return found
 
 
 def segments(frames: list, start: int, stop: int) -> list:
@@ -101,6 +140,8 @@ def segments(frames: list, start: int, stop: int) -> list:
     out = []
     for tid, seq in obs.items():
         for part in _split_hops(seq):
+            while part and part[-1][2] is None:
+                part = part[:-1]  # the tracker's guesses after its last detection (it coasts on through a camera cut)
             colors = [c for _, _, c, _ in part if c is not None]
             if len(colors) < MIN_SEGMENT:
                 continue
@@ -254,8 +295,11 @@ def find_rack_end(balls: list, stop: int, valley: int | None) -> int:
     return valley
 
 
-def analyze(frames: list) -> list:
-    """Per rack: {"start", "break", "end", "balls", "pots": [{"frame", "pos", "color"}]}."""
+def analyze(frames: list, rack_balls: int | None = None) -> list:
+    """Per rack: {"start", "break", "end", "balls", "pots": [{"frame", "pos", "color", "on_break"}]}.
+    A pot within BREAK_SHOT of the break is the break's result (on_break). With rack_balls, the object balls of a
+    full rack (9 for 9-ball, 10 for 10-ball), balls never seen after the break (potted on a break shown from
+    another camera) are counted as potted on the break too."""
     breaks = find_breaks(frames)
     bounds = ([] if breaks and breaks[0] == frames[0]["f"] else [frames[0]["f"]]) + breaks + [frames[-1]["f"] + 1]
     racks = []
@@ -266,6 +310,9 @@ def analyze(frames: list) -> list:
         balls = chains(segments(frames, start, stop), at)
         valley = find_valley([fr for fr in frames if start <= fr["f"] < stop])
         end = find_rack_end(balls, stop, valley)
+        off = _rerack_off_camera(frames, start, stop) if stop in breaks else None
+        if off is not None and off < end:
+            end = off  # the camera cut away and came back to the next rack already racked
         margin = END_MARGIN if valley is not None else CUT_MARGIN
         pots = []
         edges = [fr for fr in frames if start <= fr["f"] < end and fr.get("edge")]
@@ -277,7 +324,11 @@ def analyze(frames: list) -> list:
                 continue
             last = _still_at_edge(before[-1], edges)
             if last < end - margin:
-                pots.append({"frame": last, "pos": before[-1]["p1"], "color": chain_color(c).tolist()})
+                pots.append({"frame": last, "pos": before[-1]["p1"], "color": chain_color(c).tolist(),
+                             "on_break": brk is not None and last - brk <= BREAK_SHOT})
+        if brk is not None and rack_balls:
+            unseen = rack_balls - sum(1 for c in balls if not c[0]["cue"])
+            pots += [{"frame": brk, "pos": None, "color": None, "on_break": True} for _ in range(max(0, unseen))]
         racks.append({"start": start, "break": brk, "end": end, "balls": len(balls),
                       "pots": sorted(pots, key=lambda p: p["frame"])})
     return racks
@@ -310,19 +361,22 @@ def _until_put_back(chain: list, end: int) -> list:
 
 def predictions(racks: list) -> dict:
     return {"rack_starts": [r["break"] for r in racks if r["break"] is not None],
-            "pots": [p["frame"] for r in racks for p in r["pots"]]}
+            "pots": [p["frame"] for r in racks for p in r["pots"] if not p["on_break"]],
+            "break_pots": [p["frame"] for r in racks for p in r["pots"] if p["on_break"]]}
 
 
 def main() -> None:
     a = argparse.ArgumentParser(description="Find racks and pots in a recording")
     a.add_argument("--record", required=True)
     a.add_argument("--truth", default=None)
+    a.add_argument("--balls", type=int, default=None, help="object balls in a full rack (9 for 9-ball, 10 for 10-ball)")
     args = a.parse_args()
     _header, frames = load_record(args.record)
-    racks = analyze(frames)
+    racks = analyze(frames, args.balls)
     for k, r in enumerate(racks, 1):
         print(f"rack {k}: start {r['start']} break {r['break']} ({r['balls']} balls) end {r['end']} "
-              f"pots {[p['frame'] for p in r['pots']]}")
+              f"on break {[p['frame'] for p in r['pots'] if p['on_break']]} "
+              f"pots {[p['frame'] for p in r['pots'] if not p['on_break']]}")
     if args.truth:
         with open(args.truth, encoding="utf-8") as f:
             print(format_report(score(json.load(f), predictions(racks))))

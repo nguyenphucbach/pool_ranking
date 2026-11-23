@@ -13,7 +13,8 @@
     "Racks 1, 2 and 4 end with the navy ball still on the table (rack 2 also the striped yellow): the last balls were waived.",
     "Racks 3, 4 and 5 have a ball potted on the break.",
     "Rack 5 is cut off by the end of the video.",
-    "Reviewed and confirmed by the user (2026-11-23)."
+    "Reviewed and confirmed by the user (2026-11-23).",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play."
   ],
   "racks": [
     {
@@ -52,7 +53,7 @@
       "start_balls": 11,
       "end": 26910,
       "pots": [
-        {"ball": "yellow", "seen": 15810, "gone": 15850},
+        {"ball": "yellow", "seen": 15810, "gone": 15850, "on_break": true},
         {"ball": "blue", "seen": 16830, "gone": 17070},
         {"ball": "red", "seen": 17790, "gone": 18030},
         {"ball": "pink", "seen": 19470, "gone": 19710},
@@ -70,7 +71,7 @@
       "start_balls": 11,
       "end": 34640,
       "pots": [
-        {"ball": "orange", "seen": 28050, "gone": 28070},
+        {"ball": "orange", "seen": 28050, "gone": 28070, "on_break": true},
         {"ball": "yellow", "seen": 30990, "gone": 31230},
         {"ball": "blue", "seen": 31710, "gone": 31950},
         {"ball": "red", "seen": 32670, "gone": 32910},
@@ -87,7 +88,7 @@
       "start_balls": 11,
       "end": 43351,
       "pots": [
-        {"ball": "red", "seen": 35840, "gone": 35880},
+        {"ball": "red", "seen": 35840, "gone": 35880, "on_break": true},
         {"ball": "yellow", "seen": 36990, "gone": 37230},
         {"ball": "blue", "seen": 37470, "gone": 37710},
         {"ball": "pink", "seen": 39390, "gone": 39630},

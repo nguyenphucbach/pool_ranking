@@ -9,7 +9,8 @@
     "end = first frame of re-racking (balls being put back on the table).",
     "Ball names are colors only (stripes and solids are not told apart at this distance).",
     "Racks 1, 3 and 4 end with the navy ball still on the table: in this local tournament the opponent may waive a very easy last ball (not always: it is their choice each rack), so these racks ended without it being potted.",
-    "Reviewed and confirmed by the user (2026-11-23)."
+    "Reviewed and confirmed by the user (2026-11-23).",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play."
   ],
   "racks": [
     {

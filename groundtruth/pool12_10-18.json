@@ -16,7 +16,9 @@
     "Players stand in front of the table often, hiding balls for seconds at a time.",
     "The last 20 frames (from 28781) show the next rack already racked; not counted as a rack.",
     "Pot counts and timing reviewed and confirmed by the user (2026-11-24); ball color names not checked.",
-    "Corrected after review: rack 2 yellow first written as gone by 7681; it rolls along the far rail and drops at ~7740 (seen in the jaw at 7734)."
+    "Corrected after review: rack 2 yellow first written as gone by 7681; it rolls along the far rail and drops at ~7740 (seen in the jaw at 7734).",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
+    "Rack 2: the brown, first listed as a pot in play, rolls in from the break (corrected on review)."
   ],
   "racks": [
     {
@@ -39,7 +41,7 @@
       "start_balls": 10,
       "end": 12661,
       "pots": [
-        {"ball": "brown", "seen": 6961, "gone": 7021},
+        {"ball": "brown", "seen": 6961, "gone": 7021, "on_break": true},
         {"ball": "yellow", "seen": 7734, "gone": 7750},
         {"ball": "blue", "seen": 8401, "gone": 8461},
         {"ball": "red", "seen": 9301, "gone": 9361},
@@ -56,7 +58,7 @@
       "start_balls": 10,
       "end": 19981,
       "pots": [
-        {"ball": "yellow", "seen": 12901, "gone": 12961},
+        {"ball": "yellow", "seen": 12901, "gone": 12961, "on_break": true},
         {"ball": "blue", "seen": 13501, "gone": 13561},
         {"ball": "red", "seen": 14161, "gone": 14221},
         {"ball": "pink", "seen": 14941, "gone": 15001},
