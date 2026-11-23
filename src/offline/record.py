@@ -5,6 +5,7 @@
 Output (JSON lines): a header {"video", "corners", "view", "stride", "fps", "frame_count"}, then one line per
 processed frame (f = 1-based frame number in the video, as read):
     balls:  [tx, ty, x1, y1, x2, y2, label, conf, L, a, b]  filtered detections, table px + image box + LAB color
+    edge:   same, for balls dropped only for being within the margin of the table edge (pocket jaws, rails)
     tracks: [id, tx, ty, label]                             tracker output
     sticks: [x1, y1, x2, y2]                                cue stick boxes
     shot:   1 while a shot is running
@@ -24,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.pipeline import Pipeline  # noqa: E402
 from game.identity import ball_color  # noqa: E402
+from game.labels import is_cue_stick  # noqa: E402
 
 
 def parse_corners(text: str) -> list:
@@ -31,6 +33,31 @@ def parse_corners(text: str) -> list:
     if len(pts) != 4:
         raise ValueError("need 4 corners: 'x,y x,y x,y x,y'")
     return pts
+
+
+def _ball(frame, det, pos) -> list:
+    x1, y1, x2, y2, _cx, _cy, label, conf = det
+    c = ball_color(frame, (x1, y1, x2, y2))
+    lab = [round(float(v), 1) for v in c] if c is not None else [None, None, None]
+    return [round(pos[0], 1), round(pos[1], 1), int(x1), int(y1), int(x2), int(y2), label, round(float(conf), 3), *lab]
+
+
+def _edge_balls(p, dets) -> list:
+    """Ball detections the pipeline drops only for being within its margin of the table edge (a ball hanging in a
+    pocket jaw, or on the rail): (det, table position)."""
+    out = []
+    m, w, h = p.table_margin, p.mapper.DST_W, p.mapper.DST_H
+    for det in dets:
+        x1, y1, x2, y2, cx, cy, label, conf = det
+        if is_cue_stick(label) or conf < p.detection_min_confidence:
+            continue
+        if not (p.detection_box_min <= x2 - x1 <= p.detection_box_max and p.detection_box_min <= y2 - y1 <= p.detection_box_max):
+            continue
+        mx, my = p.mapper.map_point(float(cx), float(cy))
+        inside = m <= mx <= w - m and m <= my <= h - m
+        if not inside and -m <= mx <= w + m and -m <= my <= h + m:
+            out.append((det, (mx, my)))
+    return out
 
 
 def record(video: str, corners: list, out: str, view: str = "end", stride: int = 2, model=None,
@@ -52,6 +79,7 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
 
     def spy(dets):
         r = split(dets)
+        seen["raw"] = dets
         seen["balls"], seen["positions"], seen["sticks"] = r
         return r
 
@@ -79,16 +107,11 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
             log = io.StringIO()
             with contextlib.redirect_stdout(log):
                 p.process_frame(frame)
-            balls = []
-            for det, (tx, ty) in zip(seen.get("balls", []), seen.get("positions", [])):
-                x1, y1, x2, y2, _cx, _cy, label, conf = det
-                c = ball_color(frame, (x1, y1, x2, y2))
-                lab = [round(float(v), 1) for v in c] if c is not None else [None, None, None]
-                balls.append([round(tx, 1), round(ty, 1), int(x1), int(y1), int(x2), int(y2), label,
-                              round(float(conf), 3), *lab])
+            balls = [_ball(frame, det, pos) for det, pos in zip(seen.get("balls", []), seen.get("positions", []))]
+            edge = [_ball(frame, det, pos) for det, pos in _edge_balls(p, seen.get("raw", []))]
             tracks = [[int(t), round(float(x), 1), round(float(y), 1), lab] for t, x, y, lab in seen.get("tracks", [])]
             f.write(json.dumps({
-                "f": n, "balls": balls, "tracks": tracks,
+                "f": n, "balls": balls, "edge": edge, "tracks": tracks,
                 "sticks": [[int(v) for v in s] for s in seen.get("sticks", [])],
                 "shot": int(p.shot.active),
                 "on_table": p.count.on_table(len(p.pots.potted)), "potted": p.count.potted(len(p.pots.potted)),

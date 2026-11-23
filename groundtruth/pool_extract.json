@@ -1,0 +1,101 @@
+{
+  "video": "pool_extract.mp4",
+  "frame_count": 43351,
+  "total_balls": 11,
+  "corners": [[528, 262], [838, 262], [937, 530], [393, 530]],
+  "notes": [
+    "Counted by eye from table crops; frame numbers are 1-based frames as read from the video.",
+    "Each pot: seen = last frame the ball is seen on the table, gone = first frame it is clearly gone.",
+    "break = [last frame still racked, first frame after the break]; null when the video starts mid-rack.",
+    "end = first frame of re-racking (balls being picked up or put back), or the video end for the last rack.",
+    "Ball names are colors only (stripes and solids are not told apart at this distance).",
+    "Players: Van Sinh vs Huy C300, race to 20. The scoreboard updates late (rack 4 ends ~34640, score changes ~37500).",
+    "Racks 1, 2 and 4 end with the navy ball still on the table (rack 2 also the striped yellow): the last balls were waived.",
+    "Racks 3, 4 and 5 have a ball potted on the break.",
+    "Rack 5 is cut off by the end of the video.",
+    "Reviewed and confirmed by the user (2026-11-23)."
+  ],
+  "racks": [
+    {
+      "break": null,
+      "start_balls": 9,
+      "end": 2960,
+      "pots": [
+        {"ball": "red", "seen": 30, "gone": 270},
+        {"ball": "pink", "seen": 510, "gone": 750},
+        {"ball": "purple", "seen": 750, "gone": 990},
+        {"ball": "green", "seen": 990, "gone": 1230},
+        {"ball": "orange", "seen": 1230, "gone": 1470},
+        {"ball": "black", "seen": 1470, "gone": 1710},
+        {"ball": "yellow", "seen": 2670, "gone": 2910}
+      ],
+      "left": ["navy", "white"]
+    },
+    {
+      "break": [4050, 4070],
+      "start_balls": 11,
+      "end": 14440,
+      "pots": [
+        {"ball": "yellow", "seen": 5550, "gone": 5790},
+        {"ball": "blue", "seen": 6270, "gone": 6510},
+        {"ball": "red", "seen": 6990, "gone": 7230},
+        {"ball": "pink", "seen": 7470, "gone": 7710},
+        {"ball": "purple", "seen": 7950, "gone": 8190},
+        {"ball": "orange", "seen": 11070, "gone": 11310},
+        {"ball": "green", "seen": 12510, "gone": 12750},
+        {"ball": "black", "seen": 14190, "gone": 14430}
+      ],
+      "left": ["yellow", "navy", "white"]
+    },
+    {
+      "break": [15730, 15770],
+      "start_balls": 11,
+      "end": 26910,
+      "pots": [
+        {"ball": "yellow", "seen": 15810, "gone": 15850},
+        {"ball": "blue", "seen": 16830, "gone": 17070},
+        {"ball": "red", "seen": 17790, "gone": 18030},
+        {"ball": "pink", "seen": 19470, "gone": 19710},
+        {"ball": "purple", "seen": 22350, "gone": 22590},
+        {"ball": "green", "seen": 24030, "gone": 24270},
+        {"ball": "orange", "seen": 24510, "gone": 24750},
+        {"ball": "black", "seen": 25230, "gone": 25470},
+        {"ball": "yellow", "seen": 26430, "gone": 26670},
+        {"ball": "navy", "seen": 26790, "gone": 26820}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [27930, 27950],
+      "start_balls": 11,
+      "end": 34640,
+      "pots": [
+        {"ball": "orange", "seen": 28050, "gone": 28070},
+        {"ball": "yellow", "seen": 30990, "gone": 31230},
+        {"ball": "blue", "seen": 31710, "gone": 31950},
+        {"ball": "red", "seen": 32670, "gone": 32910},
+        {"ball": "pink", "seen": 33150, "gone": 33390},
+        {"ball": "purple", "seen": 33390, "gone": 33630},
+        {"ball": "green", "seen": 33870, "gone": 34110},
+        {"ball": "black", "seen": 34110, "gone": 34350},
+        {"ball": "yellow", "seen": 34350, "gone": 34590}
+      ],
+      "left": ["navy", "white"]
+    },
+    {
+      "break": [35640, 35680],
+      "start_balls": 11,
+      "end": 43351,
+      "pots": [
+        {"ball": "red", "seen": 35840, "gone": 35880},
+        {"ball": "yellow", "seen": 36990, "gone": 37230},
+        {"ball": "blue", "seen": 37470, "gone": 37710},
+        {"ball": "pink", "seen": 39390, "gone": 39630},
+        {"ball": "purple", "seen": 40590, "gone": 40830},
+        {"ball": "green", "seen": 41310, "gone": 41550},
+        {"ball": "orange", "seen": 42270, "gone": 42510}
+      ],
+      "left": ["blue", "yellow", "black", "white"]
+    }
+  ]
+}

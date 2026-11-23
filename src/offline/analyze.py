@@ -2,15 +2,16 @@
 
     python src/offline/analyze.py --record outputs/records/pool.jsonl [--truth groundtruth/pool.json]
 
-Per rack (between two "balls racked" moments):
-  1. The break: the first frame after the rack where the balls are spread (many detections at once).
+Per rack (from one break to the next):
+  1. The break: the balls sat packed in a rack, then many of them are seen at once.
   2. Segments: the tracker keeps one id per ball while it can follow it; each id's detections give a segment
      with a steady median color (a still ball keeps its id for minutes).
   3. Chains: the balls are the segments alive once the table is still after the break. A later segment
      continues a ball whose current segment has ended (the tracker lost it and gave it a new id): the ball lost
      right there moments ago, else the one of the closest color. Two balls of the same color seen at the same
      time can never be one chain, which keeps look-alike balls apart.
-  4. The rack ends when re-racking starts: balls long gone come back.
+  4. The rack ends when re-racking starts: near the moment the table held the fewest balls, balls long gone
+     come back.
   5. A ball is potted when its chain ends before the rack ends; the pot frame is its last sighting.
 """
 import argparse
@@ -27,6 +28,11 @@ from offline.score import format_report, load_record, score  # noqa: E402
 
 SAME_SPOT = 24.0  # table px: two ball radii
 SPREAD_COUNT = 10  # this many balls seen at once = the rack has been broken
+RACK_MIN = 4  # object balls seen packed together = a rack (YOLO splits only some of a tight rack)
+RACK_SPREAD = 130  # table px: the extent of a racked cluster
+RACK_HOLD = 30  # video frames the cluster must sit there
+BREAK_LOOKBACK = 20  # video frames between the last clustered frame and the spread (blur at the break)
+MIN_RACK_FRAMES = 1800  # video frames (~1 min): no rack is shorter
 SETTLE = 60  # video frames after the break before the balls are taken (still, spread)
 MIN_SEGMENT = 5  # detections: shorter segments are blur or noise
 HOP_COLOR = 15.0  # a detection this far from its segment's color so far is another ball
@@ -34,27 +40,48 @@ HOP_RUN = 3  # ... once this many come in a row
 HOP_REF = 15  # the segment color so far: median of its last detections
 JUMP_PX = 150  # table px between two recorded frames: no ball moves that fast, the id moved
 LINK_COLOR = 20.0  # max color distance for a new segment to continue a ball
-CONTINUE_GAP = 4  # video frames: a segment starting this soon after its own id ended carries the same ball on
+LINK_PER_PX = 0.05  # color-distance units per table px from where a ball was last seen
+CONTINUE_GAP = 12  # video frames: a segment starting this soon after its own id ended carries the same ball on
 CONTINUE_PX = 3 * SAME_SPOT  # ... from about where it ended (a jump means the id moved to another ball)
 CONTINUE_COLOR = 50.0  # ... and with a color not this far off
+NEW_BALL_WINDOW = 1800  # video frames (~1 min): a steady, unknown ball this soon is one that was hidden
+NEW_BALL_MIN = 30  # ... seen at least this many times
+MAX_BALLS = 11  # 10-ball: 10 object balls and the cue ball
+HERE_COLOR = 50.0  # ... and a color not this far from the ball's last segment
+HERE_PER_PX = 0.5  # picking among balls lost right there: color distance + this per px
+REVIVE_GAP = 90  # video frames (~3 s): a ball unseen this long ...
+REVIVE_MIN = 8  # ... comes back only with a segment of at least this many detections
 NEAR_GAP = 60  # video frames: a new segment where a ball was lost this recently continues that ball
 CUE_LIGHTNESS = 215  # median L above this = cue ball (never potted, comes back after a scratch)
 RETURN_GAP = 200  # video frames (~7 s): gone this long, then back away from where it was = put back on the table
 RETURNS_TO_END = 2  # this many returns within RETURN_WINDOW = re-racking
 RETURN_WINDOW = 450
 END_MARGIN = 30  # a ball seen this close to the rack end is still on the table
+CUT_MARGIN = 300  # ... this close (~10 s) when the video ends mid-rack: no re-rack to tell a pot from a ball hidden
+EDGE_PX = 3 * SAME_SPOT  # a ball lost near the table edge and then seen in a jaw this close by
+VALLEY_WINDOW = 150  # video frames: balls on the table ~ the most seen at once within this
+VALLEY_RISE = 2  # balls: a re-rack brings at least this many back
+END_NEAR_VALLEY = 1200  # video frames (~40 s): re-racking starts this close to the valley
 
 
-def find_rack_starts(frames: list) -> list:
-    """Frames where the online pipeline saw the balls racked."""
-    return [fr["f"] for fr in frames if any(e.startswith("[NEW RACK]") for e in fr["events"])]
-
-
-def find_break(frames: list, start: int) -> int | None:
+def find_breaks(frames: list) -> list:
+    """Frames where a rack is broken: many balls seen at once (SPREAD_COUNT) right after the object balls sat in a
+    tight cluster (at least RACK_MIN within RACK_SPREAD table px) for RACK_HOLD video frames. YOLO separates only
+    some balls of a tight rack, so the cluster is never complete."""
+    breaks, held_since, last_cluster = [], None, None
     for fr in frames:
-        if fr["f"] > start and len(fr["balls"]) >= SPREAD_COUNT:
-            return fr["f"]
-    return None
+        f = fr["f"]
+        if len(fr["balls"]) >= SPREAD_COUNT and last_cluster is not None and f - last_cluster <= BREAK_LOOKBACK                 and held_since is not None and last_cluster - held_since >= RACK_HOLD                 and (not breaks or f - breaks[-1] >= MIN_RACK_FRAMES):
+            breaks.append(f)
+            held_since = last_cluster = None
+            continue
+        pts = [(b[0], b[1]) for b in fr["balls"] if b[6] != "cueball"]
+        tight = len(pts) >= RACK_MIN and np.hypot(max(x for x, _ in pts) - min(x for x, _ in pts),
+                                                  max(y for _, y in pts) - min(y for _, y in pts)) <= RACK_SPREAD
+        if tight:
+            held_since = f if held_since is None or f - last_cluster > BREAK_LOOKBACK else held_since
+            last_cluster = f
+    return breaks
 
 
 def segments(frames: list, start: int, stop: int) -> list:
@@ -110,7 +137,8 @@ def _split_hops(seq: list) -> list:
 def chains(segs: list, at: int) -> list:
     """Link segments into balls: [[segment, ...], ...]. The balls are the segments alive at frame `at`. Each later
     segment continues a free ball (its current segment has ended), first by continuity (its own id carrying on, or
-    a ball lost moments ago right where it starts), else the free ball of the closest color within LINK_COLOR."""
+    a ball lost moments ago right where it starts), else the free ball of the closest color within LINK_COLOR. A
+    steady segment that fits no ball soon after `at` is a ball that was hidden then, and becomes a ball of its own."""
     balls = [[s] for s in segs if s["t0"] <= at <= s["t1"]]
     for s in segs:
         if s["t0"] <= at <= s["t1"] or s["t1"] < at:
@@ -125,17 +153,29 @@ def chains(segs: list, at: int) -> list:
             continue
         # a ball lost a moment ago right where this segment starts (the tracker gave it a new id), even if its
         # color now looks like another ball's (e.g. a blue ball in the shadow of a rail looks black)
-        here = [c for c in free if s["t0"] - c[-1]["t1"] <= NEAR_GAP
-                and np.hypot(s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1]) <= SAME_SPOT
-                and color_distance(c[-1]["color"], s["color"]) <= CONTINUE_COLOR]
+        # (or right after it was lost, a little further on: two balls that collide get their ids swapped)
+        here = [c for c in free if color_distance(c[-1]["color"], s["color"]) <= HERE_COLOR
+                and (_near(c[-1], s, SAME_SPOT, NEAR_GAP) or _near(c[-1], s, CONTINUE_PX, CONTINUE_GAP))]
         if here:
-            min(here, key=lambda c: np.hypot(s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1])).append(s)
+            min(here, key=lambda c: color_distance(c[-1]["color"], s["color"]) + HERE_PER_PX * np.hypot(
+                s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1])).append(s)
             continue
+        if s["n"] < REVIVE_MIN:
+            free = [c for c in free if s["t0"] - c[-1]["t1"] < REVIVE_GAP]  # noise does not bring a ball back
         near = [(color_distance(chain_color(c), s["color"]), c) for c in free]
         near = [(d, c) for d, c in near if d <= LINK_COLOR]
         if near:
-            min(near, key=lambda dc: dc[0])[1].append(s)  # the free ball of the closest color
+            # the free ball of the closest color, counting the distance from where it was last seen
+            min(near, key=lambda dc: dc[0] + LINK_PER_PX * np.hypot(dc[1][-1]["p1"][0] - s["p0"][0],
+                                                                   dc[1][-1]["p1"][1] - s["p0"][1]))[1].append(s)
+        elif s["t0"] - at <= NEW_BALL_WINDOW and s["n"] >= NEW_BALL_MIN and len(balls) < MAX_BALLS:
+            balls.append([s])  # a ball hidden (behind a player, in a cluster) when the balls were taken
     return balls
+
+
+def _near(a: dict, b: dict, px: float, gap: int) -> bool:
+    """Segment b starts within `gap` frames after a ends and within `px` of where a ended."""
+    return 0 < b["t0"] - a["t1"] <= gap and np.hypot(b["p0"][0] - a["p1"][0], b["p0"][1] - a["p1"][1]) <= px
 
 
 def chain_color(chain: list) -> np.ndarray:
@@ -143,48 +183,109 @@ def chain_color(chain: list) -> np.ndarray:
     return max(chain, key=lambda s: s["n"])["color"]
 
 
-def find_rack_end(balls: list, stop: int) -> int:
-    """First frame where RETURNS_TO_END object balls come back within RETURN_WINDOW: gone at least RETURN_GAP,
-    then seen again away from where they were (a ball taken out of a pocket and put back for the next rack).
-    `stop` if that never happens."""
+def find_valley(frames: list) -> int | None:
+    """When the table held the fewest balls: during a rack balls only leave, while re-racking they come back. The
+    balls seen (most at once within VALLEY_WINDOW, so a player in front does not count) are fit as falling, then
+    rising; the turn is the valley. None when they never rise by VALLEY_RISE (the video ends mid-rack)."""
+    if not frames:
+        return None
+    f = np.array([fr["f"] for fr in frames])
+    n = np.array([len(fr["balls"]) for fr in frames], float)
+    half = max(1, int(VALLEY_WINDOW / max(1.0, float(np.median(np.diff(f))) if len(f) > 1 else 1.0)))
+    padded = np.pad(n, half, constant_values=0)
+    seen = np.lib.stride_tricks.sliding_window_view(padded, 2 * half + 1).max(axis=1)
+    down = _falling_fit_errors(seen)
+    up = _falling_fit_errors(seen[::-1])[::-1]  # rising fit of the rest = falling fit read backwards
+    total = [down[i] + (up[i + 1] if i + 1 < len(seen) else 0.0) for i in range(len(seen))]
+    total = np.array(total)
+    i = int(np.flatnonzero(total <= total.min() + 1e-6)[-1])  # a flat bottom ends when the re-rack starts
+    return int(f[i]) if seen[i:].max() - seen[i] >= VALLEY_RISE else None
+
+
+def _falling_fit_errors(x) -> list:
+    """Squared error of the best non-increasing fit to x[:i + 1], for every i (pool-adjacent violators)."""
+    blocks, out, total = [], [], 0.0  # blocks: [sum, sum of squares, count]; total: their summed error
+
+    def err(b):
+        return b[1] - b[0] * b[0] / b[2]
+
+    for v in x:
+        blocks.append([v, v * v, 1])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][2] < blocks[-1][0] / blocks[-1][2]:
+            b = blocks.pop()
+            total -= err(b) + err(blocks[-1])
+            for j in range(3):
+                blocks[-1][j] += b[j]
+            total += err(blocks[-1])
+        out.append(total)
+    return out
+
+
+def find_rack_end(balls: list, stop: int, valley: int | None) -> int:
+    """First frame, near the valley, where RETURNS_TO_END object balls come back within RETURN_WINDOW: gone at
+    least RETURN_GAP, then seen again away from where they were (taken out of a pocket and put back for the next
+    rack). Returns far from the valley are balls the tracker lost and found again. The valley itself if no ball
+    comes back near it, `stop` if there is no valley."""
+    if valley is None:
+        return stop
     returns = []
     for c in balls:
         if c[0]["cue"]:
             continue
         for a, b in zip(c, c[1:]):
-            if b["t0"] - a["t1"] >= RETURN_GAP and np.hypot(b["p0"][0] - a["p1"][0], b["p0"][1] - a["p1"][1]) >= SAME_SPOT:
+            if b["t0"] - a["t1"] >= RETURN_GAP and abs(b["t0"] - valley) <= END_NEAR_VALLEY                     and np.hypot(b["p0"][0] - a["p1"][0], b["p0"][1] - a["p1"][1]) >= SAME_SPOT:
                 returns.append(b["t0"])
                 break
     returns.sort()
     for k in range(len(returns) - RETURNS_TO_END + 1):
         if returns[k + RETURNS_TO_END - 1] - returns[k] <= RETURN_WINDOW:
             return returns[k]
-    return stop
+    return valley
 
 
 def analyze(frames: list) -> list:
     """Per rack: {"start", "break", "end", "balls", "pots": [{"frame", "pos", "color"}]}."""
-    starts = find_rack_starts(frames)
-    bounds = [frames[0]["f"]] + starts + [frames[-1]["f"] + 1]
+    breaks = find_breaks(frames)
+    bounds = ([] if breaks and breaks[0] == frames[0]["f"] else [frames[0]["f"]]) + breaks + [frames[-1]["f"] + 1]
     racks = []
     for k in range(len(bounds) - 1):
         start, stop = bounds[k], bounds[k + 1]
-        brk = find_break(frames, start) if k > 0 else None
-        if brk is not None and brk >= stop:
-            brk = None
+        brk = start if start in breaks else None
         at = (brk + SETTLE) if brk is not None else start
         balls = chains(segments(frames, start, stop), at)
-        end = find_rack_end(balls, stop)
+        valley = find_valley([fr for fr in frames if start <= fr["f"] < stop])
+        end = find_rack_end(balls, stop, valley)
+        margin = END_MARGIN if valley is not None else CUT_MARGIN
         pots = []
+        edges = [fr for fr in frames if start <= fr["f"] < end and fr.get("edge")]
         for c in balls:
             if c[0]["cue"]:
                 continue
             before = _until_put_back([s for s in c if s["t0"] < end], end)
-            if before and before[-1]["t1"] < end - END_MARGIN:
-                pots.append({"frame": before[-1]["t1"], "pos": before[-1]["p1"], "color": chain_color(c).tolist()})
+            if not before:
+                continue
+            last = _still_at_edge(before[-1], edges)
+            if last < end - margin:
+                pots.append({"frame": last, "pos": before[-1]["p1"], "color": chain_color(c).tolist()})
         racks.append({"start": start, "break": brk, "end": end, "balls": len(balls),
                       "pots": sorted(pots, key=lambda p: p["frame"])})
     return racks
+
+
+def _still_at_edge(seg: dict, edges: list) -> int:
+    """Last frame the ball of `seg` is seen: past the segment's end while a detection the pipeline dropped for
+    sitting at the table edge (a ball hanging in a pocket jaw) stays where the segment ended, in its color."""
+    last, at, reach = seg["t1"], seg["p1"], EDGE_PX  # it may roll a little further into the jaw first
+    for fr in edges:
+        if fr["f"] <= last:
+            continue
+        if fr["f"] - last > NEAR_GAP:
+            break
+        hit = [b for b in fr["edge"] if b[8] is not None and np.hypot(b[0] - at[0], b[1] - at[1]) <= reach
+               and color_distance(np.array(b[8:11], np.float32), seg["color"]) <= HERE_COLOR]
+        if hit:
+            last, at, reach = fr["f"], (hit[0][0], hit[0][1]), SAME_SPOT
+    return last
 
 
 def _until_put_back(chain: list, end: int) -> list:
@@ -197,7 +298,8 @@ def _until_put_back(chain: list, end: int) -> list:
 
 
 def predictions(racks: list) -> dict:
-    return {"rack_starts": [r["start"] for r in racks[1:]], "pots": [p["frame"] for r in racks for p in r["pots"]]}
+    return {"rack_starts": [r["break"] for r in racks if r["break"] is not None],
+            "pots": [p["frame"] for r in racks for p in r["pots"]]}
 
 
 def main() -> None:
