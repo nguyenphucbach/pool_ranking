@@ -1,6 +1,7 @@
 {
   "video": "pool_extract.mp4",
   "frame_count": 43351,
+  "players": {"A": "Van Sinh (top row)", "B": "Huy C300 (bottom row)"},
   "total_balls": 11,
   "corners": [[528, 262], [838, 262], [937, 530], [393, 530]],
   "notes": [
@@ -14,21 +15,24 @@
     "Racks 3, 4 and 5 have a ball potted on the break.",
     "Rack 5 is cut off by the end of the video.",
     "Reviewed and confirmed by the user (2026-11-23).",
-    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play."
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
+    "Winners from the scoreboard: 1-0, 2-0, 2-1, 2-2, 2-3 (rack 4's point shows only ~37500, during rack 5); rack 5 is cut off.",
+    "Each pot in play has `by`: the player who potted it (A/B as in `players`), seen on the frames before the shot (a player's clothes, hair, gloves, or which seat is taken)."
   ],
   "racks": [
     {
       "break": null,
       "start_balls": 9,
       "end": 2960,
+      "winner": "A",
       "pots": [
-        {"ball": "red", "seen": 30, "gone": 270},
-        {"ball": "pink", "seen": 510, "gone": 750},
-        {"ball": "purple", "seen": 750, "gone": 990},
-        {"ball": "green", "seen": 990, "gone": 1230},
-        {"ball": "orange", "seen": 1230, "gone": 1470},
-        {"ball": "black", "seen": 1470, "gone": 1710},
-        {"ball": "yellow", "seen": 2670, "gone": 2910}
+        {"ball": "red", "seen": 30, "gone": 270, "by": "B"},
+        {"ball": "pink", "seen": 510, "gone": 750, "by": "B"},
+        {"ball": "purple", "seen": 750, "gone": 990, "by": "B"},
+        {"ball": "green", "seen": 990, "gone": 1230, "by": "B"},
+        {"ball": "orange", "seen": 1230, "gone": 1470, "by": "B"},
+        {"ball": "black", "seen": 1470, "gone": 1710, "by": "B"},
+        {"ball": "yellow", "seen": 2670, "gone": 2910, "by": "A"}
       ],
       "left": ["navy", "white"]
     },
@@ -36,15 +40,16 @@
       "break": [4050, 4070],
       "start_balls": 11,
       "end": 14440,
+      "winner": "B",
       "pots": [
-        {"ball": "yellow", "seen": 5550, "gone": 5790},
-        {"ball": "blue", "seen": 6270, "gone": 6510},
-        {"ball": "red", "seen": 6990, "gone": 7230},
-        {"ball": "pink", "seen": 7470, "gone": 7710},
-        {"ball": "purple", "seen": 7950, "gone": 8190},
-        {"ball": "orange", "seen": 11070, "gone": 11310},
-        {"ball": "green", "seen": 12510, "gone": 12750},
-        {"ball": "black", "seen": 14190, "gone": 14430}
+        {"ball": "yellow", "seen": 5550, "gone": 5790, "by": "A"},
+        {"ball": "blue", "seen": 6270, "gone": 6510, "by": "A"},
+        {"ball": "red", "seen": 6990, "gone": 7230, "by": "A"},
+        {"ball": "pink", "seen": 7470, "gone": 7710, "by": "A"},
+        {"ball": "purple", "seen": 7950, "gone": 8190, "by": "A"},
+        {"ball": "orange", "seen": 11070, "gone": 11310, "by": "A"},
+        {"ball": "green", "seen": 12510, "gone": 12750, "by": "A"},
+        {"ball": "black", "seen": 14190, "gone": 14430, "by": "B"}
       ],
       "left": ["yellow", "navy", "white"]
     },
@@ -52,17 +57,18 @@
       "break": [15730, 15770],
       "start_balls": 11,
       "end": 26910,
+      "winner": "B",
       "pots": [
         {"ball": "yellow", "seen": 15810, "gone": 15850, "on_break": true},
-        {"ball": "blue", "seen": 16830, "gone": 17070},
-        {"ball": "red", "seen": 17790, "gone": 18030},
-        {"ball": "pink", "seen": 19470, "gone": 19710},
-        {"ball": "purple", "seen": 22350, "gone": 22590},
-        {"ball": "green", "seen": 24030, "gone": 24270},
-        {"ball": "orange", "seen": 24510, "gone": 24750},
-        {"ball": "black", "seen": 25230, "gone": 25470},
-        {"ball": "yellow", "seen": 26430, "gone": 26670},
-        {"ball": "navy", "seen": 26790, "gone": 26820}
+        {"ball": "blue", "seen": 16830, "gone": 17070, "by": "A"},
+        {"ball": "red", "seen": 17790, "gone": 18030, "by": "B"},
+        {"ball": "pink", "seen": 19470, "gone": 19710, "by": "B"},
+        {"ball": "purple", "seen": 22350, "gone": 22590, "by": "A"},
+        {"ball": "green", "seen": 24030, "gone": 24270, "by": "A"},
+        {"ball": "orange", "seen": 24510, "gone": 24750, "by": "A"},
+        {"ball": "black", "seen": 25230, "gone": 25470, "by": "A"},
+        {"ball": "yellow", "seen": 26430, "gone": 26670, "by": "B"},
+        {"ball": "navy", "seen": 26790, "gone": 26820, "by": "B"}
       ],
       "left": ["white"]
     },
@@ -70,16 +76,17 @@
       "break": [27930, 27950],
       "start_balls": 11,
       "end": 34640,
+      "winner": "B",
       "pots": [
         {"ball": "orange", "seen": 28050, "gone": 28070, "on_break": true},
-        {"ball": "yellow", "seen": 30990, "gone": 31230},
-        {"ball": "blue", "seen": 31710, "gone": 31950},
-        {"ball": "red", "seen": 32670, "gone": 32910},
-        {"ball": "pink", "seen": 33150, "gone": 33390},
-        {"ball": "purple", "seen": 33390, "gone": 33630},
-        {"ball": "green", "seen": 33870, "gone": 34110},
-        {"ball": "black", "seen": 34110, "gone": 34350},
-        {"ball": "yellow", "seen": 34350, "gone": 34590}
+        {"ball": "yellow", "seen": 30990, "gone": 31230, "by": "A"},
+        {"ball": "blue", "seen": 31710, "gone": 31950, "by": "A"},
+        {"ball": "red", "seen": 32670, "gone": 32910, "by": "B"},
+        {"ball": "pink", "seen": 33150, "gone": 33390, "by": "B"},
+        {"ball": "purple", "seen": 33390, "gone": 33630, "by": "B"},
+        {"ball": "green", "seen": 33870, "gone": 34110, "by": "B"},
+        {"ball": "black", "seen": 34110, "gone": 34350, "by": "B"},
+        {"ball": "yellow", "seen": 34350, "gone": 34590, "by": "B"}
       ],
       "left": ["navy", "white"]
     },
@@ -87,14 +94,15 @@
       "break": [35640, 35680],
       "start_balls": 11,
       "end": 43351,
+      "winner": null,
       "pots": [
         {"ball": "red", "seen": 35840, "gone": 35880, "on_break": true},
-        {"ball": "yellow", "seen": 36990, "gone": 37230},
-        {"ball": "blue", "seen": 37470, "gone": 37710},
-        {"ball": "pink", "seen": 39390, "gone": 39630},
-        {"ball": "purple", "seen": 40590, "gone": 40830},
-        {"ball": "green", "seen": 41310, "gone": 41550},
-        {"ball": "orange", "seen": 42270, "gone": 42510}
+        {"ball": "yellow", "seen": 36990, "gone": 37230, "by": "A"},
+        {"ball": "blue", "seen": 37470, "gone": 37710, "by": "A"},
+        {"ball": "pink", "seen": 39390, "gone": 39630, "by": "B"},
+        {"ball": "purple", "seen": 40590, "gone": 40830, "by": "A"},
+        {"ball": "green", "seen": 41310, "gone": 41550, "by": "A"},
+        {"ball": "orange", "seen": 42270, "gone": 42510, "by": "B"}
       ],
       "left": ["blue", "yellow", "black", "white"]
     }

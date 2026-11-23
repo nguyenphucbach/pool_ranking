@@ -1,6 +1,7 @@
 {
   "video": "FeW0K48g-S0_600-1080.mp4",
   "frame_count": 14594,
+  "players": {"A": "Jerson Cumayas (left on the board)", "B": "Duong Quoc Hoang (right)"},
   "total_balls": 10,
   "corners": [[650, 300], [1218, 300], [1560, 850], [355, 850]],
   "notes": [
@@ -15,21 +16,24 @@
     "Ball names are colors only (red = 3, orange = 5, purple = 4 looks navy, nine = yellow stripe).",
     "Rack 3 is cut off by the end of the clip.",
     "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
-    "Pot counts and timing reviewed and confirmed by the user (2026-11-24), with the break pots counted as the break's result."
+    "Pot counts and timing reviewed and confirmed by the user (2026-11-24), with the break pots counted as the break's result.",
+    "Winners from the scoreboard: 0-1, 1-1, 1-2; rack 3 is cut off.",
+    "Each pot in play has `by`: the player who potted it (A/B as in `players`), seen on the frames before the shot (a player's clothes, hair, gloves, or which seat is taken)."
   ],
   "racks": [
     {
       "break": null,
       "start_balls": 8,
       "end": 7501,
+      "winner": "A",
       "pots": [
-        {"ball": "red", "seen": 4321, "gone": 4351},
-        {"ball": "purple", "seen": 4711, "gone": 4741},
-        {"ball": "orange", "seen": 5134, "gone": 5886},
-        {"ball": "green", "seen": 6121, "gone": 6151},
-        {"ball": "brown", "seen": 6781, "gone": 6811},
-        {"ball": "black", "seen": 7021, "gone": 7051},
-        {"ball": "nine", "seen": 7381, "gone": 7411}
+        {"ball": "red", "seen": 4321, "gone": 4351, "by": "A"},
+        {"ball": "purple", "seen": 4711, "gone": 4741, "by": "A"},
+        {"ball": "orange", "seen": 5134, "gone": 5886, "by": "A"},
+        {"ball": "green", "seen": 6121, "gone": 6151, "by": "A"},
+        {"ball": "brown", "seen": 6781, "gone": 6811, "by": "A"},
+        {"ball": "black", "seen": 7021, "gone": 7051, "by": "A"},
+        {"ball": "nine", "seen": 7381, "gone": 7411, "by": "A"}
       ],
       "left": ["white"]
     },
@@ -37,12 +41,13 @@
       "break": [9244, 9424],
       "start_balls": 10,
       "end": 12597,
+      "winner": "B",
       "pots": [
         {"ball": "yellow", "seen": 9244, "gone": 9424, "on_break": true},
-        {"ball": "blue", "seen": 10021, "gone": 10051},
-        {"ball": "red", "seen": 10321, "gone": 10351},
-        {"ball": "purple", "seen": 10831, "gone": 10861},
-        {"ball": "orange", "seen": 11401, "gone": 11431}
+        {"ball": "blue", "seen": 10021, "gone": 10051, "by": "B"},
+        {"ball": "red", "seen": 10321, "gone": 10351, "by": "B"},
+        {"ball": "purple", "seen": 10831, "gone": 10861, "by": "B"},
+        {"ball": "orange", "seen": 11401, "gone": 11431, "by": "B"}
       ],
       "left": ["brown", "black", "green", "nine", "white"]
     },
@@ -50,6 +55,7 @@
       "break": [13896, 14104],
       "start_balls": 10,
       "end": 14594,
+      "winner": null,
       "pots": [
         {"ball": "yellow", "seen": 13896, "gone": 14104, "on_break": true}
       ],

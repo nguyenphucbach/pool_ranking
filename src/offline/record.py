@@ -11,6 +11,8 @@ processed frame (f = 1-based frame number in the video, as read):
     shot:   1 while a shot is running
     on_table, potted, seen: the live (online) count
     events: log lines ([POCKET], [RECOUNT], [NEW RACK], ...)
+    people: [x1, y1, x2, y2, conf, L, a, b]                 people (players, referee, crowd) with their shirt's LAB,
+                                                            on every PERSON_EVERY-th line only
 Frames from another camera (a broadcast cutting to an overhead view) or a graphic are skipped: no line.
 """
 import argparse
@@ -22,6 +24,7 @@ import sys
 
 import cv2
 import numpy as np
+from ultralytics import YOLO
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,6 +33,9 @@ from game.identity import ball_color  # noqa: E402
 from game.labels import is_cue_stick  # noqa: E402
 
 BATCH = 8  # processed frames per YOLO call
+PERSON_MODEL = "yolov8n.pt"  # COCO model: class 0 is a person
+PERSON_CONF = 0.3
+PERSON_EVERY = 4  # people are looked for on every 4th processed frame (they move far slower than balls)
 VIEW_SAMPLES = 60  # frames spread over the video; their median picture is the main camera's view
 VIEW_PIXEL = 25  # gray levels: a thumbnail pixel this close to the main view matches it
 VIEW_MATCH = 0.6  # a frame matching less of the main view is another camera or a graphic, and is skipped
@@ -47,6 +53,18 @@ def _ball(frame, det, pos) -> list:
     c = ball_color(frame, (x1, y1, x2, y2))
     lab = [round(float(v), 1) for v in c] if c is not None else [None, None, None]
     return [round(pos[0], 1), round(pos[1], 1), int(x1), int(y1), int(x2), int(y2), label, round(float(conf), 3), *lab]
+
+
+def _person(frame, box, conf) -> list:
+    """A person's box and shirt color: the median LAB of the upper body (the middle half across, from a fifth to
+    half way down the box), where a player's shirt is whether they stand, sit or bend over the table."""
+    x1, y1, x2, y2 = (int(v) for v in box)
+    w, h = x2 - x1, y2 - y1
+    torso = frame[y1 + h // 5:y1 + h // 2, x1 + w // 4:x2 - w // 4]
+    lab = [None, None, None]
+    if torso.size:
+        lab = [round(float(v), 1) for v in np.median(cv2.cvtColor(torso, cv2.COLOR_BGR2LAB).reshape(-1, 3), axis=0)]
+    return [x1, y1, x2, y2, round(float(conf), 3), *lab]
 
 
 def _edge_balls(p, dets) -> list:
@@ -124,6 +142,7 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
     # YOLO runs on BATCH frames at once; the pipeline then takes each frame's detections in turn
     detect_batch, pending = p.detector.detect_batch, []
     p.detector.detect = lambda frame: pending.pop(0)
+    people = YOLO(PERSON_MODEL)
     ref, skipped = main_view(cap), 0
     written = 0
     with open(out, "w", encoding="utf-8") as f:
@@ -149,8 +168,13 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
             ended = len(batch) < BATCH
             if batch:
                 pending[:] = detect_batch([frame for _, frame in batch])
-            for fn, frame in batch:
-                written += _record_frame(f, p, seen, fn, frame)
+                look = [k for k in range(len(batch)) if (written + k) % PERSON_EVERY == 0]
+                found = dict(zip(look, people.predict([batch[k][1] for k in look], classes=[0], conf=PERSON_CONF,
+                                                      device=p.detector.device, verbose=False))) if look else {}
+            for k, (fn, frame) in enumerate(batch):
+                r = found.get(k)
+                persons = None if r is None else [_person(frame, b, c) for b, c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist())]
+                written += _record_frame(f, p, seen, fn, frame, persons)
                 if total and written % 500 == 0:
                     print(f"  {fn}/{total} frames", flush=True)
     p.close()
@@ -160,7 +184,7 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
     return written
 
 
-def _record_frame(f, p, seen: dict, n: int, frame) -> int:
+def _record_frame(f, p, seen: dict, n: int, frame, persons: list | None) -> int:
     """Run the pipeline on one frame and write what it saw. Returns 1."""
     seen.clear()
     log = io.StringIO()
@@ -176,6 +200,7 @@ def _record_frame(f, p, seen: dict, n: int, frame) -> int:
         "on_table": p.count.on_table(len(p.pots.potted)), "potted": p.count.potted(len(p.pots.potted)),
         "seen": p.count.seen,
         "events": [ln for ln in log.getvalue().splitlines() if ln and not ln.startswith("[OCCLUDE]")],
+        **({"people": persons} if persons is not None else {}),
     }) + "\n")
     return 1
 
