@@ -1,4 +1,6 @@
 """offline.analyze: segments, chains and pots from synthetic recordings."""
+import numpy as np
+
 from offline import analyze as A
 
 YELLOW, GOLD = (190, 135, 200), (200, 130, 205)  # look-alikes (two yellow balls)
@@ -58,16 +60,50 @@ def test_a_new_id_right_where_a_ball_was_just_lost_continues_it_even_if_it_looks
 
 
 def test_analyze_finds_the_pots_and_ignores_balls_put_back_for_the_next_rack():
-    racked = {1000: ["[NEW RACK] detected at frame 500"], 9000: ["[NEW RACK] detected at frame 4500"]}
+    racked = [(RED, [(90 + k, 900, 1008, (300 + 22 * k, 250))]) for k in range(5)]  # YOLO sees 5 balls of the rack
     spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
-    balls = spread + [
+    balls = racked + spread + [
         (BLUE, [(1, 1010, 3000, (200, 100)), (40, 8500, 8990, (300, 300))]),   # potted at 3000, put back at 8500
         (GOLD, [(5, 1010, 4000, (100, 450)), (42, 8520, 8990, (330, 300))]),   # potted at 4000, put back at 8520
         (GREEN, [(2, 1010, 5000, (500, 40)), (41, 8400, 8990, (510, 45))]),    # potted at 5000, put back by its pocket
         (BLACK, [(3, 1010, 8990, (700, 300))]),                                # still on the table
         (WHITE, [(4, 1010, 8990, (800, 200))]),
     ]
-    racks = A.analyze(recording(balls, range(990, 9002, 2), racked))
+    racks = A.analyze(recording(balls, range(900, 9002, 2)))
     rack = racks[1]
     assert rack["break"] == 1010 and rack["end"] == 8500
     assert [p["frame"] for p in rack["pots"] if p["frame"] > 1100] == [3000, 4000, 5000]
+
+
+def counts(spec):
+    """[(first frame, last frame, n balls), ...] -> frames with n anonymous detections (stride 2)."""
+    out = []
+    for f0, f1, n in spec:
+        for f in range(f0, f1 + 1, 2):
+            out.append({"f": f, "balls": [[100 + 40 * k, 250, 0, 0, 10, 10, "ball", 0.9, *RED] for k in range(n)],
+                        "tracks": [], "shot": 0, "events": []})
+    return out
+
+
+def test_a_break_is_a_packed_rack_then_many_balls_at_once():
+    rack = [{"f": f, "balls": [[300 + 20 * k, 250, 0, 0, 10, 10, "ball", 0.9, *RED] for k in range(5)],
+             "tracks": [], "shot": 0, "events": []} for f in range(0, 100, 2)]
+    assert A.find_breaks(rack + counts([(100, 300, 11)])) == [100]
+    # a player stepping away from in front of the balls also shows many balls at once, but no rack before
+    assert A.find_breaks(counts([(0, 98, 3), (100, 300, 11)])) == []
+
+
+def test_the_valley_is_where_the_table_held_fewest_balls_before_re_racking():
+    frames = counts([(0, 2000, 10), (2002, 4000, 6), (4002, 6000, 2), (6002, 6300, 0), (6302, 7000, 8)])
+    v = A.find_valley(frames)
+    assert 5800 <= v <= 6400
+    # the video ends mid-rack: no rise, no valley
+    assert A.find_valley(counts([(0, 2000, 10), (2002, 4000, 6)])) is None
+
+
+def test_a_ball_hanging_in_a_pocket_jaw_is_still_on_the_table():
+    seg = {"t1": 1000, "p1": (975.0, 470.0), "color": np.array(GREEN, np.float32)}
+    jaw = [{"f": f, "edge": [[985.0, 488.0, 0, 0, 10, 10, "ball", 0.9, *GREEN]]} for f in range(1002, 1600, 2)]
+    assert A._still_at_edge(seg, jaw) == 1598
+    other = [{"f": f, "edge": [[985.0, 488.0, 0, 0, 10, 10, "ball", 0.9, *RED]]} for f in range(1002, 1600, 2)]
+    assert A._still_at_edge(seg, other) == 1000
