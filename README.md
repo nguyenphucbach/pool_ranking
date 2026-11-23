@@ -44,18 +44,30 @@ The goal is an exact result per rack, not a live number, so a video can be analy
 
 ```bash
 python src/offline/record.py --video data/raw/pool.mp4 --corners "479,285 867,280 1031,626 249,618"
-python src/offline/analyze.py --record outputs/records/pool.jsonl --truth groundtruth/pool.json
+python src/offline/analyze.py --record outputs/records/pool.jsonl --truth groundtruth/pool.json --balls 10
 python src/offline/score.py --truth groundtruth/pool.json --record outputs/records/pool.jsonl   # the live count
 ```
 
-- `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), the balls dropped only for sitting within the margin of the table edge (pocket jaws, rails), tracker output, cue sticks, shot state, the live count and log events. `--corners` are the 4 table corners in image px (same as clicking them). YOLO runs on 8 frames at a time, on the GPU when torch has CUDA: an 8-minute 60 fps clip takes about 4.5 minutes on an RTX 5060 laptop (about 20 on its CPU).
-- `analyze.py` finds each rack's pots with hindsight.
-  - *Racks*: a break is a packed cluster of object balls (YOLO separates only some balls of a tight rack) followed at once by many balls seen.
-  - *Balls*: the tracker keeps one id per ball while it can follow it, so each id gives a *segment* with a steady median color (split where the id jumps, or moves onto a ball of another color). Segments are linked into one *chain* per ball: the balls are the segments alive just after the break; a later segment continues the ball lost moments ago right where it starts (a little further on right after a collision, when the tracker swaps ids), or its own id carrying on (also after the ball was hidden for up to a second, from no further than it can roll), whichever is closest in color and place; else the free ball of the closest color. Two look-alike balls seen at the same time are never one chain; a few frames of noise do not bring back a ball gone for seconds; a steady unknown ball in the first minute is one that was hidden when the balls were taken.
-  - *Rack end*: balls only leave during a rack and come back while re-racking, so the moment the table held the fewest balls (most seen at once within 5 s, fit as falling then rising) marks the re-rack; it starts where balls gone for a while come back near that moment.
-  - *Pots*: a ball is potted when its chain ends before the rack ends, at its last sighting (kept alive while it hangs in a pocket jaw; not in the last 10 s of a video that ends mid-rack). A ball put back while re-racking, even next to its pocket, does not count as still in play.
+- `record.py` writes `outputs/records/<video>.jsonl`: per processed frame, the filtered detections (table px, image box, LAB color), the balls dropped only for sitting within the margin of the table edge (pocket jaws, rails), tracker output, cue sticks, shot state, the live count and log events. `--corners` are the 4 table corners in image px (same as clicking them). YOLO runs on 8 frames at a time, on the GPU when torch has CUDA: an 8-minute 60 fps clip takes about 4.5 minutes on an RTX 5060 laptop (about 20 on its CPU). Frames from another camera (a broadcast cutting to an overhead view) or a full-screen graphic are skipped: a frame counts as the main camera when most of its thumbnail matches the median picture of 60 frames spread over the video (players in front still match 0.8 and up, other cameras under 0.5).
+- `analyze.py` finds each rack's pots with hindsight. Its thresholds count video frames, not seconds: tuned on 30 and 60 fps videos alike, they work on both (rescaling them to either rate broke the other).
+  - *Racks*: a break is a packed cluster of object balls (YOLO separates only some balls of a tight rack) held for a moment, then at least 4 object balls seen away from it within a second (a rack close to the camera may show all its balls, so many balls seen is not enough). A broadcast that cuts to another camera for the break counts too: racked right before the cut, spread right after.
+  - *Balls*: the tracker keeps one id per ball while it can follow it, so each id gives a *segment* with a steady median color (split where the id jumps, or moves onto a ball of another color). Segments are linked into one *chain* per ball: the balls are the segments alive just after the break; a later segment continues the ball lost moments ago right where it starts (a little further on right after a collision, when the tracker swaps ids), or its own id carrying on (also after the ball was hidden for up to a second, from no further than it can roll), whichever is closest in color and place; else the free ball of the closest color. Two look-alike balls seen at the same time are never one chain; a few frames of noise do not bring back a ball gone for seconds; a steady unknown ball in the first minute is one that was hidden when the balls were taken. A segment ends at its last real detection (the tracker keeps guessing a while after, e.g. through a camera cut).
+  - *Rack end*: balls only leave during a rack and come back while re-racking, so the moment the table held the fewest balls (most seen at once within 5 s, fit as falling then rising) marks the re-rack; it starts where balls gone for a while come back near that moment. If the camera cut away and came back to the next rack already racked, the rack ends where it cut away.
+  - *Pots*: a ball is potted when its chain ends before the rack ends, at its last sighting (kept alive while it hangs in a pocket jaw; not in the last 300 frames of a video that ends mid-rack). A ball put back while re-racking, even next to its pocket, does not count as still in play. A ball potted within 300 video frames of the break is the break's result (`on_break`), counted apart from pots in play; given the balls in a full rack (`--balls 9` for 9-ball, 10 for 10-ball), balls never seen after the break (a break shown from another camera) count as potted on the break.
 - `groundtruth/<video>.json` is counted by eye: per rack, the break, the re-rack, and each pot with the last frame the ball is seen and the first frame it is gone. In local events the opponent may waive an easy last ball, so a rack can end with the 10 still on the table.
-- `score.py` reports per rack the pots found, missed and false, whether the pot count is exact, and whether each rack start was found. Run directly, it scores the live pipeline's count.
+- `score.py` reports per rack the pots in play found, missed and false, the balls potted on the break (ground truth marks them `on_break`), whether both counts are exact, and whether each rack start was found. Run directly, it scores the live pipeline's count.
+
+### One command: video to saved stats
+
+```bash
+python src/offline/run.py --url "https://www.youtube.com/watch?v=..." --players "A" "B" --game 9ball --start 10:00 --end 18:00
+python src/offline/run.py --video data/raw/pool12.mp4 --start 10:00 --end 18:00 --corners "598,408 1038,408 1212,893 403,893"
+```
+
+- Downloads with `yt-dlp` (best mp4 up to 1080p, no audio) into `data/raw/`, or takes a local file. With `--start` / `--end` only that part is downloaded.
+- For a local file, `--start` / `--end` cut with `ffmpeg` without re-encoding (a second or two for 8 minutes; the cut snaps to the keyframe before `--start`). Needs `ffmpeg` on PATH.
+- Without `--corners`, a window shows a frame: click the 4 table corners (any order), then press a key. The corners are printed for next time.
+- Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, where the clip starts), `racks` (break and end frames) and `pots` (frame, seconds into the source video, color, `on_break`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
 
 ## What you see
 
@@ -117,7 +129,9 @@ pool-ranking/
 │   ├── offline/
 │   │   ├── record.py               # pass 1: record a whole video (headless)
 │   │   ├── analyze.py              # pass 2: racks and pots with hindsight
-│   │   └── score.py                # score racks and pots against ground truth
+│   │   ├── score.py                # score racks and pots against ground truth
+│   │   ├── store.py                # matches, racks and pots in SQLite
+│   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/table_mapper.py  # homography image <-> table
 │   └── tracking/

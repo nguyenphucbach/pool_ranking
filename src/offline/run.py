@@ -1,0 +1,148 @@
+"""One command from a video to saved stats: download, cut, record, analyze, save.
+
+    python src/offline/run.py --url "https://www.youtube.com/watch?v=..." --players "A" "B" --start 10:00 --end 18:00
+    python src/offline/run.py --video data/raw/pool12.mp4 --players "A" "B" --corners "598,408 1038,408 1212,893 403,893"
+
+Without --corners a window shows a frame of the video: click the 4 table corners (any order), then press a key.
+The corners are printed so they can be passed next time. A recording of the same video with the same corners is
+reused (--rerecord records again), so changes to the analysis are cheap to re-run.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+
+import cv2
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from offline import store  # noqa: E402
+from offline.analyze import analyze  # noqa: E402
+from offline.record import parse_corners, record  # noqa: E402
+from offline.score import load_record  # noqa: E402
+
+GAMES = {"9ball": 9, "10ball": 10}  # object balls in a full rack
+RAW = os.path.join("data", "raw")
+RECORDS = os.path.join("outputs", "records")
+DB = os.path.join("data", "stats.db")
+
+
+def parse_time(text: str) -> float:
+    """'90', '1:30' or '1:01:30' -> seconds."""
+    s = 0.0
+    for part in text.split(":"):
+        s = s * 60 + float(part)
+    return s
+
+
+def download(url: str, start: float | None = None, end: float | None = None) -> tuple:
+    """Download a video (best mp4 up to 1080p, no audio) into data/raw; only [start, end) seconds when given (a
+    clip of a long stream, cut by ffmpeg as it downloads). Returns (path, title)."""
+    import yt_dlp
+    from yt_dlp.utils import download_range_func
+    part = "" if start is None and end is None else f"_{int(start or 0)}-{int(end) if end is not None else 'end'}"
+    opts = {"format": "bv*[height<=1080][ext=mp4]/b[height<=1080][ext=mp4]/b", "outtmpl": os.path.join(RAW, f"%(id)s{part}.%(ext)s"),
+            "quiet": True, "noprogress": True, "ffmpeg_location": shutil.which("ffmpeg")}
+    if part:
+        opts["download_ranges"] = download_range_func(None, [(start or 0, end if end is not None else float("inf"))])
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        return ydl.prepare_filename(info), info.get("title")
+
+
+def cut(video: str, start: float, end: float | None) -> str:
+    """Copy [start, end) seconds of a video into its own file, without re-encoding (seconds, not minutes). The cut
+    snaps to the keyframe before start, so it may begin up to a couple of seconds early."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise SystemExit("ffmpeg not found on PATH (install it, then open a new terminal)")
+    stem = os.path.splitext(os.path.basename(video))[0]
+    out = os.path.join(RAW, f"{stem}_{int(start)}-{int(end) if end is not None else 'end'}.mp4")
+    if not os.path.exists(out):
+        cmd = [ffmpeg, "-v", "error", "-y", "-ss", str(start)] + (["-to", str(end)] if end is not None else [])
+        subprocess.run(cmd + ["-i", video, "-c", "copy", "-an", out], check=True)
+    return out
+
+
+def pick_corners(video: str) -> list:
+    """Show a frame from a third of the way in (past any title card); the user clicks the 4 table corners."""
+    cap = cv2.VideoCapture(video)
+    cap.set(cv2.CAP_PROP_POS_FRAMES, int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) // 3)
+    ok, frame = cap.read()
+    cap.release()
+    if not ok:
+        raise SystemExit(f"Cannot read a frame of {video}")
+    pts, title = [], "Click the 4 table corners, then press a key"
+
+    def click(event, x, y, *_):
+        if event == cv2.EVENT_LBUTTONDOWN and len(pts) < 4:
+            pts.append((x, y))
+            cv2.circle(frame, (x, y), 6, (0, 0, 255), -1)
+            cv2.imshow(title, frame)
+
+    cv2.imshow(title, frame)
+    cv2.setMouseCallback(title, click)
+    while not (cv2.waitKey(50) != -1 and len(pts) == 4):
+        if cv2.getWindowProperty(title, cv2.WND_PROP_VISIBLE) < 1:
+            raise SystemExit("window closed before 4 corners were clicked")
+    cv2.destroyAllWindows()
+    return pts
+
+
+def main() -> None:
+    a = argparse.ArgumentParser(description="Download, record, analyze and save one match video")
+    src = a.add_mutually_exclusive_group(required=True)
+    src.add_argument("--url", help="video page to download (YouTube and others yt-dlp supports)")
+    src.add_argument("--video", help="local video file")
+    a.add_argument("--players", nargs=2, metavar=("A", "B"), help="the two players")
+    a.add_argument("--game", choices=sorted(GAMES), help="counts balls potted on a break shown from another camera")
+    a.add_argument("--start", help="cut from here (s, m:ss or h:mm:ss)")
+    a.add_argument("--end", help="cut up to here")
+    a.add_argument("--corners", help="4 table corners in image px: 'x,y x,y x,y x,y' (else click them)")
+    a.add_argument("--view", choices=("end", "side"), default="end")
+    a.add_argument("--rerecord", action="store_true", help="record again even if a recording exists")
+    a.add_argument("--db", default=DB)
+    args = a.parse_args()
+
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # titles and names are often Vietnamese
+    os.makedirs(RAW, exist_ok=True)
+    source, title = args.url or args.video, None
+    video = args.video
+    start = parse_time(args.start) if args.start else 0.0
+    end = parse_time(args.end) if args.end else None
+    if args.url:
+        print(f"downloading {args.url}")
+        video, title = download(args.url, start if args.start else None, end)
+        print(f"title: {title}")
+    elif args.start or args.end:
+        video = cut(video, start, end)
+    print(f"video: {video}")
+
+    corners = parse_corners(args.corners) if args.corners else pick_corners(video)
+    print(f"corners: --corners \"{' '.join(f'{x},{y}' for x, y in corners)}\"")
+
+    rec = os.path.join(RECORDS, os.path.splitext(os.path.basename(video))[0] + ".jsonl")
+    same = os.path.exists(rec) and [tuple(c) for c in load_record(rec)[0]["corners"]] == [tuple(c) for c in corners]
+    if args.rerecord or not same:
+        print(f"recording -> {rec}")
+        record(video, corners, rec, args.view)
+    else:
+        print(f"reusing {rec} (same corners)")
+    header, frames = load_record(rec)
+    racks = analyze(frames, GAMES.get(args.game))
+    for k, r in enumerate(racks, 1):
+        on_break = sum(1 for p in r["pots"] if p["on_break"])
+        print(f"rack {k}: break {r['break']} end {r['end']}  {on_break} potted on the break, "
+              f"{len(r['pots']) - on_break} in play")
+
+    os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
+    db = store.connect(args.db)
+    mid = store.save_match(db, {"source": source, "video": video, "title": title, "players": args.players,
+                                "clip_start": start, "fps": header["fps"]}, racks)
+    db.close()
+    print(f"saved match {mid} ({len(racks)} racks, {sum(len(r['pots']) for r in racks)} pots) to {args.db}")
+
+
+if __name__ == "__main__":
+    main()

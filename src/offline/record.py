@@ -11,6 +11,7 @@ processed frame (f = 1-based frame number in the video, as read):
     shot:   1 while a shot is running
     on_table, potted, seen: the live (online) count
     events: log lines ([POCKET], [RECOUNT], [NEW RACK], ...)
+Frames from another camera (a broadcast cutting to an overhead view) or a graphic are skipped: no line.
 """
 import argparse
 import contextlib
@@ -20,6 +21,7 @@ import os
 import sys
 
 import cv2
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -28,6 +30,9 @@ from game.identity import ball_color  # noqa: E402
 from game.labels import is_cue_stick  # noqa: E402
 
 BATCH = 8  # processed frames per YOLO call
+VIEW_SAMPLES = 60  # frames spread over the video; their median picture is the main camera's view
+VIEW_PIXEL = 25  # gray levels: a thumbnail pixel this close to the main view matches it
+VIEW_MATCH = 0.6  # a frame matching less of the main view is another camera or a graphic, and is skipped
 
 
 def parse_corners(text: str) -> list:
@@ -60,6 +65,29 @@ def _edge_balls(p, dets) -> list:
         if not inside and -m <= mx <= w + m and -m <= my <= h + m:
             out.append((det, (mx, my)))
     return out
+
+
+def _thumb(frame) -> np.ndarray:
+    return cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (64, 36), interpolation=cv2.INTER_AREA).astype(np.int16)
+
+
+def view_match(thumb: np.ndarray, ref: np.ndarray) -> float:
+    """Fraction of a frame's thumbnail that looks like the main camera's view. A player in front hides part of
+    it (0.8 and up); another camera (overhead, close-up) or a graphic shares little (under 0.5)."""
+    return float(np.mean(np.abs(thumb - ref) < VIEW_PIXEL))
+
+
+def main_view(cap) -> np.ndarray:
+    """The main camera's view: the median thumbnail of frames spread over the video (it is on most of the time)."""
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    thumbs = []
+    for i in np.linspace(0, max(0, n - 2), VIEW_SAMPLES).astype(int):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(i))
+        ok, frame = cap.read()
+        if ok:
+            thumbs.append(_thumb(frame))
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    return np.median(thumbs, axis=0)
 
 
 def record(video: str, corners: list, out: str, view: str = "end", stride: int = 2, model=None,
@@ -96,6 +124,7 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
     # YOLO runs on BATCH frames at once; the pipeline then takes each frame's detections in turn
     detect_batch, pending = p.detector.detect_batch, []
     p.detector.detect = lambda frame: pending.pop(0)
+    ref, skipped = main_view(cap), 0
     written = 0
     with open(out, "w", encoding="utf-8") as f:
         f.write(json.dumps({"video": os.path.basename(video), "corners": corners, "view": view, "stride": stride,
@@ -111,7 +140,11 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
                 if not ok:
                     break
                 n += 1
-                if frame is not None:
+                if frame is None:
+                    continue
+                if view_match(_thumb(frame), ref) < VIEW_MATCH:
+                    skipped += 1  # another camera or a graphic: the corners do not apply, record nothing
+                else:
                     batch.append((n, frame))
             ended = len(batch) < BATCH
             if batch:
@@ -122,6 +155,8 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
                     print(f"  {fn}/{total} frames", flush=True)
     p.close()
     cap.release()
+    if skipped:
+        print(f"  skipped {skipped} processed frames not from the main camera")
     return written
 
 

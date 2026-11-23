@@ -1,0 +1,59 @@
+{
+  "video": "FeW0K48g-S0_600-1080.mp4",
+  "frame_count": 14594,
+  "total_balls": 10,
+  "corners": [[650, 300], [1218, 300], [1560, 850], [355, 850]],
+  "notes": [
+    "YouTube FeW0K48g-S0 (9-ball, Duong Quoc Hoang vs Jerson Cumayas, race to 11), minutes 10:00 to 18:00, downloaded by run.py; 30 fps.",
+    "Counted by eye from table crops; frame numbers are 1-based frames as read from the video.",
+    "The broadcast cuts between the main (end) camera and an overhead camera, and shows replays. Seen/gone are taken on the main camera only: seen = last main-camera frame with the ball on the table, gone = first main-camera frame with it gone. A pot during an overhead stretch spans that stretch.",
+    "Off the main camera (approx.): 370-800, 2990-3100, 3790-4040, 5135-5885, 8100-8640 (logo, overhead re-rack), 9245-9420 (overhead break), 12597-13075 (logo, overhead re-rack), 13897-14100 (overhead break).",
+    "Replay on the main camera: ~7500-8100, after the 9 drops in rack 1 (earlier shots shown again, balls already potted reappear).",
+    "break = [last main-camera frame still racked, first main-camera frame after the break]; both breaks of this clip happen on the overhead camera.",
+    "end = first frame of the replay or of the re-rack (rack 2 ends during the overhead stretch, with 4 object balls still on the table; the score goes to Hoang), or the video end for the last rack.",
+    "Rack 2: the yellow 1 is potted on the break. Rack 3: one ball is potted on the break (probably the yellow 1; not visible from the main camera).",
+    "Ball names are colors only (red = 3, orange = 5, purple = 4 looks navy, nine = yellow stripe).",
+    "Rack 3 is cut off by the end of the clip.",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
+    "Pot counts and timing reviewed and confirmed by the user (2026-11-24), with the break pots counted as the break's result."
+  ],
+  "racks": [
+    {
+      "break": null,
+      "start_balls": 8,
+      "end": 7501,
+      "pots": [
+        {"ball": "red", "seen": 4321, "gone": 4351},
+        {"ball": "purple", "seen": 4711, "gone": 4741},
+        {"ball": "orange", "seen": 5134, "gone": 5886},
+        {"ball": "green", "seen": 6121, "gone": 6151},
+        {"ball": "brown", "seen": 6781, "gone": 6811},
+        {"ball": "black", "seen": 7021, "gone": 7051},
+        {"ball": "nine", "seen": 7381, "gone": 7411}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [9244, 9424],
+      "start_balls": 10,
+      "end": 12597,
+      "pots": [
+        {"ball": "yellow", "seen": 9244, "gone": 9424, "on_break": true},
+        {"ball": "blue", "seen": 10021, "gone": 10051},
+        {"ball": "red", "seen": 10321, "gone": 10351},
+        {"ball": "purple", "seen": 10831, "gone": 10861},
+        {"ball": "orange", "seen": 11401, "gone": 11431}
+      ],
+      "left": ["brown", "black", "green", "nine", "white"]
+    },
+    {
+      "break": [13896, 14104],
+      "start_balls": 10,
+      "end": 14594,
+      "pots": [
+        {"ball": "yellow", "seen": 13896, "gone": 14104, "on_break": true}
+      ],
+      "left": ["blue", "red", "purple", "orange", "green", "brown", "black", "nine", "white"]
+    }
+  ]
+}
