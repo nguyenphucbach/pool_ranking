@@ -1,0 +1,191 @@
+{
+ "video": "test_pool_extract3_6000-6480.mp4",
+ "frame_count": 14387,
+ "players": {
+  "A": "Sinh Mom (top row of the board; blue glove)",
+  "B": "Huy C300 (bottom row; yellow glove)"
+ },
+ "total_balls": 11,
+ "notes": [
+  "TEST SET: do not tune the analysis on this clip. Same venue and players as pool.mp4 (local 10-ball, race to 15), but another match; pool_extract3.mp4 100:00-108:00, 30 fps.",
+  "Seen/gone are read on sheets every 5 s (150 frames): timing is coarse, counts are exact. Where two balls went in one interval they share it.",
+  "The clip starts during a re-rack. Racks 1 and 2 end with the navy (10) still on the table: the last ball was waived.",
+  "Rack 1: Huy breaks (orange down on the break) and runs out after one visit by Sinh. Rack 2: Huy breaks (the 9 down on the break), pots six, misses; Sinh pots the last two and the 10 is waived. Board 12-14 -> 12-15 -> 13-15.",
+  "Rack 3: Sinh breaks, pots the 9 and the yellow; the clip ends mid-rack.",
+  "Reviewed by the user (2026-11-25): who shot each pot and the players confirmed; ball counts and timing not checked by the user."
+ ],
+ "racks": [
+  {
+   "break": [
+    1051,
+    1201
+   ],
+   "start_balls": 11,
+   "end": 7201,
+   "winner": "B",
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 1051,
+     "gone": 1201,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 4951,
+     "gone": 5101,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 4951,
+     "gone": 5101,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 5401,
+     "gone": 5551,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 5701,
+     "gone": 5851,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 6001,
+     "gone": 6151,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 6301,
+     "gone": 6451,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 6601,
+     "gone": 6751,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 6901,
+     "gone": 7051,
+     "by": "B"
+    }
+   ],
+   "left": [
+    "navy",
+    "white"
+   ]
+  },
+  {
+   "break": [
+    8251,
+    8401
+   ],
+   "start_balls": 11,
+   "end": 11701,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "nine",
+     "seen": 8251,
+     "gone": 8401,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 8851,
+     "gone": 9001,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 9151,
+     "gone": 9301,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 9451,
+     "gone": 9601,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 9901,
+     "gone": 10051,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 10501,
+     "gone": 10651,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 10801,
+     "gone": 10951,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 11251,
+     "gone": 11401,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 11551,
+     "gone": 11701,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "navy",
+    "white"
+   ]
+  },
+  {
+   "break": [
+    12751,
+    12901
+   ],
+   "start_balls": 11,
+   "end": 14387,
+   "winner": null,
+   "pots": [
+    {
+     "ball": "nine",
+     "seen": 13051,
+     "gone": 13201,
+     "by": "A"
+    },
+    {
+     "ball": "yellow",
+     "seen": 13501,
+     "gone": 13651,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "pink",
+    "black",
+    "navy",
+    "white"
+   ]
+  }
+ ]
+}

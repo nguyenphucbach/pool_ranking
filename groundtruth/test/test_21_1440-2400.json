@@ -1,0 +1,236 @@
+{
+ "video": "test_21_1440-2400.mp4",
+ "frame_count": 28843,
+ "players": {
+  "A": "Shane Van Boening (left on the board)",
+  "B": "Ko Pin Yi (right)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "TEST SET: do not tune the analysis on this clip. Premier League Pool (Matchroom), 9-ball, race to 7, alternate breaks; 21.mp4 24:00-40:00, 30 fps.",
+  "The camera looks along the table from one end but cuts often to an angled side camera, an overhead camera, the crowd, and a full-screen logo between racks.",
+  "Seen/gone are read on sheets every 10 s (300 frames) from the board's strip of balls left (1-9) and the table: timing is coarse, counts are exact. Two balls gone in one interval share it.",
+  "Rack 2: the yellow 1 drops on Ko's break. Racks 1 and 2: Shane potted every ball (Ko's turns in between potted nothing). Rack 3: Shane broke dry, Ko ran out.",
+  "Rack 4: Ko breaks dry and nothing is potted before the clip ends.",
+  "Reviewed by the user (2026-11-25): who shot each pot and the players confirmed; ball counts and timing not checked by the user."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 6301,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 301,
+     "gone": 601,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 901,
+     "gone": 1201,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 2701,
+     "gone": 3901,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 2701,
+     "gone": 3901,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 4501,
+     "gone": 4801,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 5101,
+     "gone": 5401,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 5401,
+     "gone": 5701,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 6001,
+     "gone": 6301,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    7501,
+    7801
+   ],
+   "start_balls": 10,
+   "end": 15601,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 7501,
+     "gone": 7801,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 10201,
+     "gone": 10801,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 11701,
+     "gone": 12001,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 12301,
+     "gone": 12901,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 12301,
+     "gone": 12901,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 13501,
+     "gone": 14101,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 14401,
+     "gone": 15001,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 15001,
+     "gone": 15301,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 15301,
+     "gone": 15601,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    17401,
+    17701
+   ],
+   "start_balls": 10,
+   "end": 24301,
+   "winner": "B",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 18901,
+     "gone": 19201,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 19801,
+     "gone": 20101,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 20701,
+     "gone": 21001,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 21001,
+     "gone": 21601,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 21901,
+     "gone": 22201,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 22801,
+     "gone": 23101,
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 23401,
+     "gone": 23701,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 23701,
+     "gone": 24001,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 24001,
+     "gone": 24301,
+     "by": "B"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    26701,
+    27001
+   ],
+   "start_balls": 10,
+   "end": 28843,
+   "winner": null,
+   "pots": [],
+   "left": [
+    "yellow",
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ]
+  }
+ ]
+}
