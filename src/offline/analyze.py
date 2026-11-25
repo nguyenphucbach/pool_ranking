@@ -193,12 +193,13 @@ def chains(segs: list, at: int) -> list:
         # a ball lost a moment ago right where this segment starts (the tracker gave it a new id), even if its
         # color now looks like another ball's (e.g. a blue ball in the shadow of a rail looks black)
         # (or right after it was lost, a little further on: two balls that collide get their ids swapped)
-        here = [c for c in free if color_distance(c[-1]["color"], s["color"]) <= HERE_COLOR
+        # (or in the color it had earlier: a ball touching the cue ball is one box of both, its color a mix)
+        here = [c for c in free if _closest_color(c, s["color"]) <= HERE_COLOR
                 and (_near(c[-1], s, SAME_SPOT, NEAR_GAP) or _near(c[-1], s, CONTINUE_PX, CONTINUE_GAP))]
         # the closest in color and place wins: after a collision the id carrying on may be the other ball's
         close = same + [c for c in here if not any(c is x for x in same)]
         if close:
-            min(close, key=lambda c: color_distance(c[-1]["color"], s["color"]) + HERE_PER_PX * np.hypot(
+            min(close, key=lambda c: _closest_color(c, s["color"]) + HERE_PER_PX * np.hypot(
                 s["p0"][0] - c[-1]["p1"][0], s["p0"][1] - c[-1]["p1"][1])).append(s)
             continue
         if s["n"] < REVIVE_MIN:
@@ -212,6 +213,11 @@ def chains(segs: list, at: int) -> list:
         elif s["t0"] - at <= NEW_BALL_WINDOW and s["n"] >= NEW_BALL_MIN and len(balls) < MAX_BALLS:
             balls.append([s])  # a ball hidden (behind a player, in a cluster) when the balls were taken
     return balls
+
+
+def _closest_color(chain: list, color: np.ndarray) -> float:
+    """Color distance from `color` to the closest of a ball's segments."""
+    return min(color_distance(s["color"], color) for s in chain)
 
 
 def _carries_on(a: dict, b: dict) -> bool:
@@ -276,8 +282,9 @@ def _falling_fit_errors(x) -> list:
 def find_rack_end(balls: list, stop: int, valley: int | None) -> int:
     """First frame, near the valley, where RETURNS_TO_END object balls come back within RETURN_WINDOW: gone at
     least RETURN_GAP, then seen again away from where they were (taken out of a pocket and put back for the next
-    rack). Returns far from the valley are balls the tracker lost and found again. The valley itself if no ball
-    comes back near it, `stop` if there is no valley."""
+    rack; a ball hanging in a pocket jaw is seen again right where it was, then carried off). Returns far from the
+    valley are balls the tracker lost and found again. The valley itself if no ball comes back near it, `stop` if
+    there is no valley."""
     if valley is None:
         return stop
     returns = []
@@ -285,7 +292,7 @@ def find_rack_end(balls: list, stop: int, valley: int | None) -> int:
         if c[0]["cue"]:
             continue
         for a, b in zip(c, c[1:]):
-            if b["t0"] - a["t1"] >= RETURN_GAP and abs(b["t0"] - valley) <= END_NEAR_VALLEY                     and np.hypot(b["p0"][0] - a["p1"][0], b["p0"][1] - a["p1"][1]) >= SAME_SPOT:
+            if b["t0"] - a["t1"] >= RETURN_GAP and abs(b["t0"] - valley) <= END_NEAR_VALLEY                     and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
                 returns.append(b["t0"])
                 break
     returns.sort()
