@@ -1,11 +1,12 @@
-"""Who potted each ball: the player at the table is the one not in their seat.
+"""Who potted each ball.
 
-In a match the player not shooting sits in their own seat. The two seats are found from the recording's people
-(record.py) as the two spots taken by turns: at most pots exactly one of them is taken (spectators sit at the same
-time, not by turns). With one seat taken and the other empty, the empty seat's owner is shooting; a pot with both
-or neither taken goes with the nearest pot of the same rack that is clear. Whose seat is whose comes from the rack
-winners (scoreboard.py): at the last pot of a rack the winner is shooting. Without seats in view, the shirt of the
-person nearest the cue ball is used, in two groups named the same way.
+By default every pot in play of a rack is its winner's (scoreboard.py): in top play a rack is mostly one player's
+run, and the winner shoots its last pots. The seats can do better where players trade turns: the player not
+shooting sits in their own seat, so the two seats are the two spots taken by turns (at most pots exactly one is
+taken; spectators sit at the same time); with one taken and the other empty, the empty seat's owner is shooting,
+and a pot with both or neither taken goes with the nearest clear pot of its rack. Seats are trusted only when they
+agree with the winner at the last pot of every won rack, for at least SEATS_PROOF racks: a camera that shows other
+seats, or none, is caught that way. Racks without a known winner then get nothing (None) unless seats are trusted.
 
     players: A and B, as in the scoreboard boxes (A's box first)
 """
@@ -16,6 +17,7 @@ LOOK_S = 1.0  # seconds before a pot (its last sighting) to look at the seats an
 SEAT_MIN, SEAT_MAX = 0.15, 0.85  # a seat is taken at this share of the pots, at least and at most
 SEATS_CLEAR = 0.6  # the two seats must be taken by turns (one taken, one empty) at this share of the pots
 SEATS_APART = 3  # cells: the two seats are at least this far apart (one person moving a little is not two seats)
+SEATS_PROOF = 2  # won racks whose last pot the seats must call right before they are trusted
 
 
 def attribute(frames: list, racks: list, fps: float, corners: list) -> None:
@@ -38,17 +40,15 @@ def attribute(frames: list, racks: list, fps: float, corners: list) -> None:
         guess = _fill(guess, racks)
         first = _vote(guess, ends, pots)
         if first is not None:
-            for p, g in zip(pots, guess):
-                p["by"] = None if g is None else (g if first == "A" else _other(g))
-            return
-    shirts = [_shooter_shirt(frames, p["frame"] - LOOK_S * fps, persons) for p, (_, persons) in zip(pots, look)]
-    groups = _two_groups(shirts)
-    if groups is None:
-        return
-    first = _vote([("A" if g == 0 else "B") if g is not None else None for g in groups], ends, pots)
-    if first is not None:
-        for p, g in zip(pots, groups):
-            p["by"] = None if g is None else (first if g == 0 else _other(first))
+            named = [None if g is None else (g if first == "A" else _other(g)) for g in guess]
+            if len(ends) >= SEATS_PROOF and all(named[k] == w for k, w in ends):
+                for p, g in zip(pots, named):
+                    p["by"] = g
+                return
+    for r in racks:  # each rack is its winner's run
+        for p in r["pots"]:
+            if not p["on_break"]:
+                p["by"] = r.get("winner")
 
 
 def _around(people: list, at: np.ndarray, f: float) -> tuple:
@@ -129,37 +129,3 @@ def _vote(guess: list, ends: list, pots: list):
 
 def _other(who: str) -> str:
     return "B" if who == "A" else "A"
-
-
-def _shooter_shirt(frames: list, f: float, persons: list):
-    """The shirt (L/2, a, b) of the person nearest the cue ball last seen before frame f."""
-    cue = None
-    for x in frames:
-        if x["f"] > f:
-            break
-        for b in x["balls"]:
-            if b[6] == "cueball":
-                cue = ((b[2] + b[4]) / 2, (b[3] + b[5]) / 2)
-    if cue is None:
-        return None
-    best = None
-    for p in persons:
-        if p[5] is None:
-            continue
-        d = np.hypot(max(p[0] - cue[0], 0, cue[0] - p[2]), max(p[1] - cue[1], 0, cue[1] - p[3]))
-        if best is None or d < best[0]:
-            best = (d, (0.5 * p[5], p[6], p[7]))
-    return None if best is None else best[1]
-
-
-def _two_groups(shirts: list):
-    """2-means on the shirts: per pot 0, 1 or None (no shirt)."""
-    X = np.array([s for s in shirts if s is not None], float)
-    if len(X) < 2:
-        return None
-    c = X[[int(np.argmin(X[:, 0])), int(np.argmax(X[:, 0]))]].copy()
-    for _ in range(20):
-        lab = np.argmin(((X[:, None] - c[None]) ** 2).sum(-1), 1)
-        c = np.array([X[lab == j].mean(0) if (lab == j).any() else c[j] for j in range(2)])
-    it = iter(lab.tolist())
-    return [None if s is None else next(it) for s in shirts]
