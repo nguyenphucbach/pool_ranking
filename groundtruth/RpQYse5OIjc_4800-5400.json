@@ -1,0 +1,96 @@
+{
+ "video": "RpQYse5OIjc_4800-5400.mp4",
+ "frame_count": 36296,
+ "players": {
+  "A": "Duong Quoc Hoang (top row of the board; younger, light brown hair, pink glove)",
+  "B": "Chu Viet Hoang (bottom row; dark hair, black glove)"
+ },
+ "total_balls": 10,
+ "corners": [
+  [
+   600,
+   410
+  ],
+  [
+   1040,
+   410
+  ],
+  [
+   1250,
+   900
+  ],
+  [
+   370,
+   900
+  ]
+ ],
+ "notes": [
+  "TRAINING clip. Dai hoi The thao Toan quoc X 2026, 9-ball (Chu Viet Hoang vs Duong Quoc Hoang); YouTube RpQYse5OIjc 80:00-90:00, 60 fps. Same match and camera as the test clip test_daihoi_3000-3600 (50:00-60:00).",
+  "The clip starts mid-rack (8 object balls on the table, yellow already gone). Long safety exchange ~4000-17000.",
+  "Board 4-4 -> 5-4 on the top row (A) at ~21100, right after the 9: winner A.",
+  "Re-racking from ~21900, racked by ~24900, then the intermission ('GIAI LAO' on screen) to the end: the racked balls are never broken, so there is no second rack.",
+  "Who potted: B (dark hair) seen shooting the blue, red and pink; A (light brown hair, pink glove) the orange to the 9.",
+  "Seen/gone read on sheets every 1-5 s: timing is coarse, counts are exact."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 21901,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 1861,
+     "gone": 1981,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 3661,
+     "gone": 3781,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 7561,
+     "gone": 7801,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 17161,
+     "gone": 17401,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 18601,
+     "gone": 18721,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 19561,
+     "gone": 19801,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 20461,
+     "gone": 20701,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 21001,
+     "gone": 21301,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  }
+ ]
+}
