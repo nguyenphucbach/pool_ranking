@@ -13,6 +13,7 @@ frames/
 # Runtime output
 outputs/
 graphify-out/
+review_daihoi_train.html
 
 # Model weights: only the default detector is versioned
 *.pt
