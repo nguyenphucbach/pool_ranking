@@ -12,6 +12,7 @@ frames/
 
 # Runtime output
 outputs/
+graphify-out/
 
 # Model weights: only the default detector is versioned
 *.pt
