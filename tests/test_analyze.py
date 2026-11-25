@@ -59,6 +59,17 @@ def test_a_new_id_right_where_a_ball_was_just_lost_continues_it_even_if_it_looks
     assert [s["id"] for s in blue] == [2, 3]
 
 
+def test_a_ball_seen_merged_with_the_cue_ball_is_continued_by_a_new_id_in_its_own_color():
+    # the cue ball stops against the blue ball: one box for both, its color a mix that drifts lighter; the cue ball
+    # is shot away and the blue ball, seen alone again right there, gets a new id
+    blue, mix, lighter = (122, 156, 55), (156, 130, 81), (190, 120, 95)
+    frames = recording([(blue, [(1, 0, 100, (930, 102))]), (mix, [(1, 102, 400, (930, 102))]),
+                        (lighter, [(1, 402, 500, (930, 102))]), (blue, [(2, 506, 900, (936, 108))])],
+                       range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    assert len(balls) == 1 and balls[0][-1]["id"] == 2 and balls[0][-1]["t1"] == 900
+
+
 def test_analyze_finds_the_pots_and_ignores_balls_put_back_for_the_next_rack():
     racked = [(RED, [(90 + k, 900, 1008, (300 + 22 * k, 250))]) for k in range(5)]  # YOLO sees 5 balls of the rack
     spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
@@ -166,6 +177,15 @@ def test_a_rack_ends_where_the_camera_cut_away_if_it_comes_back_to_the_next_rack
     frames = counts([(0, 1000, 5)]) + packed(1600, 1800)  # re-racked while another camera was on
     assert A._rerack_off_camera(frames, 0, 2000) == 1001
     assert A._rerack_off_camera(counts([(0, 1000, 5), (1600, 1800, 5)]), 0, 2000) is None
+
+
+def test_re_racking_starts_when_a_ball_hanging_in_a_jaw_is_picked_up():
+    # the ball is seen again right where it was (in the jaw) and carried off; another ball is put back later
+    def seg(t0, t1, p0, p1):
+        return {"cue": False, "t0": t0, "t1": t1, "p0": p0, "p1": p1}
+    jaw = [seg(100, 1000, (477, 22), (477, 22)), seg(5000, 5020, (477, 22), (398, 92))]
+    potted = [seg(100, 2000, (100, 100), (100, 100)), seg(5100, 5300, (300, 300), (300, 300))]
+    assert A.find_rack_end([jaw, potted], 6000, valley=5200) == 5000
 
 
 def test_balls_potted_right_after_the_break_are_the_breaks_result_and_unseen_ones_are_counted():
