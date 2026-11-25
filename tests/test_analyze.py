@@ -70,7 +70,8 @@ def test_analyze_finds_the_pots_and_ignores_balls_put_back_for_the_next_rack():
         (WHITE, [(4, 1010, 8990, (800, 200))]),
     ]
     racks = A.analyze(recording(balls, range(900, 9002, 2)))
-    rack = racks[1]
+    assert len(racks) == 1  # the 108 racked frames before the break are no rack of their own
+    rack = racks[0]
     assert rack["break"] == 1010 and rack["end"] == 8500
     assert [p["frame"] for p in rack["pots"] if p["frame"] > 1100] == [3000, 4000, 5000]
 
@@ -177,10 +178,20 @@ def test_balls_potted_right_after_the_break_are_the_breaks_result_and_unseen_one
         (BLACK, [(3, 1010, 8990, (700, 300))]),
         (WHITE, [(4, 1010, 8990, (800, 200))]),
     ], range(900, 9002, 2))
-    rack = A.analyze(frames)[1]
+    rack = A.analyze(frames)[0]
     assert [(p["frame"], p["on_break"]) for p in rack["pots"] if p["frame"] > 1100] == [
         (3000, False), (4000, False), (5000, False)]
     assert all(p["on_break"] for p in rack["pots"] if p["frame"] <= 1100)
     # a full rack has one object ball more than were ever seen after the break: it went down on the break, off camera
-    extra = [p for p in A.analyze(frames, rack_balls=rack["balls"])[1]["pots"] if p["pos"] is None]
+    extra = [p for p in A.analyze(frames, rack_balls=rack["balls"])[0]["pots"] if p["pos"] is None]
     assert [(p["frame"], p["on_break"]) for p in extra] == [(1010, True)]
+
+
+def test_a_video_starting_while_the_balls_are_racked_has_no_rack_before_the_break():
+    # 3000 frames (longer than a short rack) of re-racking with nothing potted, then the break and one rack
+    racked = [(RED, [(90 + k, 0, 3008, (300 + 22 * k, 250))]) for k in range(5)]
+    spread = [(c, [(10 + k, 3010, 3100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
+    frames = recording(racked + spread + [(BLUE, [(1, 3010, 5000, (200, 100))]), (BLACK, [(3, 3010, 8990, (700, 300))]),
+                                          (WHITE, [(4, 3010, 8990, (800, 200))])], range(0, 9002, 2))
+    racks = A.analyze(frames)
+    assert racks[0]["break"] == 3010

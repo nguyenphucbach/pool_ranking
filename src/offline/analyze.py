@@ -301,7 +301,10 @@ def analyze(frames: list, rack_balls: int | None = None) -> list:
     full rack (9 for 9-ball, 10 for 10-ball), balls never seen after the break (potted on a break shown from
     another camera) are counted as potted on the break too."""
     breaks = find_breaks(frames)
-    bounds = ([] if breaks and breaks[0] == frames[0]["f"] else [frames[0]["f"]]) + breaks + [frames[-1]["f"] + 1]
+    # the video starts mid-rack: what comes before the first break is a rack of its own, unless it is too short to
+    # be one (the video starts while the balls are being racked: balls picked up then are not pots)
+    lead = [] if breaks and breaks[0] - frames[0]["f"] < MIN_RACK_FRAMES else [frames[0]["f"]]
+    bounds = lead + breaks + [frames[-1]["f"] + 1]
     racks = []
     for k in range(len(bounds) - 1):
         start, stop = bounds[k], bounds[k + 1]
@@ -329,6 +332,8 @@ def analyze(frames: list, rack_balls: int | None = None) -> list:
         if brk is not None and rack_balls:
             unseen = rack_balls - sum(1 for c in balls if not c[0]["cue"])
             pots += [{"frame": brk, "pos": None, "color": None, "on_break": True} for _ in range(max(0, unseen))]
+        if brk is None and not pots and k + 1 < len(bounds) - 1:
+            continue  # before the first break with nothing potted: the video starts while the balls are racked
         racks.append({"start": start, "break": brk, "end": end, "balls": len(balls),
                       "pots": sorted(pots, key=lambda p: p["frame"])})
     return racks
