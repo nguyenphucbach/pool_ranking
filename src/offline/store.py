@@ -7,10 +7,16 @@ Tables:
              winner ('A' = player_a, 'B' = player_b, NULL if not known)
     pots:    match_id, rack, frame (in the analyzed video), seconds (into the source), color (L, a, b),
              on_break (1: dropped from the break shot, the break's result), by ('A'/'B': who potted it, NULL if not known)
+    shots:   match_id, rack, shot (1-based in the rack, the break first), inning (1-based in the rack), frame,
+             seconds, by ('A'/'B', NULL if not known), pots (balls it potted), foul (1: cue ball potted),
+             layout (JSON [[x, y, L, a, b, is cue ball], ...]: the balls once they stopped, table px 1000 x 500).
+             An inning ends with its last shot: a foul, a miss (no pot; safeties count as misses for now) or the
+             rack's end.
 
 Analyzing the same source and clip again replaces its rows.
 """
 import datetime
+import json
 import sqlite3
 
 SCHEMA = """
@@ -25,6 +31,10 @@ CREATE TABLE IF NOT EXISTS pots (
     match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
     frame INTEGER NOT NULL, seconds REAL NOT NULL, color_l REAL, color_a REAL, color_b REAL,
     on_break INTEGER NOT NULL DEFAULT 0, by TEXT);
+CREATE TABLE IF NOT EXISTS shots (
+    match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
+    shot INTEGER NOT NULL, inning INTEGER NOT NULL, frame INTEGER NOT NULL, seconds REAL NOT NULL, by TEXT,
+    pots INTEGER NOT NULL, foul INTEGER NOT NULL, layout TEXT, PRIMARY KEY (match_id, rack, shot));
 """
 
 
@@ -42,8 +52,8 @@ def connect(path: str) -> sqlite3.Connection:
 
 
 def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
-    """match: {"source", "video", "title", "players": (a, b), "clip_start", "fps"}; racks: analyze() output.
-    Returns the match id."""
+    """match: {"source", "video", "title", "players": (a, b), "clip_start", "fps"}; racks: analyze() output, each
+    with "innings" from shots.innings() when known. Returns the match id."""
     with db:
         db.execute("DELETE FROM matches WHERE source = ? AND clip_start = ? AND video = ?",
                    (match["source"], match["clip_start"], match["video"]))
@@ -62,4 +72,11 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
                 db.execute("INSERT INTO pots VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                            (mid, k, p["frame"], match["clip_start"] + p["frame"] / match["fps"], *lab,
                             int(bool(p.get("on_break"))), p.get("by")))
+            n = 0
+            for i, inn in enumerate(r.get("innings", []), 1):
+                for s in inn["shots"]:
+                    n += 1
+                    db.execute("INSERT INTO shots VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               (mid, k, n, i, s["t0"], match["clip_start"] + s["t0"] / match["fps"], inn["by"],
+                                len(s["pots"]), int(s["foul"]), json.dumps(s["after"])))
     return mid

@@ -17,7 +17,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from offline import players, scoreboard, store  # noqa: E402
+from offline import players, scoreboard, shots, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
@@ -138,6 +138,8 @@ def main() -> None:
         for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
             r["winner"] = None if w is None else "AB"[w]
         players.attribute(frames, racks, header["fps"], header["corners"])  # names come from the winners
+    for r in racks:
+        r["innings"] = shots.innings(shots.rack_shots(frames, r))
     for k, r in enumerate(racks, 1):
         on_break = sum(1 for p in r["pots"] if p["on_break"])
         names = args.players or ("A", "B")
@@ -147,6 +149,10 @@ def main() -> None:
         split = "" if not any(by) else " (" + ", ".join(f"{names[i]} {by.count(c)}" for i, c in enumerate("AB")) + ")"
         print(f"rack {k}: break {r['break']} end {r['end']}  {on_break} potted on the break, "
               f"{len(r['pots']) - on_break} in play{split}{who}")
+    for who, st in sorted(shots.player_stats([r["innings"] for r in racks]).items(), key=lambda kv: str(kv[0])):
+        name = "?" if who is None else (args.players or ("A", "B"))["AB".index(who)]
+        print(f"{name}: {st['innings']} innings, {st['shots']} shots, {st['pots']} pots, {st['misses']} misses, "
+              f"{st['fouls']} fouls")
 
     os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
     db = store.connect(args.db)
