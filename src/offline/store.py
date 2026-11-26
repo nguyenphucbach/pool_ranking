@@ -12,6 +12,10 @@ Tables:
              layout (JSON [[x, y, L, a, b, is cue ball], ...]: the balls once they stopped, table px 1000 x 500).
              An inning ends with its last shot: a foul, a miss (no pot; safeties count as misses for now) or the
              rack's end.
+    videos:  id (YouTube id), url, title, channel, duration (s), query (the search that found it), found_at,
+             stillness (share of the picture unchanged between sampled frames), balls (most seen in one frame),
+             status ('candidate' or 'rejected', from discover.py), reason (why rejected), ranks (the players'
+             ranks written in the title, in order, e.g. 'G,H'; NULL if none)
 
 Analyzing the same source and clip again replaces its rows.
 """
@@ -35,6 +39,9 @@ CREATE TABLE IF NOT EXISTS shots (
     match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
     shot INTEGER NOT NULL, inning INTEGER NOT NULL, frame INTEGER NOT NULL, seconds REAL NOT NULL, by TEXT,
     pots INTEGER NOT NULL, foul INTEGER NOT NULL, layout TEXT, PRIMARY KEY (match_id, rack, shot));
+CREATE TABLE IF NOT EXISTS videos (
+    id TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT, channel TEXT, duration REAL, query TEXT,
+    found_at TEXT NOT NULL, stillness REAL, balls INTEGER, status TEXT NOT NULL, reason TEXT, ranks TEXT);
 """
 
 
@@ -80,3 +87,17 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
                                (mid, k, n, i, s["t0"], match["clip_start"] + s["t0"] / match["fps"], inn["by"],
                                 len(s["pots"]), int(s["foul"]), json.dumps(s["after"])))
     return mid
+
+
+def known_videos(db: sqlite3.Connection) -> set:
+    """Ids of the videos discover.py already checked."""
+    return {r[0] for r in db.execute("SELECT id FROM videos")}
+
+
+def save_video(db: sqlite3.Connection, v: dict) -> None:
+    """v: discover.check() output."""
+    with db:
+        db.execute("INSERT OR REPLACE INTO videos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (v["id"], v["url"], v.get("title"), v.get("channel"), v.get("duration"), v.get("query"),
+                    datetime.datetime.now().isoformat(timespec="seconds"), v.get("stillness"), v.get("balls"),
+                    v["status"], v.get("reason"), v.get("ranks")))
