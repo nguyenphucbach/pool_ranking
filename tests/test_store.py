@@ -28,6 +28,17 @@ def test_analyzing_the_same_clip_again_replaces_it():
     assert db.execute("SELECT COUNT(*) FROM pots").fetchone() == (1,)
 
 
+def test_shots_are_saved_by_inning_with_the_layout_after_them():
+    shot = {"t0": 960, "pots": [{"frame": 1000}], "foul": False, "after": [[500, 250, 250, 128, 128, True]]}
+    miss = {"t0": 1200, "pots": [], "foul": False, "after": []}
+    racks = [RACKS[0], {**RACKS[1], "innings": [{"by": "B", "shots": [shot, miss]}, {"by": "A", "shots": [miss]}]}]
+    db = store.connect(":memory:")
+    store.save_match(db, MATCH, racks)
+    assert db.execute("SELECT rack, shot, inning, frame, seconds, by, pots, foul FROM shots ORDER BY shot").fetchall() == [
+        (2, 1, 1, 960, 616.0, "B", 1, 0), (2, 2, 1, 1200, 620.0, "B", 0, 0), (2, 3, 2, 1200, 620.0, "A", 0, 0)]
+    assert db.execute("SELECT layout FROM shots WHERE shot = 1").fetchone() == ("[[500, 250, 250, 128, 128, true]]",)
+
+
 def test_times_are_read_as_seconds_minutes_or_hours():
     from offline.run import parse_time
     assert [parse_time(t) for t in ("90", "1:30", "1:01:30", "10:00")] == [90, 90, 3690, 600]
