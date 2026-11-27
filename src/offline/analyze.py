@@ -46,6 +46,7 @@ HOP_REF = 15  # the segment color so far: median of its last detections
 JUMP_PX = 150  # table px between two recorded frames: no ball moves that fast, the id moved
 LINK_COLOR = 20.0  # max color distance for a new segment to continue a ball
 LINK_PER_PX = 0.05  # color-distance units per table px from where a ball was last seen
+OVERLAP = 6  # video frames a ball's new segment may start before its last one ends
 CONTINUE_GAP = 12  # video frames: a segment starting this soon after its own id ended carries the same ball on
 CONTINUE_PX = 3 * SAME_SPOT  # ... from about where it ended (a jump means the id moved to another ball)
 CONTINUE_COLOR = 50.0  # ... and with a color not this far off
@@ -185,7 +186,8 @@ def chains(segs: list, at: int) -> list:
     for s in segs:
         if s["t0"] <= at <= s["t1"] or s["t1"] < at:
             continue
-        free = [c for c in balls if c[-1]["t1"] < s["t0"] and c[0]["cue"] == s["cue"]]
+        # (the tracker may give a ball its new id a frame or two before the old one lets go: OVERLAP)
+        free = [c for c in balls if c[-1]["t1"] < s["t0"] + OVERLAP and c[0]["cue"] == s["cue"]]
         # the same tracker id carrying on: split only because its color drifted (e.g. blur to still), or hidden a
         # moment and seen again further on, at a speed a ball can roll
         same = [c for c in free if c[-1]["id"] == s["id"] and _carries_on(c[-1], s)
@@ -279,17 +281,21 @@ def _falling_fit_errors(x) -> list:
     return out
 
 
-def find_rack_end(balls: list, stop: int, valley: int | None) -> int:
+def find_rack_end(balls: list, stop: int, valley: int | None, at: int | None = None) -> int:
     """First frame, near the valley, where RETURNS_TO_END object balls come back within RETURN_WINDOW: gone at
     least RETURN_GAP, then seen again away from where they were (taken out of a pocket and put back for the next
-    rack; a ball hanging in a pocket jaw is seen again right where it was, then carried off). Returns far from the
-    valley are balls the tracker lost and found again. The valley itself if no ball comes back near it, `stop` if
-    there is no valley."""
+    rack; a ball hanging in a pocket jaw is seen again right where it was, then carried off). A ball first seen
+    after `at` (when chains() took the balls) near the valley comes back too: it was potted before the video
+    started. Returns far from the valley are balls the tracker lost and found again. The valley itself if no ball
+    comes back near it, `stop` if there is no valley."""
     if valley is None:
         return stop
     returns = []
     for c in balls:
         if c[0]["cue"]:
+            continue
+        if at is not None and c[0]["t0"] > at and abs(c[0]["t0"] - valley) <= END_NEAR_VALLEY:
+            returns.append(c[0]["t0"])  # first seen only now: a ball potted before the video started, put back
             continue
         for a, b in zip(c, c[1:]):
             if b["t0"] - a["t1"] >= RETURN_GAP and abs(b["t0"] - valley) <= END_NEAR_VALLEY                     and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
@@ -319,7 +325,7 @@ def analyze(frames: list, rack_balls: int | None = None) -> list:
         at = (brk + SETTLE) if brk is not None else start
         balls = chains(segments(frames, start, stop), at)
         valley = find_valley([fr for fr in frames if start <= fr["f"] < stop])
-        end = find_rack_end(balls, stop, valley)
+        end = find_rack_end(balls, stop, valley, at)
         off = _rerack_off_camera(frames, start, stop) if stop in breaks else None
         if off is not None and off < end:
             end = off  # the camera cut away and came back to the next rack already racked
