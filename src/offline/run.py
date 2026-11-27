@@ -3,8 +3,9 @@
     python src/offline/run.py --url "https://www.youtube.com/watch?v=..." --players "A" "B" --start 10:00 --end 18:00
     python src/offline/run.py --video data/raw/pool12.mp4 --players "A" "B" --corners "598,408 1038,408 1212,893 403,893"
 
-Without --corners a window shows a frame of the video: click the 4 table corners (any order), then press a key.
-The corners are printed so they can be passed next time. A recording of the same video with the same corners is
+Without --corners the table's corners are found from the picture (preprocessing/table_finder.py); a frame with the
+found table outlined is saved in outputs/corners/ to check by eye. --click shows a frame instead: click the 4 table
+corners (any order), then press a key. The corners are printed so they can be passed next time. A recording of the same video with the same corners is
 reused (--rerecord records again), so changes to the analysis are cheap to re-run.
 """
 import argparse
@@ -21,10 +22,12 @@ from offline import players, scoreboard, shots, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
+from preprocessing import table_finder  # noqa: E402
 
 GAMES = {"9ball": 9, "10ball": 10}  # object balls in a full rack
 RAW = os.path.join("data", "raw")
 RECORDS = os.path.join("outputs", "records")
+CORNERS = os.path.join("outputs", "corners")
 DB = os.path.join("data", "stats.db")
 
 
@@ -90,6 +93,19 @@ def pick_corners(video: str) -> list:
     return pts
 
 
+def find_corners(video: str) -> list:
+    """The table's corners found from the picture; saves the frame with the table outlined in CORNERS."""
+    frames = table_finder.sample_frames(video)
+    if not frames:
+        raise SystemExit(f"Cannot read frames of {video}")
+    corners = table_finder.find_corners(frames)
+    os.makedirs(CORNERS, exist_ok=True)
+    check = os.path.join(CORNERS, os.path.splitext(os.path.basename(video))[0] + ".jpg")
+    cv2.imwrite(check, table_finder.draw(frames[len(frames) // 2], corners))
+    print(f"table found; check the outline in {check} (if it is wrong: --click, or --corners)")
+    return corners
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description="Download, record, analyze and save one match video")
     src = a.add_mutually_exclusive_group(required=True)
@@ -99,7 +115,8 @@ def main() -> None:
     a.add_argument("--game", choices=sorted(GAMES), help="counts balls potted on a break shown from another camera")
     a.add_argument("--start", help="cut from here (s, m:ss or h:mm:ss)")
     a.add_argument("--end", help="cut up to here")
-    a.add_argument("--corners", help="4 table corners in image px: 'x,y x,y x,y x,y' (else click them)")
+    a.add_argument("--corners", help="4 table corners in image px: 'x,y x,y x,y x,y' (else found from the picture)")
+    a.add_argument("--click", action="store_true", help="click the 4 table corners on a frame instead of finding them")
     a.add_argument("--score-boxes", help="the scoreboard's score digits of player A then B, in image px: "
                                          "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner")
     a.add_argument("--view", choices=("end", "side"), default="end")
@@ -121,7 +138,7 @@ def main() -> None:
         video = cut(video, start, end)
     print(f"video: {video}")
 
-    corners = parse_corners(args.corners) if args.corners else pick_corners(video)
+    corners = parse_corners(args.corners) if args.corners else pick_corners(video) if args.click else find_corners(video)
     print(f"corners: --corners \"{' '.join(f'{x},{y}' for x, y in corners)}\"")
 
     rec = os.path.join(RECORDS, os.path.splitext(os.path.basename(video))[0] + ".jsonl")
