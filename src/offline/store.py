@@ -14,7 +14,8 @@ Tables:
              rack's end.
     videos:  id (YouTube id), url, title, channel, duration (s), query (the search that found it), found_at,
              stillness (share of the picture unchanged between sampled frames), balls (most seen in one frame),
-             status ('candidate' or 'rejected', from discover.py), reason (why rejected), ranks (the players'
+             status ('candidate' or 'rejected', from discover.py; then 'analyzed' or 'failed', from crawl.py),
+             reason (why rejected or failed), ranks (the players'
              ranks written in the title, in order, e.g. 'G,H'; NULL if none)
 
 Analyzing the same source and clip again replaces its rows.
@@ -97,6 +98,18 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
 def known_videos(db: sqlite3.Connection) -> set:
     """Ids of the videos discover.py already checked."""
     return {r[0] for r in db.execute("SELECT id FROM videos")}
+
+
+def videos_to_analyze(db: sqlite3.Connection, limit: int | None = None) -> list:
+    """The candidate videos, oldest found first: [{"id", "url", "title"}]."""
+    rows = db.execute("SELECT id, url, title FROM videos WHERE status = 'candidate' ORDER BY found_at, id"
+                      + (" LIMIT ?" if limit else ""), (limit,) if limit else ()).fetchall()
+    return [{"id": i, "url": u, "title": t} for i, u, t in rows]
+
+
+def mark_video(db: sqlite3.Connection, video_id: str, status: str, reason: str | None = None) -> None:
+    with db:
+        db.execute("UPDATE videos SET status = ?, reason = ? WHERE id = ?", (status, reason, video_id))
 
 
 def save_video(db: sqlite3.Connection, v: dict) -> None:

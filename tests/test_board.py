@@ -33,6 +33,13 @@ def test_the_two_scores_are_found_and_a_shot_clock_is_not():
     assert [g["box"] for g in pair] == [(1750, 55, 1785, 95), (1750, 145, 1785, 185)]  # A is the top one
 
 
+def test_scores_rising_in_most_samples_of_a_long_match_are_still_scores():
+    top = reads((268, 592, 278, 623), [8, 8, 9, 10, 10, 10, 10, 10, 10, 11, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14])
+    bottom = reads((267, 630, 278, 663), [8, 9, 9, 9, 9, 10, 10, 11, 11, 11, 11, 12, 13, 14, 14, 15, 16, 16, 16, 17])
+    pair = B.score_pair(B.groups(top + bottom, 20), race_to=20)
+    assert pair is not None and [g["box"][1] for g in pair] == [592, 630]
+
+
 def test_a_row_of_scores_puts_a_on_the_left_and_numbers_above_the_race_are_not_scores():
     right = reads((1210, 930, 1240, 965), [1] * 10)
     left = reads((670, 930, 700, 965), [0] * 10)
@@ -58,6 +65,16 @@ def test_each_score_gets_the_nearest_name_read_most_often():
     names = B.groups([det(f, (104, 620, 218, 646), "SINH MÓM") for f in range(10)]
                      + [det(f, (114, 660, 222, 686), "HUY C300" if f % 3 else "HUY C3oo") for f in range(10)], 10)
     assert B.names_near(boxes, names) == ["SINH MÓM", "HUY C300"]
+
+
+def test_a_name_in_line_with_its_score_beats_a_nearer_logo_under_the_board():
+    boxes = [(504, 598, 532, 622), (747, 596, 778, 622)]
+    names = B.groups([det(f, (216, 600, 400, 620), "Shane Van Boening") for f in range(10)]
+                     + [det(f, (340, 640, 460, 660), "aramith") for f in range(10)]
+                     + [det(f, (978, 600, 1060, 620), "Ko Pin Yi") for f in range(10)], 10)
+    assert B.names_near(boxes, names) == ["Shane Van Boening", "Ko Pin Yi"]
+    no_b = [g for g in names if g["dets"][0]["text"] != "Ko Pin Yi"]
+    assert B.names_near(boxes, no_b) == ["Shane Van Boening", None]  # not the logo
 
 
 def test_ranks_from_the_title_go_to_the_board_names_whatever_the_order():
