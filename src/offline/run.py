@@ -182,7 +182,8 @@ def main() -> None:
         thumbs = scoreboard.sample(video, boxes, {fr["f"] for fr in frames})
         for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
             r["winner"] = None if w is None else "AB"[w]
-        players.attribute(frames, racks, header["fps"], header["corners"])  # names come from the winners
+        # names come from the winners; in 9-ball a turn passes only where it is seen (a miss, a foul)
+        players.attribute(frames, racks, header["fps"], header["corners"], turns=args.game == "9ball")
     for r in racks:
         r["innings"] = shots.innings(shots.rack_shots(frames, r))
     names = names or ("A", "B")

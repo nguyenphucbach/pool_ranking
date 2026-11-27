@@ -76,3 +76,33 @@ def test_player_stats_add_up_the_innings():
     st = S.player_stats([S.innings([shot(by="A"), shot(1, by="B"), shot(), shot(1, by="A")])])
     assert st["A"] == {"innings": 2, "shots": 2, "pots": 1, "misses": 1, "fouls": 0}
     assert st["B"] == {"innings": 1, "shots": 2, "pots": 1, "misses": 1, "fouls": 0}
+
+
+def test_the_cue_ball_moving_again_right_after_it_stopped_is_the_same_shot():
+    # it rolls, sits still a moment (SHOT_GAP), then rolls on: no time for a player to aim another shot
+    cue = cue_track([(0, (100, 100)), (100, (200, 100)), (110, (300, 100)), (150, (300, 100)), (190, (380, 140)),
+                     (200, (450, 180))], 600)
+    shots = S.find_shots(cue)
+    assert len(shots) == 1 and shots[0]["p1"] == (450, 180)
+
+
+def test_the_cue_ball_seen_elsewhere_for_a_moment_and_back_on_its_spot_is_no_shot():
+    # a white glove taken for the cue ball once, the cue ball hidden, then seen on its spot again
+    glove = cue_track([(0, (250, 270)), (200, (30, 200)), (202, None), (300, (250, 271))], 600)
+    # seen elsewhere after a long absence, then back on its spot right away
+    hop = cue_track([(0, (250, 270)), (100, None), (200, (900, 320)), (204, (900, 320)), (208, None),
+                     (300, (252, 271))], 600)
+    assert S.find_shots(glove) == [] and S.find_shots(hop) == []
+
+
+def test_a_cue_ball_drawn_back_to_its_spot_is_still_a_shot():
+    cue = cue_track([(0, (300, 200)), (100, (360, 200)), (104, (420, 200)), (108, (480, 200)), (112, (420, 200)),
+                     (116, (360, 200)), (120, (302, 201))], 400)
+    assert len(S.find_shots(cue)) == 1
+
+
+def test_a_cue_ball_hidden_near_a_pocket_and_seen_again_right_there_is_no_foul():
+    # it stops by a corner pocket and the next player stands in front of it for a while
+    cue = cue_track([(0, (500, 250)), (100, (700, 350)), (110, (950, 470)), (120, None), (800, (948, 466))], 1000)
+    shot = S.find_shots(cue)[0]
+    assert not S._scratched(shot, cue, 1000)

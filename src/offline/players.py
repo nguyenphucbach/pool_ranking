@@ -8,9 +8,15 @@ and a pot with both or neither taken goes with the nearest clear pot of its rack
 agree with the winner at the last pot of every won rack, for at least SEATS_PROOF racks: a camera that shows other
 seats, or none, is caught that way. Racks without a known winner then get nothing (None) unless seats are trusted.
 
+Where a turn passes only on a miss or a foul (9-ball), the innings (shots.py) do better still: the winner shoots the
+inning of the rack's last pot, and innings alternate before it. Not in 10-ball, where a ball in a pocket not called
+passes the turn with no sign of it on the table.
+
     players: A and B, as in the scoreboard boxes (A's box first)
 """
 import numpy as np
+
+from offline import shots
 
 CELL = 80  # image px: a seat is a cell of this grid where a person's box center sits
 LOOK_S = 1.0  # seconds before a pot (its last sighting) to look at the seats and the shooter
@@ -20,9 +26,11 @@ SEATS_APART = 3  # cells: the two seats are at least this far apart (one person 
 SEATS_PROOF = 2  # won racks whose last pot the seats must call right before they are trusted
 
 
-def attribute(frames: list, racks: list, fps: float, corners: list) -> None:
+def attribute(frames: list, racks: list, fps: float, corners: list, turns: bool = False) -> None:
     """Set pot["by"] = "A", "B" or None for each pot in play of each rack (racks from analyze(), each with its
-    "winner" from the scoreboard, or None). corners: the table's 4 corners in the image (the recording's)."""
+    "winner" from the scoreboard, or None). corners: the table's 4 corners in the image (the recording's).
+    turns: a turn passes only on a miss or a foul, both seen as cue ball moves (9-ball; not 10-ball, where a ball in
+    a pocket not called passes it too): then a won rack's pots go by its innings (by_turns())."""
     people = [x for x in frames if "people" in x]
     pots = [p for r in racks for p in r["pots"] if not p["on_break"]]
     for p in pots:
@@ -32,7 +40,7 @@ def attribute(frames: list, racks: list, fps: float, corners: list) -> None:
     at = np.array([x["f"] for x in people])
     look = [_around(people, at, p["frame"] - LOOK_S * fps) for p in pots]
     ends = _rack_ends(racks)
-    seats = _seats(look, min(y for _, y in corners))
+    seats, by_seats = _seats(look, min(y for _, y in corners)), False
     if seats is not None:
         # under the naming "first seat is A's": A shoots when only the second seat is taken
         guess = [None if _taken(s1, cells) == _taken(s2, cells) else ("A" if _taken(s2, cells) else "B")
@@ -44,11 +52,33 @@ def attribute(frames: list, racks: list, fps: float, corners: list) -> None:
             if len(ends) >= SEATS_PROOF and all(named[k] == w for k, w in ends):
                 for p, g in zip(pots, named):
                     p["by"] = g
-                return
-    for r in racks:  # each rack is its winner's run
-        for p in r["pots"]:
-            if not p["on_break"]:
-                p["by"] = r.get("winner")
+                by_seats = True
+    if not by_seats:
+        for r in racks:  # each rack is its winner's run
+            for p in r["pots"]:
+                if not p["on_break"]:
+                    p["by"] = r.get("winner")
+    if turns:
+        for r in racks:
+            by_turns(frames, r)
+
+
+def by_turns(frames: list, rack: dict) -> None:
+    """The winner shoots the inning of the rack's last pot in play, and innings alternate before it: each pot in play
+    goes to its inning's player. Nothing changes in a rack without a winner."""
+    w = rack.get("winner")
+    if not w:
+        return
+    inns = shots.innings(shots.rack_shots(frames, rack))
+    scoring = [k for k, inn in enumerate(inns) if any(not p["on_break"] for s in inn["shots"] for p in s["pots"])]
+    if not scoring:
+        return
+    for k, inn in enumerate(inns):
+        who = w if (scoring[-1] - k) % 2 == 0 else _other(w)
+        for s in inn["shots"]:
+            for p in s["pots"]:
+                if not p["on_break"]:
+                    p["by"] = who
 
 
 def _around(people: list, at: np.ndarray, f: float) -> tuple:

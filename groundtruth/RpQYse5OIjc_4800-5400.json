@@ -30,7 +30,8 @@
   "Board 4-4 -> 5-4 on the top row (A) at ~21100, right after the 9: winner A.",
   "Re-racking from ~21900, racked by ~24900, then the intermission ('GIAI LAO' on screen) to the end: the racked balls are never broken, so there is no second rack.",
   "Who potted: B (dark hair) seen shooting the blue, red and pink; A (light brown hair, pink glove) the orange to the 9.",
-  "Seen/gone read on sheets every 1-5 s: timing is coarse, counts are exact."
+  "Seen/gone read on sheets every 1-5 s: timing is coarse, counts are exact.",
+  "Each rack's `shots`: every shot in order; `frame` = when the cue ball starts moving (or was last seen before the shooter hid it), `by`, balls potted, `foul` (cue ball potted). Drafted by src/offline/shots.py, checked against the cue ball on 5 s sheets and the shooter on the frames before each shot. Reviewed by the user (2026-11-27): all correct."
  ],
  "racks": [
   {
@@ -86,6 +87,80 @@
      "seen": 21001,
      "gone": 21301,
      "by": "A"
+    }
+   ],
+   "shots": [
+    {
+     "frame": 2,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 1876,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 3606,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 7544,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 9476,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 12622,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 14868,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 17280,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 18592,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 19654,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 20418,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 20936,
+     "by": "A",
+     "pots": 1,
+     "foul": false
     }
    ],
    "left": [
