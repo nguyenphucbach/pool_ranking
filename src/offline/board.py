@@ -20,6 +20,7 @@ from offline.discover import RANK, plain
 RACE = re.compile(r"[RA]ACE\s*T[O0]\s*(\d+)?", re.I)
 FULL = 5  # whole frames read to find "RACE TO"
 CROP = 20  # frames whose board area is read for scores and names
+DOWN = 0.15  # share of a score's reads (in time order) that may be lower than the one before (misreads)
 STEADY = 0.4  # share of the CROP frames a score or a name is read in
 ROOM = 0.2  # share of a score box's height added on its left and right
 ZOOM = 2  # the board area is enlarged this much before reading: single digits are missed at screen size
@@ -92,8 +93,10 @@ def split_score(det: dict) -> tuple:
 
 
 def score_pair(digit_groups: list, race_to: int | None) -> list | None:
-    """The two score boxes [A, B] among groups of digit reads: never above race_to, changing in at most 30% of the
-    reads (or 3), the same height, lined up in a column (A on top) or a row (A on the left); the pair read most."""
+    """The two score boxes [A, B] among groups of digit reads: never above race_to, going down in at most DOWN of
+    the reads (or once: a misread; a shot clock goes down all the time, a score only rises, though in a long match
+    it rises in most samples), the same height, lined up in a column (A on top) or a row (A on the left); the pair
+    read most."""
     def seen(g):
         return len({d["f"] for d in g["dets"]})
 
@@ -102,7 +105,7 @@ def score_pair(digit_groups: list, race_to: int | None) -> list | None:
         vals = [int(d["text"]) for d in sorted(g["dets"], key=lambda d: d["f"])]
         if race_to and max(vals) > race_to:
             continue
-        if sum(a != b for a, b in zip(vals, vals[1:])) > max(3, 0.3 * len(vals)):
+        if sum(b < a for a, b in zip(vals, vals[1:])) > max(1, DOWN * len(vals)):
             continue  # a shot clock
         cands.append(g)
     best = None
@@ -133,13 +136,20 @@ def box_of(g: dict) -> tuple:
 
 
 def names_near(boxes: list, name_groups: list) -> list:
-    """Per score box, the most read text of the nearest name group (each group used once)."""
+    """Per score box, the most read text of the nearest name group in line with it (sharing its rows or its columns:
+    a name beside its score, or on a banner above or below it), each group used once; None when there is none (a
+    sponsor's logo under the board can be nearer than the name at the far end of its strip)."""
+    def in_line(g, b):
+        x1, y1, x2, y2 = g["box"]
+        return min(y2, b[3]) > max(y1, b[1]) or min(x2, b[2]) > max(x1, b[0])
+
     left, out = list(name_groups), []
     for b in boxes:
-        if not left:
+        line = [g for g in left if in_line(g, b)]
+        if not line:
             out.append(None)
             continue
-        g = min(left, key=lambda g: np.hypot(*np.subtract(_center(g["box"]), _center(b))))
+        g = min(line, key=lambda g: np.hypot(*np.subtract(_center(g["box"]), _center(b))))
         left.remove(g)
         texts = [d["text"] for d in g["dets"]]
         out.append(max(set(texts), key=texts.count))
@@ -148,9 +158,14 @@ def names_near(boxes: list, name_groups: list) -> list:
 
 def find(video: str) -> dict | None:
     """{"race_to", "boxes": [A, B] or None, "names": [A, B]}; None when no "RACE TO" is read."""
+    return read(_frames(video, FULL), _frames(video, CROP))
+
+
+def read(full: list, crops: list) -> dict | None:
+    """find() on frames: "RACE TO" looked for in `full`, the scores and names read in `crops` (spread over the
+    match, so the scores change in some)."""
     vi, digits_only = _reader(("vi", "en")), _reader(("en",))
-    full = _frames(video, FULL)
-    if not full:
+    if not full or not crops:
         return None
     H, W = full[0].shape[:2]
     races = [(d["box"], m.group(1)) for im in full for d in _read(vi, im) if (m := RACE.search(d["text"]))]
@@ -162,7 +177,7 @@ def find(video: str) -> dict | None:
     x0, x1 = int(max(0, cx - AREA[0] * W)), int(min(W, cx + AREA[0] * W))
     y0, y1 = int(max(0, cy - AREA[1] * H)), int(min(H, cy + AREA[1] * H))
     digits, names = [], []
-    for f, im in enumerate(_frames(video, CROP)):
+    for f, im in enumerate(crops):
         big = cv2.resize(im[y0:y1, x0:x1], None, fx=ZOOM, fy=ZOOM, interpolation=cv2.INTER_CUBIC)
         for d in _read(digits_only, big, x0, y0, ZOOM, allowlist="0123456789", text_threshold=0.5, low_text=0.3):
             if d["conf"] > 0.5 and len(d["text"]) <= 2:
@@ -174,11 +189,11 @@ def find(video: str) -> dict | None:
                     digits.append(score)
                 if sum(c.isalpha() for c in name["text"]) >= 3:
                     names.append(name)
-    pair = score_pair(groups(digits, CROP), race_to)
+    pair = score_pair(groups(digits, len(crops)), race_to)
     if not pair:
         return {"race_to": race_to, "boxes": None, "names": [None, None]}
     boxes = [box_of(g) for g in pair]
-    return {"race_to": race_to, "boxes": boxes, "names": names_near(boxes, groups(names, CROP))}
+    return {"race_to": race_to, "boxes": boxes, "names": names_near(boxes, groups(names, len(crops)))}
 
 
 def title_ranks(title: str, names: list) -> list:

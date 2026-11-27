@@ -72,6 +72,16 @@ python src/offline/run.py --video data/raw/pool12.mp4 --start 10:00 --end 18:00 
 - With the score boxes, each pot in play also gets who potted it (`players.py`). By default a rack's pots are its winner's (a rack is mostly one player's run, and the winner shoots its last pots); a rack without a known winner gets none. The players' seats can do better where turns are traded: the two spots behind the far end of the table taken by turns, the empty seat's owner shooting. Seats are used only when they call the winner of every won rack right (at least 2): a camera that shows other seats, or none, is caught that way.
 - Records (reusing a recording of the same video and corners; `--rerecord` to redo), analyzes, and saves to `data/stats.db` (SQLite): `matches` (source, title, players, their ranks from the title, where the clip starts), `racks` (break and end frames, winner) and `pots` (frame, seconds into the source video, color, `on_break`, `by`). Analyzing the same clip again replaces it. Who potted each ball is not known yet.
 
+### Many videos: find them, then analyze them
+
+```bash
+python src/offline/discover.py            # search YouTube; fixed-camera pool matches become "candidate" in data/stats.db
+python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "analyzed" or "failed"
+```
+
+- `crawl.py` runs `run.py --url` on each candidate in a process of its own (one failure does not stop the others), with `--game` when the title says 9 or 10 ball. Its output goes to `outputs/logs/crawl/<id>.log`; a failed video keeps the error's last line as its `reason`.
+- Recording takes about as long as the video, or more: a night of candidates is a few hours of matches.
+
 ## What you see
 
 | Overlay | Meaning |
@@ -136,9 +146,14 @@ pool-ranking/
 │   │   ├── store.py                # matches, racks and pots in SQLite
 │   │   ├── scoreboard.py           # rack winners from the broadcast's score boxes
 │   │   ├── players.py              # who potted each ball: the rack winner, or seats when they check out
+│   │   ├── board.py                # read the scoreboard: score boxes, names (OCR)
+│   │   ├── discover.py             # find fixed-camera matches on YouTube
+│   │   ├── crawl.py                # run.py on every video discover.py queued
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
-│   ├── preprocessing/table_mapper.py  # homography image <-> table
+│   ├── preprocessing/
+│   │   ├── table_mapper.py         # homography image <-> table
+│   │   └── table_finder.py         # the table's corners from the picture
 │   └── tracking/
 │       └── ball_tracker.py         # ID assignment
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
