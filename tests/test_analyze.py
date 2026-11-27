@@ -59,6 +59,12 @@ def test_a_new_id_right_where_a_ball_was_just_lost_continues_it_even_if_it_looks
     assert [s["id"] for s in blue] == [2, 3]
 
 
+def test_a_new_id_starting_a_moment_before_the_old_one_ends_continues_the_ball():
+    frames = recording([(GREEN, [(1, 0, 500, (868, 158)), (2, 496, 900, (827, 231))])], range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    assert len(balls) == 1 and [s["id"] for s in balls[0]] == [1, 2]
+
+
 def test_a_ball_seen_merged_with_the_cue_ball_is_continued_by_a_new_id_in_its_own_color():
     # the cue ball stops against the blue ball: one box for both, its color a mix that drifts lighter; the cue ball
     # is shot away and the blue ball, seen alone again right there, gets a new id
@@ -186,6 +192,15 @@ def test_re_racking_starts_when_a_ball_hanging_in_a_jaw_is_picked_up():
     jaw = [seg(100, 1000, (477, 22), (477, 22)), seg(5000, 5020, (477, 22), (398, 92))]
     potted = [seg(100, 2000, (100, 100), (100, 100)), seg(5100, 5300, (300, 300), (300, 300))]
     assert A.find_rack_end([jaw, potted], 6000, valley=5200) == 5000
+
+
+def test_balls_first_seen_near_the_end_of_a_rack_the_video_started_in_are_put_back():
+    def seg(t0, t1, p):
+        return {"cue": False, "t0": t0, "t1": t1, "p0": p, "p1": p}
+    still = [seg(2, 2000, (300, 300))]
+    new = [[seg(948, 1120, (500, 440))], [seg(988, 1092, (930, 440))]]  # potted before the video, put back
+    assert A.find_rack_end([still] + new, 2000, valley=800, at=2) == 948
+    assert A.find_rack_end([still] + new, 2000, valley=800) == 800  # without `at`, as before
 
 
 def test_balls_potted_right_after_the_break_are_the_breaks_result_and_unseen_ones_are_counted():
