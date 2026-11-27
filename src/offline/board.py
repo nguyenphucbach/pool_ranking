@@ -1,0 +1,203 @@
+"""Read the broadcast's scoreboard: where the two scores are, and the players' names beside them (OCR).
+
+    found = board.find("data/raw/pool.mp4")  # {"race_to": 20, "boxes": [(x1, y1, x2, y2), ...], "names": [a, b]}
+
+Boards differ from one stream to the next (two rows at the bottom left, a panel at the top right, a strip across the
+bottom), but all say "RACE TO n". The board is looked for around that text: the scores are two digit boxes of the
+same size, in a column or a row, seen in most samples, never above n, and changing rarely (a shot clock changes all
+the time); the names are the steady lettered text nearest each score. Player A is the top (or left) score, as in
+the ground truth. The boxes then give each rack's winner (scoreboard.py); the names read are close, but an accent
+or a letter may be wrong.
+"""
+import difflib
+import re
+
+import cv2
+import numpy as np
+
+from offline.discover import RANK, plain
+
+RACE = re.compile(r"[RA]ACE\s*T[O0]\s*(\d+)?", re.I)
+FULL = 5  # whole frames read to find "RACE TO"
+CROP = 20  # frames whose board area is read for scores and names
+STEADY = 0.4  # share of the CROP frames a score or a name is read in
+ROOM = 0.2  # share of a score box's height added on its left and right
+ZOOM = 2  # the board area is enlarged this much before reading: single digits are missed at screen size
+AREA = (0.25, 0.2)  # the board area: this share of the frame's width and height on each side of "RACE TO"
+LIKE = 0.45  # how alike (0-1) a title's names and the board's must be on average for the title's ranks to be used
+#              (boards shorten names: "JARSON" for Jerson Cumayas, "D.Q.HOÀNG" for Dương Quốc Hoàng)
+_readers: dict = {}
+
+
+def _reader(langs: tuple):
+    if langs not in _readers:
+        import easyocr  # slow to import, and only needed here
+        _readers[langs] = easyocr.Reader(list(langs), gpu=True, verbose=False)
+    return _readers[langs]
+
+
+def _frames(video: str, n: int) -> list:
+    """n frames spread over 5%..95% of the video."""
+    cap = cv2.VideoCapture(video)
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    out = []
+    for k in range(n):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * (0.05 + 0.9 * k / max(1, n - 1))))
+        ok, im = cap.read()
+        if ok:
+            out.append(im)
+    cap.release()
+    return out
+
+
+def _read(reader, im, x0=0, y0=0, z=1, **kw) -> list:
+    """[{"box": (x1, y1, x2, y2) in frame px, "text", "conf"}]"""
+    out = []
+    for b, text, conf in reader.readtext(im, **kw):
+        xs, ys = [p[0] for p in b], [p[1] for p in b]
+        out.append({"box": (x0 + min(xs) / z, y0 + min(ys) / z, x0 + max(xs) / z, y0 + max(ys) / z),
+                    "text": text, "conf": float(conf)})
+    return out
+
+
+def _center(b) -> tuple:
+    return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+
+
+def groups(dets: list, n: int) -> list:
+    """Detections at the same place (centres within about a box height), kept when read in >= STEADY of n frames.
+    Each detection has "f", its frame's index. -> [{"box", "dets"}]"""
+    out = []
+    for d in dets:
+        (cx, cy), h = _center(d["box"]), d["box"][3] - d["box"][1]
+        for g in out:
+            (gx, gy), gh = _center(g["box"]), g["box"][3] - g["box"][1]
+            if abs(cx - gx) < 0.8 * max(h, gh) and abs(cy - gy) < 0.5 * max(h, gh):
+                g["dets"].append(d)
+                break
+        else:
+            out.append({"box": d["box"], "dets": [d]})
+    return [g for g in out if len({d["f"] for d in g["dets"]}) >= STEADY * n]
+
+
+def split_score(det: dict) -> tuple:
+    """A name read together with its score ("HUY C300 1") -> (name det, score det), the score's box the text's
+    right end; else (det, None)."""
+    m = re.match(r"^(.*[^\d\s].*?)\s+(\d{1,2})$", det["text"])
+    if not m or RACE.search(det["text"]):
+        return det, None
+    b = det["box"]
+    w = (b[2] - b[0]) * len(m.group(2)) / len(det["text"])
+    return dict(det, text=m.group(1).strip()), dict(det, text=m.group(2), box=(b[2] - w, b[1], b[2], b[3]))
+
+
+def score_pair(digit_groups: list, race_to: int | None) -> list | None:
+    """The two score boxes [A, B] among groups of digit reads: never above race_to, changing in at most 30% of the
+    reads (or 3), the same height, lined up in a column (A on top) or a row (A on the left); the pair read most."""
+    def seen(g):
+        return len({d["f"] for d in g["dets"]})
+
+    cands = []
+    for g in digit_groups:
+        vals = [int(d["text"]) for d in sorted(g["dets"], key=lambda d: d["f"])]
+        if race_to and max(vals) > race_to:
+            continue
+        if sum(a != b for a, b in zip(vals, vals[1:])) > max(3, 0.3 * len(vals)):
+            continue  # a shot clock
+        cands.append(g)
+    best = None
+    for i, a in enumerate(cands):
+        for b in cands[i + 1:]:
+            ha, hb = a["box"][3] - a["box"][1], b["box"][3] - b["box"][1]
+            if not 0.67 < ha / hb < 1.5:
+                continue
+            (ax, ay), (bx, by) = _center(a["box"]), _center(b["box"])
+            column, row = abs(ax - bx) < ha, abs(ay - by) < 0.5 * ha
+            if not (column or row):
+                continue
+            if best is None or seen(a) + seen(b) > best[0]:
+                first = (ay < by) if column else (ax < bx)
+                best = (seen(a) + seen(b), [a, b] if first else [b, a])
+    return best[1] if best else None
+
+
+def box_of(g: dict) -> tuple:
+    """A score group's box in frame px: the median read, widened to 0.6 of its height when thinner (a "1"), with
+    ROOM on each side (a "1" with its flag cut by the box's edge changes shape when the picture moves a pixel).
+    No room above or below: past the board's edge the scene shows through, and people walking by would look like
+    a score change."""
+    b = np.median(np.array([d["box"] for d in g["dets"]]), axis=0)
+    h = b[3] - b[1]
+    grow = max(0.0, 0.6 * h - (b[2] - b[0])) / 2 + ROOM * h
+    return tuple(int(round(v)) for v in (b[0] - grow, b[1], b[2] + grow, b[3]))
+
+
+def names_near(boxes: list, name_groups: list) -> list:
+    """Per score box, the most read text of the nearest name group (each group used once)."""
+    left, out = list(name_groups), []
+    for b in boxes:
+        if not left:
+            out.append(None)
+            continue
+        g = min(left, key=lambda g: np.hypot(*np.subtract(_center(g["box"]), _center(b))))
+        left.remove(g)
+        texts = [d["text"] for d in g["dets"]]
+        out.append(max(set(texts), key=texts.count))
+    return out
+
+
+def find(video: str) -> dict | None:
+    """{"race_to", "boxes": [A, B] or None, "names": [A, B]}; None when no "RACE TO" is read."""
+    vi, digits_only = _reader(("vi", "en")), _reader(("en",))
+    full = _frames(video, FULL)
+    if not full:
+        return None
+    H, W = full[0].shape[:2]
+    races = [(d["box"], m.group(1)) for im in full for d in _read(vi, im) if (m := RACE.search(d["text"]))]
+    if not races:
+        return None
+    numbers = [v for _, v in races if v]
+    race_to = int(max(set(numbers), key=numbers.count)) if numbers else None
+    cx, cy = _center(np.median(np.array([b for b, _ in races]), axis=0))
+    x0, x1 = int(max(0, cx - AREA[0] * W)), int(min(W, cx + AREA[0] * W))
+    y0, y1 = int(max(0, cy - AREA[1] * H)), int(min(H, cy + AREA[1] * H))
+    digits, names = [], []
+    for f, im in enumerate(_frames(video, CROP)):
+        big = cv2.resize(im[y0:y1, x0:x1], None, fx=ZOOM, fy=ZOOM, interpolation=cv2.INTER_CUBIC)
+        for d in _read(digits_only, big, x0, y0, ZOOM, allowlist="0123456789", text_threshold=0.5, low_text=0.3):
+            if d["conf"] > 0.5 and len(d["text"]) <= 2:
+                digits.append(dict(d, f=f))
+        for d in _read(vi, big, x0, y0, ZOOM):
+            if d["conf"] > 0.3 and not RACE.search(d["text"]):
+                name, score = split_score(dict(d, f=f))
+                if score:
+                    digits.append(score)
+                if sum(c.isalpha() for c in name["text"]) >= 3:
+                    names.append(name)
+    pair = score_pair(groups(digits, CROP), race_to)
+    if not pair:
+        return {"race_to": race_to, "boxes": None, "names": [None, None]}
+    boxes = [box_of(g) for g in pair]
+    return {"race_to": race_to, "boxes": boxes, "names": names_near(boxes, groups(names, CROP))}
+
+
+def title_ranks(title: str, names: list) -> list:
+    """[rank of A, rank of B] from a title like "NGUYỄN HOÀNG (G) - KHOA NGUYỄN (H)", each rank given to the board
+    name most like the name before it in the title (accents and case left out); [None, None] when the title has
+    not two ranks, or the names do not tell which is whose."""
+    text = title or ""
+    found = list(re.finditer(RANK.pattern, text, re.I))
+    if len(found) != 2 or not all(names):
+        return [None, None]
+    starts = [0, found[0].end()]
+    before = [re.split(r"\b(?:vs|v)\b|[-|,:]", text[s:m.start()], flags=re.I)[-1] for s, m in zip(starts, found)]
+    ranks = [m.group(1).upper() for m in found]
+
+    def like(a, b):
+        return difflib.SequenceMatcher(None, plain(a).strip(), plain(b).strip()).ratio()
+
+    same = like(before[0], names[0]) + like(before[1], names[1])
+    swapped = like(before[0], names[1]) + like(before[1], names[0])
+    if abs(same - swapped) < 0.2 or max(same, swapped) < 2 * LIKE:
+        return [None, None]
+    return ranks if same > swapped else ranks[::-1]

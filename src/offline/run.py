@@ -7,6 +7,10 @@ Without --corners the table's corners are found from the picture (preprocessing/
 found table outlined is saved in outputs/corners/ to check by eye. --click shows a frame instead: click the 4 table
 corners (any order), then press a key. The corners are printed so they can be passed next time. A recording of the same video with the same corners is
 reused (--rerecord records again), so changes to the analysis are cheap to re-run.
+
+Without --score-boxes the scoreboard is read (offline/board.py): its two score boxes give each rack's winner, and the
+names beside them are the players when --players is not given (player A: the top or left score). Ranks written in
+the video's title ("A (G) - B (H)") are given to the players whose names they follow.
 """
 import argparse
 import os
@@ -18,7 +22,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from offline import players, scoreboard, shots, store  # noqa: E402
+from offline import board, players, scoreboard, shots, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
@@ -106,19 +110,32 @@ def find_corners(video: str) -> list:
     return corners
 
 
+def read_board(video: str) -> dict:
+    """The scoreboard's score boxes and names, read from the picture (empty when no board is found)."""
+    found = board.find(video) or {}
+    if found.get("boxes"):
+        print(f"scoreboard found: --score-boxes \"{' '.join(','.join(map(str, b)) for b in found['boxes'])}\"  "
+              f"names {found['names']}, race to {found['race_to']}")
+    else:
+        print("no scoreboard found: rack winners unknown (give --score-boxes)")
+    return found
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description="Download, record, analyze and save one match video")
     src = a.add_mutually_exclusive_group(required=True)
     src.add_argument("--url", help="video page to download (YouTube and others yt-dlp supports)")
     src.add_argument("--video", help="local video file")
-    a.add_argument("--players", nargs=2, metavar=("A", "B"), help="the two players")
+    a.add_argument("--players", nargs=2, metavar=("A", "B"),
+                   help="the two players, A's score on top (or left) of the board (else read from the board)")
     a.add_argument("--game", choices=sorted(GAMES), help="counts balls potted on a break shown from another camera")
     a.add_argument("--start", help="cut from here (s, m:ss or h:mm:ss)")
     a.add_argument("--end", help="cut up to here")
     a.add_argument("--corners", help="4 table corners in image px: 'x,y x,y x,y x,y' (else found from the picture)")
     a.add_argument("--click", action="store_true", help="click the 4 table corners on a frame instead of finding them")
     a.add_argument("--score-boxes", help="the scoreboard's score digits of player A then B, in image px: "
-                                         "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner")
+                                         "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner "
+                                         "(else found on the board)")
     a.add_argument("--view", choices=("end", "side"), default="end")
     a.add_argument("--rerecord", action="store_true", help="record again even if a recording exists")
     a.add_argument("--db", default=DB)
@@ -150,16 +167,24 @@ def main() -> None:
         print(f"reusing {rec} (same corners)")
     header, frames = load_record(rec)
     racks = analyze(frames, GAMES.get(args.game))
-    if args.score_boxes:
-        thumbs = scoreboard.sample(video, scoreboard.parse_boxes(args.score_boxes), {fr["f"] for fr in frames})
+    boxes, names = scoreboard.parse_boxes(args.score_boxes) if args.score_boxes else None, args.players
+    if not boxes or not names:
+        found = read_board(video)
+        boxes = boxes or found.get("boxes")
+        names = names or (found["names"] if found.get("boxes") and all(found["names"]) else None)
+    ranks = board.title_ranks(title, names) if names else [None, None]
+    if any(ranks):
+        print(f"ranks from the title: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
+    if boxes:
+        thumbs = scoreboard.sample(video, boxes, {fr["f"] for fr in frames})
         for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
             r["winner"] = None if w is None else "AB"[w]
         players.attribute(frames, racks, header["fps"], header["corners"])  # names come from the winners
     for r in racks:
         r["innings"] = shots.innings(shots.rack_shots(frames, r))
+    names = names or ("A", "B")
     for k, r in enumerate(racks, 1):
         on_break = sum(1 for p in r["pots"] if p["on_break"])
-        names = args.players or ("A", "B")
         won = r.get("winner")
         who = "" if won is None else f", won by {names['AB'.index(won)]}"
         by = [p.get("by") for p in r["pots"] if not p["on_break"]]
@@ -167,13 +192,14 @@ def main() -> None:
         print(f"rack {k}: break {r['break']} end {r['end']}  {on_break} potted on the break, "
               f"{len(r['pots']) - on_break} in play{split}{who}")
     for who, st in sorted(shots.player_stats([r["innings"] for r in racks]).items(), key=lambda kv: str(kv[0])):
-        name = "?" if who is None else (args.players or ("A", "B"))["AB".index(who)]
+        name = "?" if who is None else names["AB".index(who)]
         print(f"{name}: {st['innings']} innings, {st['shots']} shots, {st['pots']} pots, {st['misses']} misses, "
               f"{st['fouls']} fouls")
 
     os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
     db = store.connect(args.db)
-    mid = store.save_match(db, {"source": source, "video": video, "title": title, "players": args.players,
+    mid = store.save_match(db, {"source": source, "video": video, "title": title,
+                                "players": None if names == ("A", "B") else names, "ranks": ranks,
                                 "clip_start": start, "fps": header["fps"]}, racks)
     db.close()
     print(f"saved match {mid} ({len(racks)} racks, {sum(len(r['pots']) for r in racks)} pots) to {args.db}")
