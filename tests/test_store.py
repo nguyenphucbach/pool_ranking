@@ -42,3 +42,22 @@ def test_shots_are_saved_by_inning_with_the_layout_after_them():
 def test_times_are_read_as_seconds_minutes_or_hours():
     from offline.run import parse_time
     assert [parse_time(t) for t in ("90", "1:30", "1:01:30", "10:00")] == [90, 90, 3690, 600]
+
+
+def test_ranks_are_saved_with_the_players():
+    db = store.connect(":memory:")
+    mid = store.save_match(db, dict(MATCH, ranks=("G", "H+")), RACKS)
+    assert db.execute("SELECT rank_a, rank_b FROM matches WHERE id = ?", (mid,)).fetchone() == ("G", "H+")
+
+
+def test_a_database_from_before_ranks_gets_the_columns(tmp_path):
+    import sqlite3
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE matches (id INTEGER PRIMARY KEY, source TEXT NOT NULL, video TEXT NOT NULL, title TEXT, "
+                "player_a TEXT, player_b TEXT, clip_start REAL NOT NULL, fps REAL NOT NULL, analyzed_at TEXT NOT NULL)")
+    old.commit()
+    old.close()
+    db = store.connect(path)
+    store.save_match(db, MATCH, RACKS)
+    assert db.execute("SELECT rank_a, rank_b FROM matches").fetchone() == (None, None)

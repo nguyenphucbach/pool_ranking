@@ -14,6 +14,7 @@ help:
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
+	$(PYTHON) -m pip install --no-deps "easyocr>=1.7"
 
 install-dev:
 	$(PYTHON) -m pip install -r requirements-dev.txt
