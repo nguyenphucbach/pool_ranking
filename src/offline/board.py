@@ -157,7 +157,8 @@ def names_near(boxes: list, name_groups: list) -> list:
 
 
 def find(video: str) -> dict | None:
-    """{"race_to", "boxes": [A, B] or None, "names": [A, B]}; None when no "RACE TO" is read."""
+    """{"race_to", "boxes": [A, B] or None, "names": [A, B], "ranks": [A, B] (when the board shows them)}; None when
+    no "RACE TO" is read."""
     return read(_frames(video, FULL), _frames(video, CROP))
 
 
@@ -191,9 +192,16 @@ def read(full: list, crops: list) -> dict | None:
                     names.append(name)
     pair = score_pair(groups(digits, len(crops)), race_to)
     if not pair:
-        return {"race_to": race_to, "boxes": None, "names": [None, None]}
+        return {"race_to": race_to, "boxes": None, "names": [None, None], "ranks": [None, None]}
     boxes = [box_of(g) for g in pair]
-    return {"race_to": race_to, "boxes": boxes, "names": names_near(boxes, groups(names, len(crops)))}
+    named = [split_rank(n) for n in names_near(boxes, groups(names, len(crops)))]
+    return {"race_to": race_to, "boxes": boxes, "names": [n for n, _ in named], "ranks": [r for _, r in named]}
+
+
+def split_rank(name: str | None) -> tuple:
+    """A board name may carry its player's rank: "NGUYỄN HOÀNG (G)" -> ("NGUYỄN HOÀNG", "G"); else (name, None)."""
+    m = re.match(r"^(.*?)\s*" + RANK.pattern + r"\s*$", name or "", re.I)
+    return (m.group(1), m.group(2).upper()) if m and m.group(1) else (name, None)
 
 
 def title_ranks(title: str, names: list) -> list:

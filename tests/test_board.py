@@ -87,3 +87,10 @@ def test_no_ranks_when_the_title_has_none_or_the_names_do_not_match():
     assert B.title_ranks("Giải Pool 9 Bi (TPHCM)", ["A B", "C D"]) == [None, None]
     assert B.title_ranks("Tuấn (C) vs Minh (K)", ["SINH MÓM", "HUY C300"]) == [None, None]
     assert B.title_ranks("Tuấn (C) vs Minh (K)", [None, None]) == [None, None]
+
+
+def test_a_rank_shown_after_a_board_name_is_split_off():
+    assert B.split_rank("NGUYỄN HOÀNG (G)") == ("NGUYỄN HOÀNG", "G")
+    assert B.split_rank("KHOA NGUYỄN (h+)") == ("KHOA NGUYỄN", "H+")
+    assert B.split_rank("DƯƠNG QUÓC HOANG (TPHCM)") == ("DƯƠNG QUÓC HOANG (TPHCM)", None)  # a city, not a rank
+    assert B.split_rank(None) == (None, None)
