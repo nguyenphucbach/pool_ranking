@@ -10,9 +10,13 @@ import numpy as np
 MOVE_PX = 20.0  # table px the cue ball travels within MOVE_LOOK: a shot (a still ball jitters a few px)
 MOVE_LOOK = 16  # video frames
 SHOT_GAP = 30  # video frames without a move end the shot's run
+AWAY_PX = 2 * MOVE_PX  # table px off where the cue ball sat: away from its spot
+AWAY_MIN = 3  # sightings away: fewer, and then back on its spot, is no shot
+SHOT_MERGE = 90  # video frames: the cue ball moving again this soon after a run is the same shot (no time to aim)
 SCRATCH_GONE = 60  # video frames the cue ball stays unseen after a shot: it was potted
 POCKETS = [(x, y) for x in (0, 500, 1000) for y in (0, 500)]  # table space 1000 x 500
 POCKET_PX = 80  # the cue ball last seen this close to a pocket before it went unseen
+HIDDEN_PX = 100  # ... and seen again this close to where it went unseen: hidden, not potted
 
 
 def cue_positions(frames: list, start: int, stop: int) -> list:
@@ -26,9 +30,9 @@ def cue_positions(frames: list, start: int, stop: int) -> list:
 
 
 def find_shots(cue: list) -> list:
-    """Cue ball moves: [{"t0", "t1", "p0", "p1", "hidden"}], p0 where it sat before, p1 where it was last seen
-    moving. A ball seen again elsewhere after a long absence is "hidden": shot while the player stood in front of
-    it, or put back by hand after a foul (rack_shots() tells them apart)."""
+    """Cue ball moves: [{"t0", "t1", "p0", "p1", "hidden", "away"}], p0 where it sat before, p1 where it was last seen
+    moving, away how many sightings were off its spot. A ball seen again elsewhere after a long absence is "hidden": shot
+    while the player stood in front of it, or put back by hand after a foul (rack_shots() tells them apart)."""
     shots, run = [], None
     seen = [(f, p) for f, p in cue if p is not None]
     for i, (f, p) in enumerate(seen):
@@ -41,25 +45,54 @@ def find_shots(cue: list) -> list:
         moved = back is not None and np.hypot(p[0] - back[1][0], p[1] - back[1][1]) > MOVE_PX
         if hidden and run is not None and run["t1"] == back[0] and not _near_pocket(back[1]):
             run["t1"], run["p1"] = f, p  # it was still rolling when hidden (not into a pocket): the same shot
+            run["away"] += _dist(p, run["p0"]) > AWAY_PX
             continue
         if run is not None and f - run["t1"] > SHOT_GAP:
             shots.append(run)
             run = None
         if moved:
             if run is None:
-                run = {"t0": back[0], "t1": f, "p0": back[1], "p1": p, "hidden": hidden}
+                run = {"t0": back[0], "t1": f, "p0": back[1], "p1": p, "hidden": hidden,
+                       "away": int(_dist(p, back[1]) > AWAY_PX)}
             else:
                 run["t1"], run["p1"] = f, p
+                run["away"] += _dist(p, run["p0"]) > AWAY_PX
     if run is not None:
         shots.append(run)
-    return shots
+    merged = []
+    for s in shots:
+        prev = merged[-1] if merged else None
+        if prev is not None and s["t0"] - prev["t1"] <= SHOT_MERGE:
+            if not s["hidden"]:
+                prev["t1"], prev["p1"] = s["t1"], s["p1"]  # still the same shot: no time to aim another
+                prev["away"] += s["away"]
+                continue
+            if prev["hidden"] and _dist(s["p1"], prev["p0"]) <= MOVE_PX:
+                merged.pop()  # seen elsewhere for a moment, then back where it sat: something else (a white glove)
+                continue
+        merged.append(s)
+    # seen away from its spot only a moment, then back on it: never shot (touched, a ball beside it taking its
+    # label, a glove); a shot rolls on, or (hidden) stays where it went
+    out = []
+    for s in merged:
+        nxt = next((q for g, q in seen if g > s["t1"]), None)
+        if not (s["away"] < AWAY_MIN and nxt is not None and _dist(nxt, s["p0"]) <= MOVE_PX):
+            out.append(s)
+    return out
+
+
+def _dist(p, q) -> float:
+    return float(np.hypot(p[0] - q[0], p[1] - q[1]))
 
 
 def _scratched(shot: dict, cue: list, until: int) -> bool:
-    """The cue ball went unseen for SCRATCH_GONE after the shot, last seen near a pocket."""
-    after = [f for f, p in cue if shot["t1"] < f < until and p is not None]
-    gone = (after[0] if after else until) - shot["t1"]
-    return gone >= SCRATCH_GONE and _near_pocket(shot["p1"])
+    """The cue ball went unseen for SCRATCH_GONE after the shot, last seen near a pocket, and is not seen again
+    right there (a player standing in front of it hid it)."""
+    after = [(f, p) for f, p in cue if shot["t1"] < f and p is not None]
+    gone = (after[0][0] if after and after[0][0] < until else until) - shot["t1"]
+    back = after[0][1] if after else None
+    hidden = back is not None and np.hypot(back[0] - shot["p1"][0], back[1] - shot["p1"][1]) <= HIDDEN_PX
+    return gone >= SCRATCH_GONE and _near_pocket(shot["p1"]) and not hidden
 
 
 def _near_pocket(p) -> bool:

@@ -34,3 +34,30 @@ def test_without_seats_that_check_out_each_rack_is_its_winners_run():
     racks = [{"pots": pots[:4], "winner": "B"}, {"pots": pots[4:7], "winner": "A"}, {"pots": pots[7:], "winner": None}]
     P.attribute(frames, racks, fps=30.0, corners=CORNERS)
     assert [p["by"] for p in pots] == list("BBBBAAA") + [None, None]
+
+
+def test_with_turns_a_won_racks_pots_go_by_its_innings():
+    # cue ball shots at 100 (pots), 1000 (a miss: the turn passes), 2000 and 3000 (pots); B wins: the last inning is
+    # B's, the one before A's
+    spots = [(100, 100), (300, 150), (500, 300), (700, 200), (300, 300)]
+    shot_at = [100, 1000, 2000, 3000]
+    frames = []
+    for f in range(0, 5002, 2):
+        k = sum(1 for s in shot_at if f >= s + 20)
+        moving = next((s for s in shot_at if s <= f < s + 20), None)
+        if moving is not None:
+            a, b = spots[shot_at.index(moving)], spots[shot_at.index(moving) + 1]
+            t = (f - moving) / 20
+            pos = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        else:
+            pos = spots[k]
+        fr = {"f": f, "balls": [[pos[0], pos[1], 0, 0, 10, 10, "cueball", 0.9, 250, 128, 128]]}
+        if f % 8 == 0:
+            fr["people"] = [[670, 60, 730, 180, 0.9, 50, 128, 128]]
+        frames.append(fr)
+    pots = [{"frame": f, "on_break": False} for f in (150, 2050, 3050)]
+    rack = {"start": 0, "break": None, "end": 4000, "pots": pots, "winner": "B"}
+    P.attribute(frames, [rack], fps=30.0, corners=CORNERS)
+    assert [p["by"] for p in pots] == ["B", "B", "B"]  # without turns: the winner's run
+    P.attribute(frames, [rack], fps=30.0, corners=CORNERS, turns=True)
+    assert [p["by"] for p in pots] == ["A", "B", "B"]

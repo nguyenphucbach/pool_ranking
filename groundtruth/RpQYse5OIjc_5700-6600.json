@@ -31,7 +31,9 @@
   "Re-racking from ~21600 (referee in a blue shirt), racked by ~26000; A breaks ~28290: the green and the red drop on the break (the red is seen falling into the bottom right pocket at 28321).",
   "Rack 2: long safety exchange ~30000-46000, then A runs yellow, blue, pink, orange, brown. The clip ends with the black and the 9 still on the table.",
   "Ball colors: the yellow (1) looks orange-yellow and the orange (5) orange-red on this camera; told apart by the red dropping on the break.",
-  "Seen/gone read on sheets every 1-5 s: timing is coarse, counts are exact."
+  "Seen/gone read on sheets every 1-5 s: timing is coarse, counts are exact.",
+  "Each rack's `shots`: every shot in order; `frame` = when the cue ball starts moving (or was last seen before the shooter hid it), `by`, balls potted, `foul` (cue ball potted). Drafted by src/offline/shots.py, checked against the cue ball on 5 s sheets and the shooter on the frames before each shot. Reviewed by the user (2026-11-27): all correct.",
+  "Rack 2 shots: the referee lifts the rack template and handles the balls ~28700-30000 (no shots); B's shot at 38782 is taken ~40100 with B standing in front of the cue ball; B pots the cue ball at ~45100 (foul) and A places it by hand ~46200."
  ],
  "racks": [
   {
@@ -81,6 +83,74 @@
      "seen": 21001,
      "gone": 21301,
      "by": "B"
+    }
+   ],
+   "shots": [
+    {
+     "frame": 266,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 2666,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 5302,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 6978,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 8962,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 12058,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 14860,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 17372,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 18748,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 19922,
+     "by": "B",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 20980,
+     "by": "B",
+     "pots": 1,
+     "foul": false
     }
    ],
    "left": [
@@ -137,6 +207,80 @@
      "seen": 52801,
      "gone": 53101,
      "by": "A"
+    }
+   ],
+   "shots": [
+    {
+     "frame": 28250,
+     "by": "A",
+     "pots": 2,
+     "foul": false
+    },
+    {
+     "frame": 31942,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 33972,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 35560,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 38782,
+     "by": "B",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 42346,
+     "by": "A",
+     "pots": 0,
+     "foul": false
+    },
+    {
+     "frame": 45006,
+     "by": "B",
+     "pots": 0,
+     "foul": true
+    },
+    {
+     "frame": 47408,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 48636,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 50332,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 51728,
+     "by": "A",
+     "pots": 1,
+     "foul": false
+    },
+    {
+     "frame": 52984,
+     "by": "A",
+     "pots": 1,
+     "foul": false
     }
    ],
    "left": [
