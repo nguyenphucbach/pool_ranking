@@ -76,6 +76,27 @@ def test_a_ball_seen_merged_with_the_cue_ball_is_continued_by_a_new_id_in_its_ow
     assert len(balls) == 1 and balls[0][-1]["id"] == 2 and balls[0][-1]["t1"] == 900
 
 
+def test_a_striped_ball_turning_its_dark_side_up_keeps_its_id_and_is_one_ball():
+    # the yellow-striped 9 rolls and shows mostly black: its id carries on in a color no ball has, so no pot
+    frames = recording([(YELLOW, [(6, 0, 288, (300, 150))]), (BLACK, [(6, 290, 900, (304, 152))]),
+                        (RED, [(1, 0, 900, (700, 300))])], range(0, 902, 2))
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    assert len(balls) == 2 and [s["id"] for s in balls[0]] == [6, 6] and balls[0][-1]["t1"] == 900
+
+
+def test_the_cue_ball_labelled_an_object_ball_for_a_while_is_not_a_ball_of_its_own():
+    # the cue ball rests against an object ball and YOLO calls it a ball under a new id; that id ends later
+    # (colors from a recording: a cue ball this dim is told apart by its label only)
+    frames = recording([(RED, [(2, 0, 900, (230, 255))])], range(0, 902, 2))
+    for fr in frames:
+        for f0, f1, tid, label, color in ((0, 200, 1, "cueball", (192, 120, 155)), (300, 600, 3, "ball", (186, 123, 153))):
+            if f0 <= fr["f"] <= f1:
+                fr["balls"].append([250, 271, 0, 0, 10, 10, label, 0.9, *color])
+                fr["tracks"].append([tid, 250, 271, label])
+    balls = A.chains(A.segments(frames, 0, 1000), at=10)
+    assert len(balls) == 2 and next(c for c in balls if c[0]["cue"])[-1]["id"] == 3
+
+
 def test_analyze_finds_the_pots_and_ignores_balls_put_back_for_the_next_rack():
     racked = [(RED, [(90 + k, 900, 1008, (300 + 22 * k, 250))]) for k in range(5)]  # YOLO sees 5 balls of the rack
     spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]

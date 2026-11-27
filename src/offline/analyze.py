@@ -212,6 +212,12 @@ def chains(segs: list, at: int) -> list:
             # the free ball of the closest color, counting the distance from where it was last seen
             min(near, key=lambda dc: dc[0] + LINK_PER_PX * np.hypot(dc[1][-1]["p1"][0] - s["p0"][0],
                                                                    dc[1][-1]["p1"][1] - s["p0"][1]))[1].append(s)
+        elif own := [c for c in free if c[-1]["id"] == s["id"] and _carries_on(c[-1], s)]:
+            # its own id carrying on in a color no ball has: the same ball turning another side up (a striped ball
+            # rolling), not a ball that was hidden (an id hopping onto another ball matches that ball above)
+            own[0].append(s)
+        elif cue := [c for c in balls if c[0]["cue"] and color_distance(chain_color(c), s["color"]) <= LINK_COLOR]:
+            cue[0].append(s)  # the cue ball labelled an object ball (e.g. resting against one): not a ball of its own
         elif s["t0"] - at <= NEW_BALL_WINDOW and s["n"] >= NEW_BALL_MIN and len(balls) < MAX_BALLS:
             balls.append([s])  # a ball hidden (behind a player, in a cluster) when the balls were taken
     return balls
