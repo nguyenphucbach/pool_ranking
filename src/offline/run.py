@@ -168,13 +168,16 @@ def main() -> None:
     header, frames = load_record(rec)
     racks = analyze(frames, GAMES.get(args.game))
     boxes, names = scoreboard.parse_boxes(args.score_boxes) if args.score_boxes else None, args.players
-    if not boxes or not names:
-        found = read_board(video)
-        boxes = boxes or found.get("boxes")
-        names = names or (found["names"] if found.get("boxes") and all(found["names"]) else None)
+    found = read_board(video) if not boxes or not names else {}
+    boxes = boxes or found.get("boxes")
+    if not names and found.get("boxes") and all(found["names"]):
+        names = found["names"]
     ranks = board.title_ranks(title, names) if names else [None, None]
     if any(ranks):
         print(f"ranks from the title: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
+    elif names == found.get("names") and any(found.get("ranks") or []):
+        ranks = found["ranks"]
+        print(f"ranks from the board: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
     if boxes:
         thumbs = scoreboard.sample(video, boxes, {fr["f"] for fr in frames})
         for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
