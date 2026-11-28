@@ -112,6 +112,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     db = store.connect(args.db)
     rows = table(db)
+    gaps = db.execute("SELECT COUNT(*), COALESCE(SUM(racks_missed), 0) FROM matches WHERE racks_missed > 0").fetchone()
     db.close()
     cols = ["name", "rank", "matches", "racks", "racks_won", "innings", "shots", "pots", "misses", "fouls"]
     print(f"{'player':28} {'rank':>4} {'match':>5} {'racks':>5} {'won':>4} {'inn':>4} {'shots':>5} {'pots':>4} "
@@ -121,6 +122,9 @@ def main() -> None:
         print(f"{r['name'][:28]:28} {r['rank'] or '-':>4} {r['matches']:>5} {r['racks']:>5} {r['racks_won']:>4} "
               f"{r['innings']:>4} {r['shots']:>5} {r['pots']:>4} {r['misses']:>4} {r['fouls']:>4} {per:>8}")
     print(f"{len(rows)} players")
+    if gaps[0]:
+        print(f"{gaps[0]} matches have racks missed by the analysis ({gaps[1]} in all, from the board): "
+              f"their players' numbers leave those racks out")
     if args.csv:
         os.makedirs(os.path.dirname(args.csv) or ".", exist_ok=True)
         with open(args.csv, "w", newline="", encoding="utf-8-sig") as f:  # BOM: Excel reads the accents

@@ -94,3 +94,12 @@ def test_a_rank_shown_after_a_board_name_is_split_off():
     assert B.split_rank("KHOA NGUYỄN (h+)") == ("KHOA NGUYỄN", "H+")
     assert B.split_rank("DƯƠNG QUÓC HOANG (TPHCM)") == ("DƯƠNG QUÓC HOANG (TPHCM)", None)  # a city, not a rank
     assert B.split_rank(None) == (None, None)
+
+
+def test_a_point_is_one_score_going_up_by_one():
+    assert B.point([2, 2], [3, 2]) == 0
+    assert B.point([3, 2], [3, 3]) == 1
+    assert B.point([None, None], [0, 1]) is None  # the board appearing
+    assert B.point([5, 3], [None, None]) is None  # the board hidden
+    assert B.point([2, 2], [4, 2]) is None  # two points apart: a misread, or a rack missed on both sides
+    assert B.point([2, 2], [3, 3]) is None

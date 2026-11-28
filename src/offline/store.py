@@ -2,7 +2,9 @@
 
 Tables:
     matches: id, source (URL or file), video (file analyzed), title, player_a, player_b, rank_a, rank_b (from the
-             title, NULL if not known), clip_start (s into the source), fps, analyzed_at
+             title, NULL if not known), clip_start (s into the source), fps, analyzed_at,
+             racks_missed (score changes on the board that no rack found accounts for: racks the analysis
+             missed; NULL when no board was read)
     racks:   match_id, rack (1-based), start_frame, break_frame (NULL if the video starts mid-rack), end_frame,
              winner ('A' = player_a, 'B' = player_b, NULL if not known)
     pots:    match_id, rack, frame (in the analyzed video), seconds (into the source), color (L, a, b),
@@ -28,7 +30,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS matches (
     id INTEGER PRIMARY KEY, source TEXT NOT NULL, video TEXT NOT NULL, title TEXT,
     player_a TEXT, player_b TEXT, clip_start REAL NOT NULL, fps REAL NOT NULL, analyzed_at TEXT NOT NULL,
-    rank_a TEXT, rank_b TEXT);
+    rank_a TEXT, rank_b TEXT, racks_missed INTEGER);
 CREATE TABLE IF NOT EXISTS racks (
     match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
     start_frame INTEGER NOT NULL, break_frame INTEGER, end_frame INTEGER NOT NULL, winner TEXT,
@@ -60,11 +62,14 @@ def connect(path: str) -> sqlite3.Connection:
     if "rank_a" not in [c[1] for c in db.execute("PRAGMA table_info(matches)")]:  # a database from before ranks
         db.execute("ALTER TABLE matches ADD COLUMN rank_a TEXT")
         db.execute("ALTER TABLE matches ADD COLUMN rank_b TEXT")
+    if "racks_missed" not in [c[1] for c in db.execute("PRAGMA table_info(matches)")]:  # from before the check
+        db.execute("ALTER TABLE matches ADD COLUMN racks_missed INTEGER")
     return db
 
 
 def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
-    """match: {"source", "video", "title", "players": (a, b), "ranks": (a, b), "clip_start", "fps"}; racks: analyze() output, each
+    """match: {"source", "video", "title", "players": (a, b), "ranks": (a, b), "clip_start", "fps",
+    "racks_missed"}; racks: analyze() output, each
     with "innings" from shots.innings() when known. Returns the match id."""
     with db:
         db.execute("DELETE FROM matches WHERE source = ? AND clip_start = ? AND video = ?",
@@ -73,9 +78,9 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
         ra, rb = (list(match.get("ranks") or []) + [None, None])[:2]
         cur = db.execute(
             "INSERT INTO matches (source, video, title, player_a, player_b, rank_a, rank_b, clip_start, fps, "
-            "analyzed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "analyzed_at, racks_missed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (match["source"], match["video"], match.get("title"), a, b, ra, rb, match["clip_start"], match["fps"],
-             datetime.datetime.now().isoformat(timespec="seconds")))
+             datetime.datetime.now().isoformat(timespec="seconds"), match.get("racks_missed")))
         mid = cur.lastrowid
         for k, r in enumerate(racks, 1):
             db.execute("INSERT INTO racks VALUES (?, ?, ?, ?, ?, ?)",

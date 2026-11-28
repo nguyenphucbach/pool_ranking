@@ -180,8 +180,13 @@ def main() -> None:
         print(f"ranks from the board: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
     if boxes:
         thumbs = scoreboard.sample(video, boxes, {fr["f"] for fr in frames})
-        for r, w in zip(racks, scoreboard.rack_winners(racks, scoreboard.changes(*thumbs))):
+        winners, missed = scoreboard.assign(racks, scoreboard.changes(*thumbs))
+        for r, w in zip(racks, winners):
             r["winner"] = None if w is None else "AB"[w]
+        missed = board.real_points(video, boxes, missed)  # read: the board shown or hidden is no point
+        if missed:
+            print(f"the board's score changed {len(missed)} times where no rack found ends (frames {missed}): "
+                  f"racks missed")
         # names come from the winners; in 9-ball a turn passes only where it is seen (a miss, a foul)
         players.attribute(frames, racks, header["fps"], header["corners"], turns=args.game == "9ball")
     for r in racks:
@@ -204,6 +209,7 @@ def main() -> None:
     db = store.connect(args.db)
     mid = store.save_match(db, {"source": source, "video": video, "title": title,
                                 "players": None if names == ("A", "B") else names, "ranks": ranks,
+                                "racks_missed": len(missed) if boxes else None,
                                 "clip_start": start, "fps": header["fps"]}, racks)
     db.close()
     print(f"saved match {mid} ({len(racks)} racks, {sum(len(r['pots']) for r in racks)} pots) to {args.db}")

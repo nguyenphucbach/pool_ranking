@@ -97,7 +97,13 @@ def rack_winners(racks: list, events: list) -> list:
     in time order, go to the racks in order: each to the earliest rack still without a winner that had started,
     as long as the next rack has not ended yet (a board updating late, after the next break). Both boxes changing
     at once is unclear and ignored. None for a rack whose change is never seen (cut off by the end of the video)."""
-    out = [None] * len(racks)
+    return assign(racks, events)[0]
+
+
+def assign(racks: list, events: list) -> tuple:
+    """(rack_winners(), [frames of score changes no rack takes]). A change no rack takes is a rack the analysis
+    missed (its end merged into another rack, or not seen): the board's check on the racks found."""
+    out, left = [None] * len(racks), []
     by_frame: dict = {}
     for f, b in events:
         by_frame.setdefault(f, set()).add(b)
@@ -109,4 +115,6 @@ def rack_winners(racks: list, events: list) -> list:
             if out[k] is None and r["start"] < f and not late:
                 out[k] = next(iter(by_frame[f]))
                 break
-    return out
+        else:
+            left.append(f)
+    return out, left

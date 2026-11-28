@@ -61,3 +61,11 @@ def test_a_database_from_before_ranks_gets_the_columns(tmp_path):
     db = store.connect(path)
     store.save_match(db, MATCH, RACKS)
     assert db.execute("SELECT rank_a, rank_b FROM matches").fetchone() == (None, None)
+
+
+def test_racks_the_board_says_were_missed_are_saved_with_the_match():
+    db = store.connect(":memory:")
+    mid = store.save_match(db, dict(MATCH, racks_missed=1), RACKS)
+    assert db.execute("SELECT racks_missed FROM matches WHERE id = ?", (mid,)).fetchone() == (1,)
+    mid = store.save_match(db, dict(MATCH, clip_start=0.0), RACKS)
+    assert db.execute("SELECT racks_missed FROM matches WHERE id = ?", (mid,)).fetchone() == (None,)

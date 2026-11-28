@@ -204,6 +204,43 @@ def split_rank(name: str | None) -> tuple:
     return (m.group(1), m.group(2).upper()) if m and m.group(1) else (name, None)
 
 
+def scores_at(cap, boxes: list, frame: int, fps: float) -> list:
+    """[A's score, B's score] read (digits only) at a few frames just before `frame`, each the read most of them
+    agree on; None for a box not read (the board hidden)."""
+    out = []
+    for x1, y1, x2, y2 in boxes:
+        h, reads = y2 - y1, []
+        for back in (4, 2, 0):  # seconds before: a passer-by or a replay rarely covers them all
+            cap.set(cv2.CAP_PROP_POS_FRAMES, max(0, int(frame - back * fps)))
+            ok, im = cap.read()
+            if not ok:
+                continue
+            crop = im[max(0, y1 - h // 2):y2 + h // 2, max(0, x1 - h):x2 + h]
+            big = cv2.resize(crop, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+            reads += [t for _, t, c in _reader(("en",)).readtext(big, allowlist="0123456789") if c > 0.4 and len(t) <= 2]
+        top = max(set(reads), key=reads.count) if reads else None
+        out.append(int(top) if top is not None and reads.count(top) >= 2 else None)
+    return out
+
+
+def point(before: list, after: list) -> int | None:
+    """0 (A) or 1 (B) when exactly that score went up by one, else None (the board shown or hidden, a misread)."""
+    if None in before or None in after:
+        return None
+    up = [k for k in (0, 1) if after[k] == before[k] + 1 and after[1 - k] == before[1 - k]]
+    return up[0] if up else None
+
+
+def real_points(video: str, boxes: list, frames: list, gap_s: float = 20.0) -> list:
+    """The frames among `frames` (score changes) where the scores read gap_s before and after show a point."""
+    cap = cv2.VideoCapture(video)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    out = [f for f in frames if point(scores_at(cap, boxes, f - gap_s * fps, fps),
+                                      scores_at(cap, boxes, f + gap_s * fps, fps)) is not None]
+    cap.release()
+    return out
+
+
 def title_ranks(title: str, names: list) -> list:
     """[rank of A, rank of B] from a title like "NGUYỄN HOÀNG (G) - KHOA NGUYỄN (H)", each rank given to the board
     name most like the name before it in the title (accents and case left out); [None, None] when the title has

@@ -30,3 +30,11 @@ def test_a_score_box_change_is_found_and_a_hidden_board_is_not_one():
         a[i] = b[i] = blank
     found = S.changes(frames, [np.array(a), np.array(b)])
     assert len(found) == 1 and found[0][1] == 0 and abs(found[0][0] - frames[100]) <= S.SIDE * 30
+
+
+def test_a_score_change_no_rack_found_can_take_is_a_missed_rack():
+    # two racks found with a long gap: the board changes three times, one of them in the gap
+    racks = [{"start": 0, "end": 1000}, {"start": 5000, "end": 6000}]
+    winners, missed = S.assign(racks, [(1050, 0), (3000, 1), (6050, 0)])
+    assert winners == [0, 0] and missed == [3000]
+    assert S.assign(RACKS, [(1500, 1), (2900, 0)])[1] == []  # all taken: nothing missed
