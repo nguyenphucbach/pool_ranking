@@ -43,14 +43,19 @@ def parse_time(text: str) -> float:
     return s
 
 
-def download(url: str, start: float | None = None, end: float | None = None) -> tuple:
+def download(url: str, start: float | None = None, end: float | None = None, browser: str | None = None) -> tuple:
     """Download a video (best mp4 up to 1080p, no audio) into data/raw; only [start, end) seconds when given (a
-    clip of a long stream, cut by ffmpeg as it downloads). Returns (path, title)."""
+    clip of a long stream, cut by ffmpeg as it downloads). With a browser ("firefox"), its signed-in cookies are
+    sent (YouTube asks many downloads in a row to sign in). Returns (path, title)."""
     import yt_dlp
     from yt_dlp.utils import download_range_func
     part = "" if start is None and end is None else f"_{int(start or 0)}-{int(end) if end is not None else 'end'}"
     opts = {"format": "bv*[height<=1080][ext=mp4]/b[height<=1080][ext=mp4]/b", "outtmpl": os.path.join(RAW, f"%(id)s{part}.%(ext)s"),
             "quiet": True, "noprogress": True, "ffmpeg_location": shutil.which("ffmpeg")}
+    if browser:
+        opts["cookiesfrombrowser"] = (browser,)
+    if shutil.which("node"):  # YouTube's JS challenges: without them a signed-in download gets no video formats
+        opts["js_runtimes"] = {"node": {}}
     if part:
         opts["download_ranges"] = download_range_func(None, [(start or 0, end if end is not None else float("inf"))])
     with yt_dlp.YoutubeDL(opts) as ydl:
@@ -137,7 +142,9 @@ def main() -> None:
                                          "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner "
                                          "(else found on the board)")
     a.add_argument("--view", choices=("end", "side"), default="end")
-    a.add_argument("--rerecord", action="store_true", help="record again even if a recording exists")
+    a.add_argument("--cookies-from-browser", metavar="BROWSER",
+                   help="download with this browser's cookies (firefox; Chrome and Edge cannot be read)")
+    a.add_argument("--rerecord",action="store_true", help="record again even if a recording exists")
     a.add_argument("--db", default=DB)
     args = a.parse_args()
 
@@ -149,7 +156,7 @@ def main() -> None:
     end = parse_time(args.end) if args.end else None
     if args.url:
         print(f"downloading {args.url}")
-        video, title = download(args.url, start if args.start else None, end)
+        video, title = download(args.url, start if args.start else None, end, args.cookies_from_browser)
         print(f"title: {title}")
     elif args.start or args.end:
         video = cut(video, start, end)
