@@ -1,4 +1,6 @@
 """offline.crawl: queued videos through run.py."""
+import datetime
+
 from offline import crawl, store
 
 
@@ -30,3 +32,35 @@ def test_only_candidates_are_queued_and_marking_takes_them_off():
 def test_the_last_line_that_says_something():
     assert crawl.last_line("a\nTraceback\nValueError: bad\n\n") == "ValueError: bad"
     assert crawl.last_line("") == ""
+
+
+def test_the_stop_time_is_the_next_time_the_clock_shows_it():
+    night = datetime.datetime(2026, 11, 28, 23, 0)
+    assert crawl.deadline("07:00", night) == datetime.datetime(2026, 11, 29, 7, 0)
+    early = datetime.datetime(2026, 11, 29, 1, 30)
+    assert crawl.deadline("07:00", early) == datetime.datetime(2026, 11, 29, 7, 0)
+
+
+def test_three_failures_in_a_row_put_those_videos_back_in_the_queue_and_stop(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    path = str(tmp_path / "s.db")
+    db = store.connect(path)
+    for i in "abcde":
+        store.save_video(db, {"id": i, "url": f"u/{i}", "title": i, "status": "candidate"})
+    db.close()
+    runs = []
+
+    def fake_run(cmd, **kw):
+        runs.append(cmd)
+        ok = "-c" in cmd or cmd[3] == "u/a"  # the library check passes; only video a analyzes
+        return subprocess.CompletedProcess(cmd, 0 if ok else 1, "saved" if ok else "", "" if ok else "OSError: no GPU")
+
+    monkeypatch.setattr(crawl.subprocess, "run", fake_run)
+    monkeypatch.setattr(crawl, "LOGS", str(tmp_path / "logs"))
+    monkeypatch.setattr(sys, "argv", ["crawl.py", "--db", path])
+    crawl.main()
+    db = store.connect(path)
+    got = dict(db.execute("SELECT id, status FROM videos"))
+    assert got == {"a": "analyzed", "b": "candidate", "c": "candidate", "d": "candidate", "e": "candidate"}
+    assert len(runs) == 1 + 4  # the check, a, then b c d failing: e is not tried

@@ -80,7 +80,14 @@ python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "
 ```
 
 - `crawl.py` runs `run.py --url` on each candidate in a process of its own (one failure does not stop the others), with `--game` when the title says 9 or 10 ball. Its output goes to `outputs/logs/crawl/<id>.log`; a failed video keeps the error's last line as its `reason`.
-- Recording takes about as long as the video, or more: a night of candidates is a few hours of matches.
+- Recording takes about as long as the video, or less (a 43-minute match took about 40 minutes in all).
+- `crawl.py --until 07:00` starts no new video after 7 in the morning. Before anything it checks that torch and EasyOCR load; three videos failing in a row are put back in the queue and the run stops (the machine, not the videos). The machine is kept from sleeping while it runs (a closed laptop lid may still sleep, as its power settings say).
+- Every night: `python src/offline/nightly.py` runs `discover.py` then `crawl.py --until 07:00`, logging to `outputs/logs/nightly/<date>.log`. Windows Task Scheduler starts it, e.g. at 23:00:
+
+  ```powershell
+  schtasks /Create /TN "pool-ranking nightly" /SC DAILY /ST 23:00 /TR "'<project>\.venv\Scripts\python.exe' '<project>\src\offline
+ightly.py'"
+  ```
 
 ## What you see
 
@@ -149,6 +156,7 @@ pool-ranking/
 │   │   ├── board.py                # read the scoreboard: score boxes, names (OCR)
 │   │   ├── discover.py             # find fixed-camera matches on YouTube
 │   │   ├── crawl.py                # run.py on every video discover.py queued
+│   │   ├── nightly.py              # discover, then crawl until morning (Task Scheduler)
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/
