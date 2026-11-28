@@ -89,6 +89,14 @@ python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "
 ightly.py'"
   ```
 
+### Each player over all matches
+
+```bash
+python src/offline/roster.py --csv outputs/players.csv
+```
+
+- One row per player: matches, racks played and won, innings, shots, pots in play, misses, fouls, pots per inning, and the rank most often seen. Names read off different boards are matched on a key without accents, case or brackets ("HUY C3oo (G)" = "HUY C300"), and nearly equal keys are one player. Two players with the same name are counted as one.
+
 ## What you see
 
 | Overlay | Meaning |
@@ -157,6 +165,7 @@ pool-ranking/
 │   │   ├── discover.py             # find fixed-camera matches on YouTube
 │   │   ├── crawl.py                # run.py on every video discover.py queued
 │   │   ├── nightly.py              # discover, then crawl until morning (Task Scheduler)
+│   │   ├── roster.py               # each player's numbers over all matches
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/
