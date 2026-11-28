@@ -16,6 +16,7 @@ def test_run_py_gets_the_url_the_database_and_the_game_when_known():
     cmd = crawl.command({"url": "https://youtu.be/x", "title": "A vs B pool 9 bi"}, "data/stats.db")
     assert cmd[2:] == ["--url", "https://youtu.be/x", "--db", "data/stats.db", "--game", "9ball"]
     assert "--game" not in crawl.command({"url": "u", "title": "bida lỗ"}, "d.db")
+    assert crawl.command({"url": "u", "title": "t"}, "d.db", "firefox")[-2:] == ["--cookies-from-browser", "firefox"]
 
 
 def test_only_candidates_are_queued_and_marking_takes_them_off():

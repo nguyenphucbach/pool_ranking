@@ -32,11 +32,13 @@ def game_of(title: str) -> str | None:
     return f"{m.group(1)}ball" if m else None
 
 
-def command(video: dict, db_path: str) -> list:
+def command(video: dict, db_path: str, browser: str | None = None) -> list:
     """run.py's arguments for a queued video."""
     cmd = [sys.executable, RUN, "--url", video["url"], "--db", db_path]
     game = game_of(video.get("title"))
-    return cmd + ["--game", game] if game else cmd
+    if game:
+        cmd += ["--game", game]
+    return cmd + ["--cookies-from-browser", browser] if browser else cmd
 
 
 def deadline(until: str, now: datetime.datetime) -> datetime.datetime:
@@ -71,6 +73,7 @@ def main() -> None:
     a.add_argument("--limit", type=int, help="at most this many videos")
     a.add_argument("--until", help="HH:MM: start no new video after this time (one takes about 40 minutes)")
     a.add_argument("--db", default="data/stats.db")
+    a.add_argument("--cookies-from-browser", metavar="BROWSER", help="download with this browser's cookies (firefox)")
     args = a.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # titles are often Vietnamese
     stop = deadline(args.until, datetime.datetime.now()) if args.until else None
@@ -91,7 +94,7 @@ def main() -> None:
         print(f"[{k}/{len(queue)}] {datetime.datetime.now():%H:%M} {v['id']} {v['title'][:70]}", flush=True)
         log = os.path.join(LOGS, f"{v['id']}.log")
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
-        done = subprocess.run(command(v, args.db), capture_output=True, text=True, encoding="utf-8",
+        done = subprocess.run(command(v, args.db, args.cookies_from_browser), capture_output=True, text=True, encoding="utf-8",
                               errors="replace", env=env)
         with open(log, "w", encoding="utf-8") as f:
             f.write(done.stdout + done.stderr)

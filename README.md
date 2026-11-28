@@ -90,6 +90,8 @@ python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "
 ightly.py'"
   ```
 
+- After many downloads in a row YouTube asks to "sign in to confirm you're not a bot". `--cookies-from-browser firefox` (on `nightly.py`, `crawl.py` or `run.py`) downloads with the cookies of a Firefox signed in to YouTube. Chrome's and Edge's cookies cannot be read (they are encrypted to the browser since 2024). Close Firefox before the run: while it is open, new cookies are not yet in the file yt-dlp reads. Signed in, YouTube gives video formats only once its JavaScript challenges are solved: that needs Node on PATH and `yt-dlp-ejs` (in requirements.txt).
+
 ### Each player over all matches
 
 ```bash

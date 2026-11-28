@@ -39,6 +39,7 @@ def main() -> None:
     a.add_argument("--until", default="07:00", help="HH:MM: start no new video after this time")
     a.add_argument("--per-query", type=int, default=20, help="search results looked at per search")
     a.add_argument("--db", default="data/stats.db")
+    a.add_argument("--cookies-from-browser", metavar="BROWSER", help="download with this browser's cookies (firefox)")
     args = a.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     os.chdir(os.path.dirname(os.path.dirname(HERE)))  # the project folder, whoever started this
@@ -47,7 +48,8 @@ def main() -> None:
     with open(os.path.join(LOGS, f"{datetime.date.today()}.log"), "a", encoding="utf-8") as log:
         py = sys.executable
         step([py, os.path.join(HERE, "discover.py"), "--per-query", str(args.per_query), "--db", args.db], log)
-        step([py, os.path.join(HERE, "crawl.py"), "--until", args.until, "--db", args.db], log)
+        cookies = ["--cookies-from-browser", args.cookies_from_browser] if args.cookies_from_browser else []
+        step([py, os.path.join(HERE, "crawl.py"), "--until", args.until, "--db", args.db] + cookies, log)
         log.write(f"=== {datetime.datetime.now():%Y-%m-%d %H:%M} done\n")
 
 

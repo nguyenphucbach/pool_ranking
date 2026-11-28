@@ -3,7 +3,8 @@
 numpy>=1.24
 opencv-python>=4.8
 ultralytics>=8.3
-yt-dlp>=2025.1
+yt-dlp>=2026.11.23
+yt-dlp-ejs>=0.8  # solves YouTube's JS challenges (with Node on PATH)
 # Scoreboard reading (src/offline/board.py) uses EasyOCR. EasyOCR asks for opencv-python-headless, which would replace
 # opencv-python's cv2 (no windows: run.py --click needs them), so EasyOCR itself is installed without its dependencies
 # (make install does: pip install --no-deps easyocr) and the ones it needs are here:
