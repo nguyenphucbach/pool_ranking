@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phát lại 2D</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #15181c; color: #e6e6e6; display: flex; height: 100vh; }
+  #main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 8px; min-width: 0; }
+  canvas { width: 100%; max-height: calc(100vh - 150px); object-fit: contain; background: #15181c; }
+  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #bar button, #bar select { background: #2a2f36; color: #e6e6e6; border: 1px solid #3a4049; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  #seek { flex: 1; min-width: 200px; }
+  #info { font-variant-numeric: tabular-nums; }
+  #info b { color: #fff; }
+  a { color: #7cb7ff; }
+  #side { width: 300px; overflow-y: auto; border-left: 1px solid #2a2f36; padding: 12px; }
+  #side h3 { margin: 0 0 8px; font-size: 14px; }
+  .shot { padding: 4px 6px; border-radius: 4px; cursor: pointer; display: flex; gap: 6px; }
+  .shot:hover { background: #22272e; }
+  .shot.now { background: #2d3b4f; }
+  .foul { color: #ff7b72; } .pot { color: #7ee787; } .miss { color: #d2a8ff; } .dim { color: #8b949e; }
+  .help { color: #8b949e; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="main">
+  <canvas id="t" width="1080" height="580"></canvas>
+  <div id="bar">
+    <button id="play">▶</button>
+    <button id="prevShot" title="cú trước (←)">⏮ cú</button>
+    <button id="nextShot" title="cú sau (→)">cú ⏭</button>
+    <button id="prevRack" title="rack trước ([)">⏮ rack</button>
+    <button id="nextRack" title="rack sau (])">rack ⏭</button>
+    <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option></select>
+    <input id="seek" type="range" min="0" value="0">
+  </div>
+  <div id="info"></div>
+  <div class="help">Space: chạy/dừng · ← →: cú trước/sau · [ ]: rack trước/sau · , .: lùi/tiến 1 khung hình · đường trắng: bi cái đi từ đầu cú</div>
+</div>
+<div id="side"><h3 id="rackTitle"></h3><div id="shots"></div></div>
+<script>
+const D = __DATA__;
+const F = D.frames, fps = D.fps, M = 40, R = 12;  // margin and ball radius, table px
+const cv = document.getElementById('t'), g = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const name = w => w ? D.names['AB'.indexOf(w)] || w : '?';
+const shots = D.shots, racks = D.racks;
+let i = 0, playing = false, last = null, at = F.length ? F[0][0] : 0;
+
+function indexOf(f) {  // last recorded frame at or before f
+  let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (F[m][0] <= f) lo = m; else hi = m - 1; }
+  return lo;
+}
+function rackAt(f) { let r = null; for (const x of racks) if (x.start <= f) r = x; return r; }
+function shotAt(f) { let s = null; for (const x of shots) if (x.frame <= f) s = x; return s; }
+function inningEnd(s) {  // the last shot of its inning: how the inning ended
+  const nxt = shots[shots.indexOf(s) + 1];
+  if (nxt && nxt.rack === s.rack && nxt.inning === s.inning) return '';
+  return s.foul ? 'foul' : s.pots ? '' : 'miss';
+}
+function clock(f) {
+  const t = Math.floor((D.clip_start || 0) + f / fps);
+  return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+function videoLink(f) {
+  const t = Math.floor((D.clip_start || 0) + f / fps);
+  return /^https?:/.test(D.source) ? `<a href="${D.source}${D.source.includes('?') ? '&' : '?'}t=${t}s" target="_blank">mở video ở ${clock(f)}</a>` : '';
+}
+
+function drawTable() {
+  g.fillStyle = '#3b2a1e'; g.fillRect(0, 0, 1080, 580);
+  g.fillStyle = '#1f6f4a'; g.fillRect(M, M, 1000, 500);
+  g.fillStyle = '#0b0d0f';
+  for (const x of [0, 500, 1000]) for (const y of [0, 500]) { g.beginPath(); g.arc(M + x, M + y, 22, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  for (const x of [250, 750]) { g.beginPath(); g.arc(M + x, M + 250, 3, 0, 7); g.fill(); }
+}
+function drawTrail(s) {
+  if (!s) return;
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath();
+  let started = false;
+  for (let k = indexOf(s.frame); k <= i; k++) {
+    const row = F[k];
+    for (let j = 1; j < row.length; j += 3) if (row[j + 2] === -1) {
+      if (started) g.lineTo(M + row[j], M + row[j + 1]); else { g.moveTo(M + row[j], M + row[j + 1]); started = true; }
+    }
+  }
+  g.stroke();
+}
+function drawBalls(row) {
+  for (let j = 1; j < row.length; j += 3) {
+    const c = row[j + 2];
+    g.fillStyle = c === -1 ? '#f4f4f0' : '#' + c.toString(16).padStart(6, '0');
+    g.beginPath(); g.arc(M + row[j], M + row[j + 1], R, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.stroke();
+  }
+}
+
+function render() {
+  const row = F[i], f = row[0], r = rackAt(f), s = shotAt(f);
+  drawTable();
+  const inShot = s && (!r || s.rack === r.rack);
+  if (inShot) drawTrail(s);
+  drawBalls(row);
+  const potNow = D.pots.find(p => p.frame <= f && f - p.frame < fps);
+  if (potNow) { g.fillStyle = '#7ee787'; g.font = 'bold 28px system-ui'; g.fillText(potNow.on_break ? 'VÀO (lúc phá)' : 'VÀO', M + 12, M + 34); }
+  if (r && f > r.end) { g.fillStyle = '#e6e6e6'; g.font = '20px system-ui'; g.fillText('hết rack, đang xếp bi', M + 12, M + 490); }
+  $('seek').value = i;
+  const parts = [`khung <b>${f}</b> · ${clock(f)}`];
+  if (r) parts.push(`rack <b>${r.rack}</b>/${racks[racks.length - 1].rack}` + (r.winner ? ` (thắng: ${name(r.winner)})` : ''));
+  if (inShot) {
+    const n = shots.filter(x => x.rack === s.rack).indexOf(s) + 1;
+    const end = inningEnd(s);
+    parts.push(`cú <b>${n}</b>${n === 1 ? ' (phá)' : ''} · ${name(s.by)} · vào ${s.pots}` +
+      (s.foul ? ' · <span class="foul">lỗi</span>' : end === 'miss' ? ' · <span class="miss">hết lượt: không vào (trượt hoặc thủ)</span>' : ''));
+  }
+  parts.push(videoLink(f));
+  $('info').innerHTML = parts.filter(Boolean).join(' · ');
+  listShots(r, s);
+}
+
+let listed = null;
+function listShots(r, s) {
+  if (!r) return;
+  if (listed !== r.rack) {
+    listed = r.rack;
+    $('rackTitle').textContent = `Rack ${r.rack}` + (r.winner ? ` · thắng: ${name(r.winner)}` : '');
+    $('shots').innerHTML = shots.filter(x => x.rack === r.rack).map((x, n) => {
+      const end = inningEnd(x);
+      const what = x.foul ? '<span class="foul">lỗi</span>' : x.pots ? `<span class="pot">vào ${x.pots}</span>`
+        : end === 'miss' ? '<span class="miss">không vào</span>' : '<span class="dim">không vào</span>';
+      return `<div class="shot" data-f="${x.frame}"><span class="dim">${n + 1}</span><span>${name(x.by)}</span>${what}<span class="dim">${clock(x.frame)}</span></div>`;
+    }).join('') || '<div class="dim">không có cú nào</div>';
+    for (const el of document.querySelectorAll('.shot')) el.onclick = () => go(+el.dataset.f);
+  }
+  for (const el of document.querySelectorAll('.shot')) el.classList.toggle('now', !!s && +el.dataset.f === s.frame);
+}
+
+function go(f) { at = f; i = indexOf(f); render(); }
+function step(list, dir) {
+  const f = F[i][0];
+  const t = dir > 0 ? list.find(x => x > f) : [...list].reverse().find(x => x < f - fps / 2);
+  if (t !== undefined) go(t);
+}
+const shotFrames = shots.map(s => s.frame), rackFrames = racks.map(r => r.break ?? r.start);
+
+function tick(now) {
+  if (playing) {
+    if (last !== null) at += (now - last) / 1000 * fps * +$('speed').value;
+    i = indexOf(at);
+    if (i >= F.length - 1) toggle();
+    render();
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+function toggle() { playing = !playing; $('play').textContent = playing ? '⏸' : '▶'; }
+
+$('seek').max = F.length - 1;
+$('seek').oninput = e => { i = +e.target.value; at = F[i][0]; render(); };
+$('play').onclick = toggle;
+$('prevShot').onclick = () => step(shotFrames, -1);
+$('nextShot').onclick = () => step(shotFrames, 1);
+$('prevRack').onclick = () => step(rackFrames, -1);
+$('nextRack').onclick = () => step(rackFrames, 1);
+document.onkeydown = e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === ' ') { toggle(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') step(shotFrames, 1);
+  else if (e.key === 'ArrowLeft') step(shotFrames, -1);
+  else if (e.key === ']') step(rackFrames, 1);
+  else if (e.key === '[') step(rackFrames, -1);
+  else if (e.key === '.') { i = Math.min(i + 1, F.length - 1); at = F[i][0]; render(); }
+  else if (e.key === ',') { i = Math.max(i - 1, 0); at = F[i][0]; render(); }
+};
+if (F.length) { render(); requestAnimationFrame(tick); } else $('info').textContent = 'không có khung hình nào';
+</script>
+</body>
+</html>
