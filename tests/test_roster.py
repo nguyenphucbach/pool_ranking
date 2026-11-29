@@ -45,3 +45,15 @@ def test_a_players_numbers_add_up_over_matches_whatever_the_spelling():
     assert (huy["misses"], huy["fouls"]) == (1, 1)
     sinh = rows["sinh mom"]
     assert (sinh["racks_won"], sinh["innings"], sinh["pots"], sinh["misses"]) == (1, 1, 3, 0)  # ran out
+
+
+def test_a_break_seen_from_another_camera_takes_its_pots_out_of_the_shot_they_fall_in():
+    db = store.connect(":memory:")
+    # the first shot seen pots nothing; the 2 balls of the break (another camera) fall in the second shot's time
+    r = dict(rack(0, "A", [{"by": "A", "shots": [shot(0, 0)]}, {"by": "B", "shots": [shot(10, 3), shot(20, 0)]}]),
+             pots=[{"frame": 12, "color": None, "on_break": True}, {"frame": 13, "color": None, "on_break": True},
+                   {"frame": 14, "color": None, "on_break": False}])
+    store.save_match(db, {"source": "s", "video": "v", "fps": 30.0, "clip_start": 0.0, "players": ("A1", "B1"),
+                          "ranks": (None, None)}, [r])
+    rows = {x["player"]: x for x in roster.table(db)}
+    assert rows["a1"]["pots"] == 0 and rows["b1"]["pots"] == 1  # not -2 and 3
