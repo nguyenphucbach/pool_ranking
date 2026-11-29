@@ -27,16 +27,24 @@ from game.identity import color_distance  # noqa: E402
 from offline.score import format_report, load_record, score  # noqa: E402
 
 # Thresholds in video frames are not rescaled by frame rate: tuned on 30 and 60 fps videos alike, they work on both
-# (rescaling them to either rate broke the other).
+# (rescaling them to either rate broke the other). SHORT_RACK alone is in seconds.
 SAME_SPOT = 24.0  # table px: two ball radii
 SPREAD_OUT = 4  # object balls seen away from the rack's cluster = the rack has been broken
 BREAK_WINDOW = 60  # video frames after the cluster was last seen for the balls to roll out of it
 CAMERA_GAP = 30  # video frames missing from a recording = the camera was away (another camera, a graphic)
 RACK_MIN = 4  # object balls seen packed together = a rack (YOLO splits only some of a tight rack)
 RACK_SPREAD = 130  # table px: the extent of a racked cluster
+RACK_ASIDE = 1  # object balls seen away from a racked cluster that still leave it a rack
+WEAK_MIN = 2  # object balls close together, and none elsewhere: a rack YOLO barely sees ...
+WEAK_HOLD = 300  # ... once it sits there this many video frames (a player in front leaves a few balls seen a moment)
+WEAK_LOOKBACK = 150  # ... even if seen as one ball for this long now and then
+FEW = 2  # object balls seen at most while the camera is away or the rack is hidden (YOLO misses a tight rack)
+AWAY_MAX = 3600  # video frames (1 min at 60 fps): the break may be off camera for this long after the rack is seen
+AWAY_PART = 0.8  # ... the recording showing at most FEW balls in this share of the frames since (not a player in front)
 RACK_HOLD = 30  # video frames the cluster must sit there
 BREAK_LOOKBACK = 20  # video frames between the last clustered frame and the spread (blur at the break)
 MIN_RACK_FRAMES = 1800  # video frames (1 min at 30 fps): no rack is shorter
+SHORT_RACK = 80  # seconds: a break this soon followed by another was none (balls being gathered, a replay)
 SETTLE = 60  # video frames after the break before the balls are taken (still, spread)
 BREAK_SHOT = 300  # video frames after the break: a ball potted this soon dropped from the break shot
 MIN_SEGMENT = 5  # detections: shorter segments are blur or noise
@@ -71,40 +79,86 @@ VALLEY_RISE = 2  # balls: a re-rack brings at least this many back
 END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this close to the valley
 
 
-def find_breaks(frames: list) -> list:
+def find_breaks(frames: list, fps: float | None = None) -> list:
     """Frames where a rack is broken: SPREAD_OUT object balls seen away from where the object balls sat in a tight
     cluster (at least RACK_MIN within RACK_SPREAD table px) for RACK_HOLD video frames, within BREAK_WINDOW of it, or
     right after the camera came back if it cut away from the racked table (a broadcast showing the break from above).
     The break is the first frame without the cluster.
     YOLO separates only some balls of a tight rack, so the cluster is never complete; a rack close to the camera
-    may show all its balls, so many balls seen is not enough: they must have left the cluster."""
+    may show all its balls, so many balls seen is not enough: they must have left the cluster.
+    A broadcast often looks away (another camera, the player) from the rack to the broken balls, the recording
+    going on with at most FEW object balls seen; the balls then seen spread out within AWAY_MAX are a break, at the
+    frame they are seen again. A rack YOLO sees only WEAK_MIN balls of, with no ball elsewhere, must sit there
+    WEAK_HOLD: the two kinds of rack are watched apart, and either one broken is a break.
+    With the video's fps, a break followed by another within SHORT_RACK seconds is dropped: the balls were racked
+    again at once, so the first was balls gathered for the rack, or a replay shown after the camera looked away."""
+    found = sorted(set(_breaks_of(frames, False, RACK_HOLD)) | set(_breaks_of(frames, True, WEAK_HOLD)))
+    breaks = []
+    for b in found:  # the same break seen by both: the first
+        if not breaks or b - breaks[-1] >= MIN_RACK_FRAMES:
+            breaks.append(b)
+    if fps:
+        breaks = [b for b, n in zip(breaks, breaks[1:] + [None]) if n is None or n - b >= SHORT_RACK * fps]
+    return breaks
+
+
+def _breaks_of(frames: list, weak: bool, hold: int) -> list:
+    """find_breaks for one kind of rack (_cluster(weak)), held at least `hold` video frames."""
     breaks, held_since, last_cluster, center, prev, broke_at, cut = [], None, None, None, None, None, False
+    back_at = None  # since the cluster was last seen: the first frame of the run of frames with more than FEW balls
+    after = few = 0  # frames since the cluster was last seen, and those with at most FEW object balls
+    away_part = 0.0  # the share of them away when the balls were seen again
     for fr in frames:
         f = fr["f"]
         if prev is not None and prev == last_cluster:
             broke_at = f  # the first frame without the cluster: the break, if the balls then roll out of it
             cut = f - prev > CAMERA_GAP
-        if last_cluster is not None and (f - last_cluster <= BREAK_WINDOW or cut and f == broke_at)                 and held_since is not None and last_cluster - held_since >= RACK_HOLD                 and _spread_out(fr, center) >= SPREAD_OUT and (not breaks or broke_at - breaks[-1] >= MIN_RACK_FRAMES):
-            breaks.append(broke_at)
-            held_since = last_cluster = None
+            back_at = None
+        if last_cluster is not None and f > last_cluster:
+            after += 1
+            if sum(1 for b in fr["balls"] if b[6] != "cueball") <= FEW:
+                few += 1
+                back_at = None  # (a few balls seen a moment while away: not back yet)
+            elif back_at is None:
+                back_at, away_part = f, few / after  # (the frame itself is not away: after - 1 of them could be)
+        away = back_at is not None and back_at - last_cluster > BREAK_WINDOW and back_at - last_cluster <= AWAY_MAX \
+            and f - back_at <= BREAK_WINDOW and away_part >= AWAY_PART \
+            and _cluster(fr, weak) is None  # (back to the table racked again elsewhere: a rack, not its break)
+        if last_cluster is not None and (f - last_cluster <= BREAK_WINDOW or cut and f == broke_at or away) \
+                and held_since is not None and last_cluster - held_since >= hold \
+                and _spread_out(fr, center) >= SPREAD_OUT \
+                and (not breaks or (back_at if away else broke_at) - breaks[-1] >= MIN_RACK_FRAMES):
+            breaks.append(back_at if away else broke_at)
+            held_since = last_cluster = back_at = None
         else:
-            c = _cluster(fr)
+            c = _cluster(fr, weak)
             if c is not None:
-                held_since = f if held_since is None or f - last_cluster > BREAK_LOOKBACK else held_since
+                after = few = 0
+                lookback = WEAK_LOOKBACK if weak else BREAK_LOOKBACK
+                held_since = f if held_since is None or f - last_cluster > lookback else held_since
                 last_cluster, center = f, c
         prev = f
     return breaks
 
 
-def _cluster(fr: dict):
-    """Center of the object balls if they sit in a tight cluster (a rack), else None."""
-    pts = [(b[0], b[1]) for b in fr["balls"] if b[6] != "cueball"]
-    if len(pts) < RACK_MIN:
-        return None
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    if np.hypot(max(xs) - min(xs), max(ys) - min(ys)) > RACK_SPREAD:
-        return None
-    return (sum(xs) / len(xs), sum(ys) / len(ys))
+def _cluster(fr: dict, weak: bool = False):
+    """Center of the object balls if they sit in a tight cluster (a rack), else None. One ball elsewhere (left on
+    a rail, carried to the rack, the cue ball taken for an object ball) does not undo the rack. With weak, WEAK_MIN
+    object balls close together and none elsewhere count too (YOLO may see only 2 or 3 balls of a tight rack)."""
+    pts = np.array([(b[0], b[1]) for b in fr["balls"] if b[6] != "cueball"], float)
+
+    def tight(p):
+        return len(p) and np.hypot(*np.ptp(p, axis=0)) <= RACK_SPREAD
+
+    if len(pts) >= RACK_MIN and tight(pts) or weak and len(pts) >= WEAK_MIN and tight(pts):
+        return tuple(pts.mean(axis=0))
+    for _ in range(RACK_ASIDE):  # leave out the ball furthest from the others' middle
+        if len(pts) <= RACK_MIN:
+            break
+        pts = np.delete(pts, np.argmax(np.hypot(*(pts - np.median(pts, axis=0)).T)), axis=0)
+        if tight(pts):
+            return tuple(pts.mean(axis=0))
+    return None
 
 
 def _spread_out(fr: dict, center) -> int:
@@ -314,12 +368,12 @@ def find_rack_end(balls: list, stop: int, valley: int | None, at: int | None = N
     return valley
 
 
-def analyze(frames: list, rack_balls: int | None = None) -> list:
+def analyze(frames: list, rack_balls: int | None = None, fps: float | None = None) -> list:
     """Per rack: {"start", "break", "end", "balls", "pots": [{"frame", "pos", "color", "on_break"}]}.
     A pot within BREAK_SHOT of the break is the break's result (on_break). With rack_balls, the object balls of a
     full rack (9 for 9-ball, 10 for 10-ball), balls never seen after the break (potted on a break shown from
-    another camera) are counted as potted on the break too."""
-    breaks = find_breaks(frames)
+    another camera) are counted as potted on the break too. fps: the video's (see find_breaks)."""
+    breaks = find_breaks(frames, fps)
     # the video starts mid-rack: what comes before the first break is a rack of its own, unless it is too short to
     # be one (the video starts while the balls are being racked: balls picked up then are not pots)
     lead = [] if breaks and breaks[0] - frames[0]["f"] < MIN_RACK_FRAMES else [frames[0]["f"]]
@@ -395,8 +449,8 @@ def main() -> None:
     a.add_argument("--truth", default=None)
     a.add_argument("--balls", type=int, default=None, help="object balls in a full rack (9 for 9-ball, 10 for 10-ball)")
     args = a.parse_args()
-    _header, frames = load_record(args.record)
-    racks = analyze(frames, args.balls)
+    header, frames = load_record(args.record)
+    racks = analyze(frames, args.balls, header.get("fps"))
     for k, r in enumerate(racks, 1):
         print(f"rack {k}: start {r['start']} break {r['break']} ({r['balls']} balls) end {r['end']} "
               f"on break {[p['frame'] for p in r['pots'] if p['on_break']]} "

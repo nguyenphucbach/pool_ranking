@@ -174,7 +174,7 @@ def main() -> None:
     else:
         print(f"reusing {rec} (same corners)")
     header, frames = load_record(rec)
-    racks = analyze(frames, GAMES.get(args.game))
+    racks = analyze(frames, GAMES.get(args.game), header.get("fps"))
     boxes, names = scoreboard.parse_boxes(args.score_boxes) if args.score_boxes else None, args.players
     found = read_board(video) if not boxes or not names else {}
     boxes = boxes or found.get("boxes")
