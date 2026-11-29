@@ -77,14 +77,21 @@ def table(db) -> list:
                 r = rows[side[(mid, s)]]
                 r["racks"] += 1
                 r["racks_won"] += winner == s
-    on_break = dict(((m, k), n) for m, k, n in db.execute(
-        "SELECT match_id, rack, COUNT(*) FROM pots WHERE on_break = 1 GROUP BY match_id, rack"))
+    on_break: dict = {}  # (match, rack) -> frames of the balls potted on the break, not pots in play
+    for mid, rack, f in db.execute("SELECT match_id, rack, frame FROM pots WHERE on_break = 1"):
+        on_break.setdefault((mid, rack), []).append(f)
+    shots = db.execute("SELECT match_id, rack, shot, inning, by, pots, foul, frame FROM shots "
+                       "ORDER BY match_id, rack, shot").fetchall()
     innings: dict = {}
-    for mid, rack, shot, inning, by, pots, foul in db.execute(
-            "SELECT match_id, rack, shot, inning, by, pots, foul FROM shots ORDER BY match_id, rack, shot"):
+    for k, (mid, rack, shot, inning, by, pots, foul, f0) in enumerate(shots):
+        # a shot's pots are those from its start to the next shot's (the first shot's from the rack's start), as
+        # shots.rack_shots counts them; a break shown from another camera may fall in a later shot's
+        nxt = shots[k + 1] if k + 1 < len(shots) else None
+        f1 = nxt[7] if nxt and nxt[:2] == (mid, rack) else float("inf")
+        lo = f0 if shot > 1 else float("-inf")
         inn = innings.setdefault((mid, rack, inning), {"by": by, "shots": 0, "pots": 0, "end": None})
         inn["shots"] += 1
-        inn["pots"] += pots - (on_break.get((mid, rack), 0) if shot == 1 else 0)
+        inn["pots"] += pots - sum(lo <= f < f1 for f in on_break.get((mid, rack), []))
         inn["end"] = "foul" if foul else "miss" if not pots else None  # the inning's last shot decides
     for (mid, rack, inning), inn in innings.items():
         if (mid, inn["by"]) not in side:
