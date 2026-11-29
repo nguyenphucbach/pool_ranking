@@ -200,10 +200,32 @@ def test_a_break_shown_from_another_camera_is_found_when_the_main_camera_comes_b
     assert A.find_breaks(packed(0, 300) + scattered(480, 700, 8)) == [480]
 
 
+def test_a_break_while_the_recording_shows_no_balls_is_found_when_they_are_seen_again():
+    # the recording goes on while the broadcast shows the player (no balls; one seen a moment), then the spread
+    away = counts([(302, 1000, 0), (1002, 1010, 1), (1012, 1800, 0)])
+    assert A.find_breaks(packed(0, 300) + away + scattered(1802, 2000, 8)) == [1802]
+    # gone longer than AWAY_MAX: the balls seen again are not taken for a break
+    assert A.find_breaks(packed(0, 300) + counts([(302, 302 + A.AWAY_MAX + 100, 0)])
+                         + scattered(404 + A.AWAY_MAX, 4000 + A.AWAY_MAX, 8)) == []
+
+
+def test_one_ball_left_away_from_the_rack_does_not_undo_it():
+    aside = [dict(fr, balls=fr["balls"] + [[700, 450, 0, 0, 10, 10, "ball", 0.9, *RED]]) for fr in packed(0, 300)]
+    assert A.find_breaks(aside + scattered(302, 500, 9)) == [302]
+
+
+def test_a_break_followed_by_another_within_short_rack_seconds_was_none():
+    # spread, racked again, broken again 2500 frames later (42 s at 60 fps, 83 s at 30 fps)
+    frames = packed(0, 300) + scattered(302, 2000, 9) + packed(2002, 2800) + scattered(2802, 4500, 9)
+    assert A.find_breaks(frames) == [302, 2802]
+    assert A.find_breaks(frames, fps=60) == [2802]
+    assert A.find_breaks(frames, fps=30) == [302, 2802]
+
+
 def test_a_rack_ends_where_the_camera_cut_away_if_it_comes_back_to_the_next_rack():
     frames = counts([(0, 1000, 5)]) + packed(1600, 1800)  # re-racked while another camera was on
     assert A._rerack_off_camera(frames, 0, 2000) == 1001
-    assert A._rerack_off_camera(counts([(0, 1000, 5), (1600, 1800, 5)]), 0, 2000) is None
+    assert A._rerack_off_camera(counts([(0, 1000, 5)]) + scattered(1600, 1800, 5), 0, 2000) is None
 
 
 def test_re_racking_starts_when_a_ball_hanging_in_a_jaw_is_picked_up():
