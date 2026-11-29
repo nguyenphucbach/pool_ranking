@@ -9,8 +9,9 @@ corners (any order), then press a key. The corners are printed so they can be pa
 reused (--rerecord records again), so changes to the analysis are cheap to re-run.
 
 Without --score-boxes the scoreboard is read (offline/board.py): its two score boxes give each rack's winner, and the
-names beside them are the players when --players is not given (player A: the top or left score). Ranks written in
-the video's title ("A (G) - B (H)") are given to the players whose names they follow.
+names beside them are the players when --players is not given (player A: the top or left score). Two players named
+in the video's title ("A (G) - B (H)", "A VS B") replace the board's names, which OCR may misread or cut short, with
+the ranks written after them.
 """
 import argparse
 import os
@@ -177,14 +178,22 @@ def main() -> None:
     boxes, names = scoreboard.parse_boxes(args.score_boxes) if args.score_boxes else None, args.players
     found = read_board(video) if not boxes or not names else {}
     boxes = boxes or found.get("boxes")
-    if not names and found.get("boxes") and all(found["names"]):
-        names = found["names"]
-    ranks = board.title_ranks(title, names) if names else [None, None]
+    ranks = [None, None]
+    if not names:
+        read = found.get("names") if found.get("boxes") else None
+        names, ranks, ordered = board.from_title(title, read or [None, None])
+        if not all(names):
+            names = None
+        elif names != read:
+            print(f"players from the title: {names[0]} - {names[1]}"
+                  + ("" if ordered else " (the board does not say which is A: the title's order is taken)"))
+        if names and not any(ranks) and ordered and any(found.get("ranks") or []):
+            ranks = found["ranks"]  # shown on the board after the names
+    else:  # names given: only the title's ranks, when its names say whose they are
+        _, title_ranks, ordered = board.from_title(title, names)
+        ranks = title_ranks if ordered else ranks
     if any(ranks):
-        print(f"ranks from the title: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
-    elif names == found.get("names") and any(found.get("ranks") or []):
-        ranks = found["ranks"]
-        print(f"ranks from the board: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
+        print(f"ranks: {names[0]} {ranks[0]}, {names[1]} {ranks[1]}")
     if boxes:
         thumbs = scoreboard.sample(video, boxes, {fr["f"] for fr in frames})
         winners, missed = scoreboard.assign(racks, scoreboard.changes(*thumbs))

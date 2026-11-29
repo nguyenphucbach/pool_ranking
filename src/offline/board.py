@@ -11,6 +11,7 @@ or a letter may be wrong.
 """
 import difflib
 import re
+import unicodedata
 
 import cv2
 import numpy as np
@@ -25,7 +26,12 @@ STEADY = 0.4  # share of the CROP frames a score or a name is read in
 ROOM = 0.2  # share of a score box's height added on its left and right
 ZOOM = 2  # the board area is enlarged this much before reading: single digits are missed at screen size
 AREA = (0.25, 0.2)  # the board area: this share of the frame's width and height on each side of "RACE TO"
-LIKE = 0.45  # how alike (0-1) a title's names and the board's must be on average for the title's ranks to be used
+LIKE = 0.45  # how alike (0-1) a title's names and the board's must be on average to tell which is A
+NOT_NAME = {  # words of a title that are not a player's name (accents left out)
+    "giai", "pool", "ball", "balls", "billiards", "billiard", "bida", "bi-a", "vong", "bang", "last", "chung", "ket",
+    "final", "live", "truc", "tiep", "cup", "open", "race", "cham", "chap", "part", "game", "full", "match", "sieu",
+    "kinh", "keo", "tv"}  # not "bi" (Bí The), "tai", "tran", "so", "dien", "hang", "thu", "lan": names too
+GAME = re.compile(r"\b\d+\s*-?\s*(?:bi|balls?)\b", re.I)  # "9 BI", "10-ball": cut out before looking for names
 #              (boards shorten names: "JARSON" for Jerson Cumayas, "D.Q.HOÀNG" for Dương Quốc Hoàng)
 _readers: dict = {}
 
@@ -241,23 +247,65 @@ def real_points(video: str, boxes: list, frames: list, gap_s: float = 20.0) -> l
     return out
 
 
-def title_ranks(title: str, names: list) -> list:
-    """[rank of A, rank of B] from a title like "NGUYỄN HOÀNG (G) - KHOA NGUYỄN (H)", each rank given to the board
-    name most like the name before it in the title (accents and case left out); [None, None] when the title has
-    not two ranks, or the names do not tell which is whose."""
-    text = title or ""
-    found = list(re.finditer(RANK.pattern, text, re.I))
-    if len(found) != 2 or not all(names):
-        return [None, None]
-    starts = [0, found[0].end()]
-    before = [re.split(r"\b(?:vs|v)\b|[-|,:]", text[s:m.start()], flags=re.I)[-1] for s, m in zip(starts, found)]
-    ranks = [m.group(1).upper() for m in found]
+def _name_in(part: str, last: bool) -> tuple:
+    """(name, rank) in one side of "A vs B": the run of words nearest the "vs" (the last run of the left side, the
+    first of the right) that has no word of the event ("pool", "giải", "race"...), a rank "(G)" taken out and any
+    other bracket ("(BN)") dropped; (None, None) when no name is left."""
+    m = RANK.search(part)
+    rank = m.group(1).upper() if m else None
+    part = re.sub(r"\([^)]*\)|\[[^]]*\]|['\"].*?['\"]", " ", part).split("(")[0]  # "SUCAL(7,9,10)": cut
+    runs, run = [], []
+    for w in part.split():
+        if plain(w).strip(".:!") in NOT_NAME or not re.search(r"\w", w):
+            runs, run = runs + [run], []
+        else:
+            run.append(w)
+    runs = [r for r in runs + [run] if r and any(re.search(r"[^\W\d_]", w) for w in r)]
+    if not runs:
+        return None, None
+    words = runs[-1 if last else 0]
+    return " ".join(words), rank
 
-    def like(a, b):
-        return difflib.SequenceMatcher(None, plain(a).strip(), plain(b).strip()).ratio()
 
-    same = like(before[0], names[0]) + like(before[1], names[1])
-    swapped = like(before[0], names[1]) + like(before[1], names[0])
-    if abs(same - swapped) < 0.2 or max(same, swapped) < 2 * LIKE:
-        return [None, None]
-    return ranks if same > swapped else ranks[::-1]
+def title_players(title: str) -> list | None:
+    """[(name, rank), (name, rank)] of the two players a title names, in its order: "NGUYỄN HOÀNG (G) - KHOA
+    NGUYỄN (H), GIẢI...", "[S4] BẢNG C | PHẠM NGUYÊN VS THÀNH NHÂN | ...", "CHUNG KẾT | HỒ SỞ PHÁT - CHU VIỆT
+    HOÀNG | ..."; None when no part of it reads as two names."""
+    text = GAME.sub("|", unicodedata.normalize("NFKC", title or ""))
+    parts = [p for p in re.split(r"[|,★🏆]|(?<!\d):|:(?!\d)", text) if p.strip()]
+    for sep in (r"\s+v(?:s|\.|s\.)?\s+", r"\s+-\s+|(?<=\))\s*-\s*"):  # "vs" first: "9 - BALL" is not two names
+        for p in parts:
+            sides = re.split(sep, p, flags=re.I)
+            if len(sides) != 2:
+                continue
+            a, b = _name_in(sides[0], last=True), _name_in(sides[1], last=False)
+            if a[0] and b[0]:
+                return [a, b]
+    return None
+
+
+def _like(a: str, b: str) -> float:
+    """How alike two names are (0-1), accents and case left out; a board name that is part of the title's
+    ("Duy" in "Tấn Duy") counts as alike."""
+    a, b = plain(a).strip(), plain(b).strip()
+    if a and b and (f" {a} " in f" {b} " or f" {b} " in f" {a} "):
+        return 0.9
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def from_title(title: str, names: list) -> tuple:
+    """(names, ranks, ordered) of A and B. A title's names are full and spelled by hand, so they replace the
+    board's, in the board's order (A: the top or left score) when the board's names tell which is which. When they
+    do not (no board, or the board read a logo or a slogan), the title's order is kept and ordered is False: it is
+    the board's order in most matches (13 of 15 crawled). Without two names in the title: the board's names, no
+    ranks."""
+    found = title_players(title)
+    if not found:
+        return list(names), [None, None], True
+    (ta, ra), (tb, rb) = found
+    if all(names):
+        same = _like(ta, names[0]) + _like(tb, names[1])
+        swapped = _like(ta, names[1]) + _like(tb, names[0])
+        if abs(same - swapped) >= 0.2 and max(same, swapped) >= 2 * LIKE:
+            return ([ta, tb], [ra, rb], True) if same > swapped else ([tb, ta], [rb, ra], True)
+    return [ta, tb], [ra, rb], False

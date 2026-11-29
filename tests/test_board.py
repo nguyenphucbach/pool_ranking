@@ -77,16 +77,33 @@ def test_a_name_in_line_with_its_score_beats_a_nearer_logo_under_the_board():
     assert B.names_near(boxes, no_b) == ["Shane Van Boening", None]  # not the logo
 
 
-def test_ranks_from_the_title_go_to_the_board_names_whatever_the_order():
-    names = ["KHOA NGUYEN", "NGUYỄN HOÀNG"]
-    assert B.title_ranks("NGUYỄN HOÀNG (G) - KHOA NGUYỄN (H), GIẢI POOL 9 BI", names) == ["H", "G"]
-    assert B.title_ranks("Khoa Nguyễn (c+) vs Nguyễn Hoàng (K) | Vòng 1", names) == ["C+", "K"]
+def test_the_two_players_are_read_from_the_title():
+    assert B.title_players("NGUYỄN HOÀNG (G) - KHOA NGUYỄN (H), 𝐆𝐈𝐀̉𝐈 𝐏𝐎𝐎𝐥 𝟗 𝐁𝐈") == [("NGUYỄN HOÀNG", "G"),
+                                                                                  ("KHOA NGUYỄN", "H")]
+    assert B.title_players("[A2] LAST 16 | TẤN DUY VS PHẠM NGUYÊN | LEC BILLIARDS POOL |  9 - BALL OPEN F-G-H-I") \
+        == [("TẤN DUY", None), ("PHẠM NGUYÊN", None)]
+    assert B.title_players("CHUNG KẾT | HỒ SỞ PHÁT - CHU VIỆT HOÀNG | POOL 10 BI | VÒNG CHUNG KẾT")[1][0] \
+        == "CHU VIỆT HOÀNG"
+    assert B.title_players("Billiards pool 10 ball Đãng Bắc Ninh vs Antonio Lining race to 21 [Part 2]") \
+        == [("Đãng Bắc Ninh", None), ("Antonio Lining", None)]
+    assert B.title_players("TIẾN TRUNG (BN) VS HOÀNG PHONG (ĐNG) - POOL 9 BI NAM")[0] == ("TIẾN TRUNG", None)
+    assert B.title_players("FULL MATCH | AJ MANAS VS JAYBEE SUCAL(7,9,10) | BILLIARDS 10 BALL")[1][0] == "JAYBEE SUCAL"
+    assert B.title_players("(BÀN 2) 𝐆𝐈𝐀̉𝐈 𝐏𝐎𝐎𝐥 𝟗 𝐁𝐈 🏆 \"𝐅𝐈𝐍𝐀𝐋 𝟐𝟎𝟐𝟓\"") is None
 
 
-def test_no_ranks_when_the_title_has_none_or_the_names_do_not_match():
-    assert B.title_ranks("Giải Pool 9 Bi (TPHCM)", ["A B", "C D"]) == [None, None]
-    assert B.title_ranks("Tuấn (C) vs Minh (K)", ["SINH MÓM", "HUY C300"]) == [None, None]
-    assert B.title_ranks("Tuấn (C) vs Minh (K)", [None, None]) == [None, None]
+def test_the_titles_names_replace_the_boards_in_the_boards_order():
+    names, ranks, ordered = B.from_title("NGUYỄN HOÀNG (G) - XUÂN LANH (H), GIẢI POOL 9 BI", ["XUÂN LANH", "NGUYEN HOANG"])
+    assert (names, ranks, ordered) == (["XUÂN LANH", "NGUYỄN HOÀNG"], ["H", "G"], True)
+    names, _, ordered = B.from_title("[S2] BẢNG C | BÍ THE VS PHAN GIA HUY | LEC", ["Bí The", "Phan Gia"])
+    assert names == ["BÍ THE", "PHAN GIA HUY"] and ordered  # a name cut short is still that player
+
+
+def test_without_a_board_to_tell_the_order_the_titles_is_taken_and_said():
+    title = "THANH LY (I) - QUÍ HUYNH (H), GIẢI POOL 9 BI"
+    assert B.from_title(title, ["Trên đấu đã kết thúc Vui", "@Scoreboerd"]) == (["THANH LY", "QUÍ HUYNH"], ["I", "H"],
+                                                                                False)
+    assert B.from_title(title, [None, None])[2] is False
+    assert B.from_title("Giải Pool 9 Bi (TPHCM)", ["A B", "C D"]) == (["A B", "C D"], [None, None], True)
 
 
 def test_a_rank_shown_after_a_board_name_is_split_off():
