@@ -25,6 +25,11 @@ def test_a_score_read_with_its_name_is_split_off():
     assert B.split_score(det(0, (0, 0, 10, 10), "RACE TO 20"))[1] is None
 
 
+def test_a_vietnamese_board_says_cham_for_race_to():
+    assert B.RACE.search("CHẠM 6").group(1) == "6" and B.RACE.search("Race to 11").group(1) == "11"
+    assert B.RACE.search("CHAM6").group(1) == "6"
+
+
 def test_the_two_scores_are_found_and_a_shot_clock_is_not():
     top = reads((1750, 55, 1785, 95), [3] * 6 + [4] * 4)
     bottom = reads((1750, 145, 1785, 185), [2] * 10)
