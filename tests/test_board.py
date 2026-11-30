@@ -89,6 +89,10 @@ def test_the_two_players_are_read_from_the_title():
     assert B.title_players("TIẾN TRUNG (BN) VS HOÀNG PHONG (ĐNG) - POOL 9 BI NAM")[0] == ("TIẾN TRUNG", None)
     assert B.title_players("FULL MATCH | AJ MANAS VS JAYBEE SUCAL(7,9,10) | BILLIARDS 10 BALL")[1][0] == "JAYBEE SUCAL"
     assert B.title_players("(BÀN 2) 𝐆𝐈𝐀̉𝐈 𝐏𝐎𝐎𝐥 𝟗 𝐁𝐈 🏆 \"𝐅𝐈𝐍𝐀𝐋 𝟐𝟎𝟐𝟓\"") is None
+    assert B.title_players("Việt Ái đi chấp Bình Mỹ Đình số 7 | Siêu kinh dị Hạng E | Pool 9 Ball Amateur Việt Nam") \
+        == [("Việt Ái", None), ("Bình Mỹ Đình", None)]
+    assert B.title_players("Bida Độ 9 Bi ★ Giang Còi vs Tuấn Thái Nguyên chấp 6 tại Moscow ★ Part 2") \
+        == [("Giang Còi", None), ("Tuấn Thái Nguyên", None)]  # "chấp 6" after a "vs": the handicap
 
 
 def test_the_titles_names_replace_the_boards_in_the_boards_order():
