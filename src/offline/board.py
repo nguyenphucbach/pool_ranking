@@ -18,7 +18,7 @@ import numpy as np
 
 from offline.discover import RANK, plain
 
-RACE = re.compile(r"[RA]ACE\s*T[O0]\s*(\d+)?", re.I)
+RACE = re.compile(r"(?:[RA]ACE\s*T[O0]|CH[ẠA]M)\s*(\d+)?", re.I)  # "CHẠM 6": race to 6 on Vietnamese boards
 FULL = 5  # whole frames read to find "RACE TO"
 CROP = 20  # frames whose board area is read for scores and names
 DOWN = 0.15  # share of a score's reads (in time order) that may be lower than the one before (misreads)
