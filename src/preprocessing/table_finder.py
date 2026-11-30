@@ -20,6 +20,8 @@ MOST = 0.15  # a side moves inward at most this share of its length
 FAR_EDGE = 90  # table units (the surface is 1000 x 500) added beyond the far side: a ball in a far pocket jaw shows
 #              there (the camera sees the far cushion's face, and a ball's centre is above the cloth; a low camera
 #              needs the most: 45 lost far-cushion balls on pool_extract)
+AREA = (0.08, 0.6)  # share of the picture a found table covers: 0.14-0.31 on the crawled videos; outside it the
+#                     corners are wrong (the whole frame on a handheld video, a flat sliver on a close-up)
 
 
 def sample_frames(video: str, n: int = 7) -> list:
@@ -132,6 +134,12 @@ def find_corners(frames: list) -> list:
     e = FAR_EDGE
     out = cv2.perspectiveTransform(np.float32([[[0, -e], [1000, -e], [1000, 500], [0, 500]]]), H)[0]
     return [(int(round(x)), int(round(y))) for x, y in out]
+
+
+def plausible(corners: list, shape: tuple) -> bool:
+    """Whether found corners can be the table: the share of the picture (shape: height, width) they cover."""
+    share = cv2.contourArea(np.float32(corners)) / (shape[0] * shape[1])
+    return AREA[0] <= share <= AREA[1]
 
 
 def draw(frame: np.ndarray, corners: list) -> np.ndarray:

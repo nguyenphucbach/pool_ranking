@@ -54,3 +54,10 @@ def test_the_far_side_reaches_past_the_cloth_to_the_far_pockets():
     s = np.array(SURFACE, float)
     assert close(got[2:], s[2:], 8)  # the near corners stay on the cloth
     assert 10 < s[0, 1] - got[0, 1] < 80 and 10 < s[1, 1] - got[1, 1] < 80  # the far ones are above it
+
+
+def test_corners_covering_the_whole_frame_or_a_sliver_are_no_table():
+    shape = (1080, 1920, 3)
+    assert T.plausible(SURFACE, shape)
+    assert not T.plausible([(0, 0), (1919, 0), (1919, 1079), (0, 1079)], shape)  # the whole frame
+    assert not T.plausible([(300, 760), (1800, 760), (1800, 775), (300, 772)], shape)  # a flat sliver
