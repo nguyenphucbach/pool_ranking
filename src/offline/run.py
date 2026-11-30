@@ -112,6 +112,8 @@ def find_corners(video: str) -> list:
     os.makedirs(CORNERS, exist_ok=True)
     check = os.path.join(CORNERS, os.path.splitext(os.path.basename(video))[0] + ".jpg")
     cv2.imwrite(check, table_finder.draw(frames[len(frames) // 2], corners))
+    if not table_finder.plausible(corners, frames[0].shape):
+        raise SystemExit(f"table not found: the outline in {check} is no table (give --corners, or --click)")
     print(f"table found; check the outline in {check} (if it is wrong: --click, or --corners)")
     return corners
 
