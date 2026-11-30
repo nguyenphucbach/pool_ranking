@@ -272,8 +272,10 @@ def title_players(title: str) -> list | None:
     NGUYỄN (H), GIẢI...", "[S4] BẢNG C | PHẠM NGUYÊN VS THÀNH NHÂN | ...", "CHUNG KẾT | HỒ SỞ PHÁT - CHU VIỆT
     HOÀNG | ..."; None when no part of it reads as two names."""
     text = GAME.sub("|", unicodedata.normalize("NFKC", title or ""))
+    text = re.sub(r"\bsố\s*\d+\b", "|", text, flags=re.I)  # "Bình Mỹ Đình số 7": a match's number, not the name
     parts = [p for p in re.split(r"[|,★🏆]|(?<!\d):|:(?!\d)", text) if p.strip()]
-    for sep in (r"\s+v(?:s|\.|s\.)?\s+", r"\s+-\s+|(?<=\))\s*-\s*"):  # "vs" first: "9 - BALL" is not two names
+    # "vs" first: "9 - BALL" is not two names; "A đi chấp B" last: "A vs B chấp 6" is a handicap
+    for sep in (r"\s+v(?:s|\.|s\.)?\s+", r"\s+-\s+|(?<=\))\s*-\s*", r"\s+(?:đi\s+)?chấp\s+"):
         for p in parts:
             sides = re.split(sep, p, flags=re.I)
             if len(sides) != 2:
