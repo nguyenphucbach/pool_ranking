@@ -4,6 +4,9 @@
 
 Writes outputs/replays/<video>.html, one file to open in a browser: play, pause, speed, step to the next or previous
 shot (arrow keys) or rack ([ and ]), the cue ball's path since the shot began, and a link to that moment of the video.
+Each shot that ended an inning with no pot and no foul can be labeled by hand: S safety, M miss, U unsure, N the next
+one not labeled. Labels are kept in the browser and saved with the "lưu nhãn" button as <video>.json, to put in
+groundtruth/shots/ (the truth to score a safety finder against).
 Positions are the recording's (outputs/records/<video>.jsonl); racks, shots and pots are the saved match's. A long
 match makes a big file: --racks keeps a few racks.
 """
@@ -81,7 +84,7 @@ def main() -> None:
     if args.racks:
         first, _, last = args.racks.partition("-")
         match, frames = keep_racks(match, frames, int(first), int(last or first))
-    data = dict(match, fps=header["fps"], frames=frame_rows(frames))
+    data = dict(match, video=args.video, fps=header["fps"], frames=frame_rows(frames))
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, args.video + (f"_racks{args.racks}" if args.racks else "") + ".html")
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "replay.html"), encoding="utf-8") as f:

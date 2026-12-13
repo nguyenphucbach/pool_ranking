@@ -20,6 +20,7 @@
   .shot.now { background: #2d3b4f; }
   .foul { color: #ff7b72; } .pot { color: #7ee787; } .miss { color: #d2a8ff; } .dim { color: #8b949e; }
   .help { color: #8b949e; font-size: 12px; }
+  .safety { color: #79c0ff; } .unsure { color: #e3b341; }
 </style>
 </head>
 <body>
@@ -33,9 +34,12 @@
     <button id="nextRack" title="rack sau (])">rack ⏭</button>
     <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option></select>
     <input id="seek" type="range" min="0" value="0">
+    <span id="labCount" class="dim"></span>
+    <button id="save" title="tải file nhãn về máy">⬇ lưu nhãn</button>
   </div>
   <div id="info"></div>
-  <div class="help">Space: chạy/dừng · ← →: cú trước/sau · [ ]: rack trước/sau · , .: lùi/tiến 1 khung hình · đường trắng: bi cái đi từ đầu cú</div>
+  <div class="help">Space: chạy/dừng · ← →: cú trước/sau · [ ]: rack trước/sau · , .: lùi/tiến 1 khung hình · đường trắng: bi cái đi từ đầu cú<br>
+    Gắn nhãn cú hết lượt không vào: <b>S</b> thủ · <b>M</b> trượt · <b>U</b> không rõ · <b>N</b> tới cú chưa gắn nhãn tiếp theo</div>
 </div>
 <div id="side"><h3 id="rackTitle"></h3><div id="shots"></div></div>
 <script>
@@ -58,6 +62,39 @@ function inningEnd(s) {  // the last shot of its inning: how the inning ended
   const nxt = shots[shots.indexOf(s) + 1];
   if (nxt && nxt.rack === s.rack && nxt.inning === s.inning) return '';
   return s.foul ? 'foul' : s.pots ? '' : 'miss';
+}
+// hand labels of the shots that ended an inning with no pot and no foul: shot frame -> safety | miss | unsure
+const KEY = 'labels:' + (D.video || D.source), LAB = {safety: 'thủ', miss: 'trượt', unsure: 'không rõ'};
+const labels = JSON.parse(localStorage.getItem(KEY) || '{}');
+const isBreak = s => racks.some(r => r.rack === s.rack && r.break != null) && shots.find(x => x.rack === s.rack) === s;
+const toLabel = shots.filter(s => inningEnd(s) === 'miss' && !isBreak(s));  // a dry break is neither
+function labelOf(s) {
+  const v = labels[s.frame];
+  return v ? `<span class="${v}">${LAB[v]}</span>` : '<span class="miss">chưa gắn nhãn</span>';
+}
+function shotNow() { const f = F[i][0], r = rackAt(f), s = shotAt(f); return s && (!r || s.rack === r.rack) ? s : null; }
+function nextToLabel() {
+  const f = F[i][0];
+  const s = toLabel.find(x => x.frame > f && !labels[x.frame]) || toLabel.find(x => !labels[x.frame]);
+  if (s) { go(s.frame); if (!playing) toggle(); }
+}
+function setLabel(v) {
+  const s = shotNow();
+  if (!s || !toLabel.includes(s)) return;
+  labels[s.frame] = v;
+  localStorage.setItem(KEY, JSON.stringify(labels));
+  listed = null;
+  nextToLabel();
+  render();
+}
+function saveLabels() {
+  const out = {video: D.video, source: D.source, labels: toLabel.filter(s => labels[s.frame]).map(s => ({
+    rack: s.rack, shot: shots.filter(x => x.rack === s.rack).indexOf(s) + 1, frame: s.frame, by: s.by,
+    label: labels[s.frame]}))};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'}));
+  a.download = `${D.video}.json`;
+  a.click();
 }
 function clock(f) {
   const t = Math.floor((D.clip_start || 0) + f / fps);
@@ -112,9 +149,11 @@ function render() {
   if (inShot) {
     const n = shots.filter(x => x.rack === s.rack).indexOf(s) + 1;
     const end = inningEnd(s);
-    parts.push(`cú <b>${n}</b>${n === 1 ? ' (phá)' : ''} · ${name(s.by)} · vào ${s.pots}` +
-      (s.foul ? ' · <span class="foul">lỗi</span>' : end === 'miss' ? ' · <span class="miss">hết lượt: không vào (trượt hoặc thủ)</span>' : ''));
+    parts.push(`cú <b>${n}</b>${isBreak(s) ? ' (phá)' : ''} ·${name(s.by)} · vào ${s.pots}` +
+      (s.foul ? ' · <span class="foul">lỗi</span>' : toLabel.includes(s) ? ' · hết lượt, không vào: ' + labelOf(s) + ' (S/M/U)'
+        : end === 'miss' ? ' · <span class="dim">phá không vào</span>' : ''));
   }
+  $('labCount').textContent = `đã gắn nhãn ${toLabel.filter(x => labels[x.frame]).length}/${toLabel.length}`;
   parts.push(videoLink(f));
   $('info').innerHTML = parts.filter(Boolean).join(' · ');
   listShots(r, s);
@@ -129,7 +168,7 @@ function listShots(r, s) {
     $('shots').innerHTML = shots.filter(x => x.rack === r.rack).map((x, n) => {
       const end = inningEnd(x);
       const what = x.foul ? '<span class="foul">lỗi</span>' : x.pots ? `<span class="pot">vào ${x.pots}</span>`
-        : end === 'miss' ? '<span class="miss">không vào</span>' : '<span class="dim">không vào</span>';
+        : toLabel.includes(x) ? labelOf(x) : '<span class="dim">không vào</span>';
       return `<div class="shot" data-f="${x.frame}"><span class="dim">${n + 1}</span><span>${name(x.by)}</span>${what}<span class="dim">${clock(x.frame)}</span></div>`;
     }).join('') || '<div class="dim">không có cú nào</div>';
     for (const el of document.querySelectorAll('.shot')) el.onclick = () => go(+el.dataset.f);
@@ -164,8 +203,14 @@ $('prevShot').onclick = () => step(shotFrames, -1);
 $('nextShot').onclick = () => step(shotFrames, 1);
 $('prevRack').onclick = () => step(rackFrames, -1);
 $('nextRack').onclick = () => step(rackFrames, 1);
+$('save').onclick = saveLabels;
 document.onkeydown = e => {
-  if (e.target.tagName === 'SELECT') return;
+  if (e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 's') return setLabel('safety');
+  if (k === 'm') return setLabel('miss');
+  if (k === 'u') return setLabel('unsure');
+  if (k === 'n') return nextToLabel();
   if (e.key === ' ') { toggle(); e.preventDefault(); }
   else if (e.key === 'ArrowRight') step(shotFrames, 1);
   else if (e.key === 'ArrowLeft') step(shotFrames, -1);

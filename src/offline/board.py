@@ -16,7 +16,7 @@ import unicodedata
 import cv2
 import numpy as np
 
-from offline.discover import RANK, plain
+from offline.discover import RANK, plain, unstyle
 
 RACE = re.compile(r"(?:[RA]ACE\s*T[O0]|CH[ẠA]M)\s*(\d+)?", re.I)  # "CHẠM 6": race to 6 on Vietnamese boards
 FULL = 5  # whole frames read to find "RACE TO"
@@ -30,8 +30,9 @@ LIKE = 0.45  # how alike (0-1) a title's names and the board's must be on averag
 NOT_NAME = {  # words of a title that are not a player's name (accents left out)
     "giai", "pool", "ball", "balls", "billiards", "billiard", "bida", "bi-a", "vong", "bang", "last", "chung", "ket",
     "final", "live", "truc", "tiep", "cup", "open", "race", "cham", "chap", "part", "game", "full", "match", "sieu",
-    "kinh", "keo", "tv"}  # not "bi" (Bí The), "tai", "tran", "so", "dien", "hang", "thu", "lan": names too
-GAME = re.compile(r"\b\d+\s*-?\s*(?:bi|balls?)\b", re.I)  # "9 BI", "10-ball": cut out before looking for names
+    "kinh", "keo", "tv", "idol"}  # not "bi" (Bí The), "tai", "tran", "so", "dien", "hang", "thu", "lan": names too
+GAME = re.compile(r"(?<!\d)\d+\s*-?\s*(?:bi|balls?)\b", re.I)  # "9 BI", "10-ball", "SẾU10 BALL": cut out
+STAGE = re.compile(r"\b(?:tứ|bán|chung)\s+kết\b", re.I)  # "TỨ KẾT" after a name is no part of it
 #              (boards shorten names: "JARSON" for Jerson Cumayas, "D.Q.HOÀNG" for Dương Quốc Hoàng)
 _readers: dict = {}
 
@@ -271,11 +272,15 @@ def title_players(title: str) -> list | None:
     """[(name, rank), (name, rank)] of the two players a title names, in its order: "NGUYỄN HOÀNG (G) - KHOA
     NGUYỄN (H), GIẢI...", "[S4] BẢNG C | PHẠM NGUYÊN VS THÀNH NHÂN | ...", "CHUNG KẾT | HỒ SỞ PHÁT - CHU VIỆT
     HOÀNG | ..."; None when no part of it reads as two names."""
-    text = GAME.sub("|", unicodedata.normalize("NFKC", title or ""))
+    text = STAGE.sub("|", GAME.sub("|", unstyle(title or "")))
     text = re.sub(r"\bsố\s*\d+\b", "|", text, flags=re.I)  # "Bình Mỹ Đình số 7": a match's number, not the name
     parts = [p for p in re.split(r"[|,★🏆]|(?<!\d):|:(?!\d)", text) if p.strip()]
-    # "vs" first: "9 - BALL" is not two names; "A đi chấp B" last: "A vs B chấp 6" is a handicap
-    for sep in (r"\s+v(?:s|\.|s\.)?\s+", r"\s+-\s+|(?<=\))\s*-\s*", r"\s+(?:đi\s+)?chấp\s+"):
+    if any(re.search(r"\w\s*\+\s*\w", p) for p in parts):
+        return None  # "A + B vs C + D": two players a side
+    # "vs" first: "9 - BALL" is not two names, and "A vs B chấp 6" is a handicap; "A chấp B" before "-":
+    # "Trận chiến cuối cùng - Việt Ái chấp số Bình Mỹ Đình"; "A đại chiến B", "A đấu B" last
+    for sep in (r"\s+v(?:s|\.|s\.)?\s+", r"\s+(?:đi\s+)?chấp(?:\s+số)?\s+", r"\s+-\s+|(?<=\))\s*-\s*",
+                r"\s+(?:đại\s+chiến|đấu)\s+"):
         for p in parts:
             sides = re.split(sep, p, flags=re.I)
             if len(sides) != 2:
@@ -283,6 +288,45 @@ def title_players(title: str) -> list | None:
             a, b = _name_in(sides[0], last=True), _name_in(sides[1], last=False)
             if a[0] and b[0]:
                 return [a, b]
+    return None
+
+
+# "A (đi) chấp B số 7", "(BRYANT CHẤP SỐ 5,7,9,10)", "X vs Y chấp 6"; "chạm 6 - chấp 1" is a game on the wire
+HANDICAP = re.compile(r"ch[ấa]p\s+(?:[^|,()\d:]+?\s+)?s[ốo]\s*(\d+(?:\s*,\s*\d+)*)|ch[ấa]p\s+(\d+)\b", re.I)
+SPOT_BALLS = 5  # "chấp 1".."chấp 4" with no "số": games given on the wire, not a ball
+
+
+def title_handicap(title: str) -> dict | None:
+    """{"giver", "balls"} of a ball handicap in the title: the stronger player, who must pot the game ball as usual
+    (None when the title does not say which one), and the balls that win a rack for the other one: [7] for "chấp số
+    7" (the 7, then the 8, potted as the lowest ball), [5, 7, 9, 10] when the title lists them. None if no handicap."""
+    text = unicodedata.normalize("NFKC", title or "")
+    for m in HANDICAP.finditer(text):
+        balls = [int(b) for b in re.findall(r"\d+", m.group(1) or m.group(2))]
+        if m.group(2) and balls[0] < SPOT_BALLS:
+            continue
+        before = re.split(r"[|:(★,]", text[:m.start()])[-1]
+        before = re.sub(r"\s+đi\s*$", " ", before, flags=re.I)
+        two = re.search(r"\s(?:vs?\.?|-)\s", before, re.I)
+        return {"giver": None if two else _name_in(before, last=True)[0], "balls": balls}
+    return None
+
+
+def rank_gap(balls: list, game_ball: int) -> int:
+    """About how many ranks a handicap spans (one ball a rank): the balls below the game ball that win for the
+    weaker player: 2 for [7] in 9-ball (the 7 and the 8), 3 for [5, 7, 9, 10] in 10-ball."""
+    if len(balls) == 1:
+        return max(0, game_ball - balls[0])
+    return sum(1 for b in balls if b < game_ball)
+
+
+def handicap_side(giver: str | None, names: list) -> str | None:
+    """"A" or "B": which of the match's players the giver is, when the names tell; else None."""
+    if not giver or not all(names):
+        return None
+    a, b = _like(giver, names[0]), _like(giver, names[1])
+    if max(a, b) >= 2 * LIKE and abs(a - b) >= 0.2:
+        return "A" if a > b else "B"
     return None
 
 

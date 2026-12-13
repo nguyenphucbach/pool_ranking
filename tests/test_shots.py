@@ -106,3 +106,16 @@ def test_a_cue_ball_hidden_near_a_pocket_and_seen_again_right_there_is_no_foul()
     cue = cue_track([(0, (500, 250)), (100, (700, 350)), (110, (950, 470)), (120, None), (800, (948, 466))], 1000)
     shot = S.find_shots(cue)[0]
     assert not S._scratched(shot, cue, 1000)
+
+
+def test_a_slow_roll_after_a_fast_one_is_the_same_shot():
+    # fast, then rolling on too slowly to count as a move, then on again: never at rest, so one shot
+    fast = [(100 + 2 * k, (100 + 30 * k, 100)) for k in range(10)]
+    slow = [(120 + 2 * k, (370 + k, 100)) for k in range(40)]
+    cue = cue_track([(0, (100, 100))] + fast + slow + [(200, (450, 100)), (210, (470, 100))], 400)
+    assert len(S.find_shots(cue)) == 1
+
+
+def test_a_ball_at_rest_between_two_moves_makes_two_shots():
+    cue = cue_track([(0, (100, 100)), (100, (300, 100)), (104, (305, 100)), (300, (400, 100))], 500)
+    assert len(S.find_shots(cue)) == 2

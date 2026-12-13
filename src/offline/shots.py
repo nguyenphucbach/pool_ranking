@@ -17,6 +17,8 @@ SCRATCH_GONE = 60  # video frames the cue ball stays unseen after a shot: it was
 POCKETS = [(x, y) for x in (0, 500, 1000) for y in (0, 500)]  # table space 1000 x 500
 POCKET_PX = 80  # the cue ball last seen this close to a pocket before it went unseen
 HIDDEN_PX = 100  # ... and seen again this close to where it went unseen: hidden, not potted
+REST = 30  # video frames the cue ball stays within REST_PX: at rest, so the next move is a new shot (one move seen
+REST_PX = 6  # as two, a slow roll or the ball lost for a moment, never rests in between)
 
 
 def cue_positions(frames: list, start: int, stop: int) -> list:
@@ -62,6 +64,11 @@ def find_shots(cue: list) -> list:
     merged = []
     for s in shots:
         prev = merged[-1] if merged else None
+        between = [(f, p) for f, p in seen if prev is not None and prev["t1"] < f <= s["t0"]]
+        if between and _dist(between[-1][1], prev["p1"]) > REST_PX and not _rested(between):
+            prev["t1"], prev["p1"] = s["t1"], s["p1"]  # still rolling (slowly, or lost for a moment): the same shot
+            prev["away"] += s["away"]
+            continue
         if prev is not None and s["t0"] - prev["t1"] <= SHOT_MERGE:
             if not s["hidden"]:
                 prev["t1"], prev["p1"] = s["t1"], s["p1"]  # still the same shot: no time to aim another
@@ -83,6 +90,17 @@ def find_shots(cue: list) -> list:
 
 def _dist(p, q) -> float:
     return float(np.hypot(p[0] - q[0], p[1] - q[1]))
+
+
+def _rested(seen: list) -> bool:
+    """The sightings [(frame, pos)] stay within REST_PX of one of them for REST frames."""
+    for i, (f, p) in enumerate(seen):
+        for g, q in seen[i + 1:]:
+            if _dist(p, q) > REST_PX:
+                break
+            if g - f >= REST:
+                return True
+    return False
 
 
 def _scratched(shot: dict, cue: list, until: int) -> bool:

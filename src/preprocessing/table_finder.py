@@ -12,6 +12,9 @@ import cv2
 import numpy as np
 
 TOL = 22  # Lab distance (lightness counts half) from the cloth colour that is still cloth
+RETRY_TOLS = (32, 16)  # tried when TOL finds no plausible table: 32 for a cloth lit unevenly, whose bright middle
+#                        alone is found at TOL; 16 for rails the colour of the cloth, which TOL takes in (a grey table)
+#                        (14 and 45 were tried too, but outlined half a table or the floor on crawled videos)
 CLOSE = 15  # px: holes this size in the cloth (balls, chalk marks) are filled
 BAND = 3.0  # px: outline points this close to a side's line count for that line
 SOLID = 0.9  # share of cloth along a line, from 15% to 85% of the side, that counts as solid cloth
@@ -22,6 +25,8 @@ FAR_EDGE = 90  # table units (the surface is 1000 x 500) added beyond the far si
 #              needs the most: 45 lost far-cushion balls on pool_extract)
 AREA = (0.08, 0.6)  # share of the picture a found table covers: 0.14-0.31 on the crawled videos; outside it the
 #                     corners are wrong (the whole frame on a handheld video, a flat sliver on a close-up)
+LEVEL = 0.3  # the near and far sides slope at most this (rise over run): a fixed camera is level
+OUTSIDE = 0.25  # share of the picture's width / height a corner may lie beyond its edge (the far edge added above)
 
 
 def sample_frames(video: str, n: int = 7) -> list:
@@ -38,7 +43,7 @@ def sample_frames(video: str, n: int = 7) -> list:
     return out
 
 
-def cloth_mask(picture: np.ndarray) -> np.ndarray:
+def cloth_mask(picture: np.ndarray, tol: float = TOL) -> np.ndarray:
     """255 where the picture has the cloth's colour and is joined to the middle of the picture, else 0."""
     h, w = picture.shape[:2]
     lab = cv2.cvtColor(cv2.GaussianBlur(picture, (5, 5), 0), cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -48,7 +53,7 @@ def cloth_mask(picture: np.ndarray) -> np.ndarray:
     keys, counts = np.unique(key, return_counts=True)
     cloth = np.median(mid[key == keys[np.argmax(counts)]], axis=0)
     d = np.sqrt((0.5 * (lab[..., 0] - cloth[0])) ** 2 + (lab[..., 1] - cloth[1]) ** 2 + (lab[..., 2] - cloth[2]) ** 2)
-    mask = cv2.morphologyEx((d < TOL).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((CLOSE, CLOSE), np.uint8))
+    mask = cv2.morphologyEx((d < tol).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((CLOSE, CLOSE), np.uint8))
     _, lbl, stats, _ = cv2.connectedComponentsWithStats(mask)
     c = lbl[h // 2, w // 2] or 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
     return (lbl == c).astype(np.uint8) * 255
@@ -120,14 +125,31 @@ def order(points) -> list:
 
 
 def find_corners(frames: list) -> list:
-    """[(x, y)] of the table: top-left, top-right, bottom-right, bottom-left (image px, rounded)."""
+    """[(x, y)] of the table: top-left, top-right, bottom-right, bottom-left (image px, rounded). The first plausible
+    outline of TOL then RETRY_TOLS; the last one tried if none is."""
     picture = np.median(np.stack(frames), axis=0).astype(np.uint8)
-    mask = cloth_mask(picture)
+    corners = [(0, 0)] * 4  # no outline at all: not plausible
+    for poly in (False, True):  # the outline's extreme points, then (a bump on the outline taken for a corner)
+        for tol in (TOL, *RETRY_TOLS):  # its four-sided simplification
+            try:
+                corners = _corners(cloth_mask(picture, tol), poly)
+            except (ValueError, np.linalg.LinAlgError, cv2.error):  # no outline to fit lines to
+                continue
+            if plausible(corners, picture.shape):
+                return corners
+    return corners
+
+
+def _corners(mask: np.ndarray, poly: bool = False) -> list:
     cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     pts = max(cnts, key=cv2.contourArea).reshape(-1, 2).astype(float)
     hull = cv2.convexHull(pts.astype(np.float32)).reshape(-1, 2)
     rough = [hull[np.argmin(hull.sum(1))], hull[np.argmax(hull[:, 0] - hull[:, 1])],
              hull[np.argmax(hull.sum(1))], hull[np.argmin(hull[:, 0] - hull[:, 1])]]
+    if poly:  # top two by height, then left to right (a wide near side puts its left corner lowest in x + y)
+        four = sorted(_four_sides(hull), key=lambda q: q[1])
+        (a, b), (c, d) = sorted(four[:2]), sorted(four[2:])
+        rough = [np.array(a), np.array(b), np.array(d), np.array(c)]
     lines = [_side_line(pts, a, b) for a, b in zip(rough, rough[1:] + rough[:1])]
     cloth = np.float32(order(_crossings(_move_to_solid(lines, mask))))
     H = cv2.getPerspectiveTransform(np.float32([[0, 0], [1000, 0], [1000, 500], [0, 500]]), cloth)
@@ -136,10 +158,28 @@ def find_corners(frames: list) -> list:
     return [(int(round(x)), int(round(y))) for x, y in out]
 
 
+def _four_sides(hull: np.ndarray) -> list:
+    """The hull simplified to four points (raising the tolerance until it has four)."""
+    eps = 0.01 * cv2.arcLength(hull.reshape(-1, 1, 2), True)
+    for _ in range(50):
+        approx = cv2.approxPolyDP(hull.reshape(-1, 1, 2), eps, True).reshape(-1, 2)
+        if len(approx) <= 4:
+            break
+        eps *= 1.2
+    if len(approx) != 4:
+        raise ValueError("no four-sided outline")
+    return [tuple(map(float, p)) for p in approx]
+
+
 def plausible(corners: list, shape: tuple) -> bool:
-    """Whether found corners can be the table: the share of the picture (shape: height, width) they cover."""
+    """Whether found corners can be the table: the share of the picture (shape: height, width) they cover, an outline
+    that does not cross itself, no corner far outside the picture, and near and far sides about level (LEVEL)."""
     share = cv2.contourArea(np.float32(corners)) / (shape[0] * shape[1])
-    return AREA[0] <= share <= AREA[1]
+    h, w = shape[:2]
+    inside = all(-OUTSIDE * w <= x <= (1 + OUTSIDE) * w and -OUTSIDE * h <= y <= (1 + OUTSIDE) * h for x, y in corners)
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = corners
+    level = abs(y1 - y0) <= LEVEL * abs(x1 - x0) and abs(y2 - y3) <= LEVEL * abs(x2 - x3)
+    return AREA[0] <= share <= AREA[1] and inside and level and bool(cv2.isContourConvex(np.int32(corners)))
 
 
 def draw(frame: np.ndarray, corners: list) -> np.ndarray:

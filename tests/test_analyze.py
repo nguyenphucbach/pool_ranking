@@ -138,6 +138,9 @@ def test_the_valley_is_where_the_table_held_fewest_balls_before_re_racking():
     assert 5800 <= v <= 6400
     # the video ends mid-rack: no rise, no valley
     assert A.find_valley(counts([(0, 2000, 10), (2002, 4000, 6)])) is None
+    # balls put back for the next rack, then the table hidden (no ball at all, not even the cue ball) while racking
+    hidden = counts([(0, 2000, 10), (2002, 4000, 2), (4002, 4400, 8), (4402, 7000, 0), (7002, 7100, 2)])
+    assert 3600 <= A.find_valley(hidden) <= 4400
 
 
 def test_a_ball_hanging_in_a_pocket_jaw_is_still_on_the_table():
@@ -209,6 +212,22 @@ def test_a_break_while_the_recording_shows_no_balls_is_found_when_they_are_seen_
                          + scattered(404 + A.AWAY_MAX, 4000 + A.AWAY_MAX, 8)) == []
 
 
+def test_a_rack_hidden_by_the_referee_until_the_break_is_broken_when_the_balls_spread():
+    # the last balls are gathered, the table shows none while the rack is made behind the referee, then the spread
+    hidden = counts([(0, 2000, 6), (2002, 2400, 1), (2402, 3200, 0)])
+    assert A.find_breaks(hidden + counts([(3202, 5000, 8)])) == [3202]
+    # balls laid out to be racked, then gathered out of sight again: no break
+    assert A.find_breaks(hidden + counts([(3202, 3500, 8), (3502, 5000, 0)])) == []
+    # the first frames after the break: few balls seen, or the balls still close together, for a moment
+    assert A.find_breaks(hidden + counts([(3202, 3202, 3), (3204, 3206, 0), (3208, 5000, 8)])) == [3202]
+
+
+def test_the_rack_was_hidden_from_where_the_table_first_looked_empty_before_the_break():
+    frames = counts([(0, 1000, 6), (1002, 2000, 0), (2002, 2030, 4), (2032, 3000, 1)])  # a moment of balls carried
+    assert A._hidden_since(frames, 3002) == 1002
+    assert A._hidden_since(counts([(0, 1000, 6), (1002, 1200, 0)]), 1202) is None  # too short to be a hidden rack
+
+
 def test_one_ball_left_away_from_the_rack_does_not_undo_it():
     aside = [dict(fr, balls=fr["balls"] + [[700, 450, 0, 0, 10, 10, "ball", 0.9, *RED]]) for fr in packed(0, 300)]
     assert A.find_breaks(aside + scattered(302, 500, 9)) == [302]
@@ -243,7 +262,7 @@ def test_balls_first_seen_near_the_end_of_a_rack_the_video_started_in_are_put_ba
     still = [seg(2, 2000, (300, 300))]
     new = [[seg(948, 1120, (500, 440))], [seg(988, 1092, (930, 440))]]  # potted before the video, put back
     assert A.find_rack_end([still] + new, 2000, valley=800, at=2) == 948
-    assert A.find_rack_end([still] + new, 2000, valley=800) == 800  # without `at`, as before
+    assert A.find_rack_end([still] + new, 2000, valley=800) == 800 + A.VALLEY_WINDOW  # without `at`: no return, the valley's end
 
 
 def test_balls_potted_right_after_the_break_are_the_breaks_result_and_unseen_ones_are_counted():
@@ -273,3 +292,20 @@ def test_a_video_starting_while_the_balls_are_racked_has_no_rack_before_the_brea
                                           (WHITE, [(4, 3010, 8990, (800, 200))])], range(0, 9002, 2))
     racks = A.analyze(frames)
     assert racks[0]["break"] == 3010
+
+
+def test_a_ball_seen_again_right_where_it_was_left_is_the_same_ball_however_late_and_whatever_its_color():
+    # blue stands still, hidden behind a player from 100 to 2500, and is seen again there in the player's shade:
+    # too far in color to link by color, too late to be a ball hidden when the balls were taken
+    shade = (60, 130, 110)
+    frames = recording([(BLUE, [(1, 0, 100, (300, 300))]), (shade, [(9, 2500, 2700, (302, 301))])], range(0, 2702, 2))
+    balls = A.chains(A.segments(frames, 0, 3000), at=10)
+    assert len(balls) == 1 and [s["id"] for s in balls[0]] == [1, 9]
+
+
+def test_with_no_ball_put_back_the_rack_ends_a_valley_window_after_the_valley_not_at_it():
+    # the 9 potted 100 frames after the valley (hidden in its window) is still in the rack
+    def seg(t0, t1, p):
+        return {"cue": False, "t0": t0, "t1": t1, "p0": p, "p1": p}
+    assert A.find_rack_end([[seg(2, 900, (300, 300))]], 2000, valley=800, at=2) == 800 + A.VALLEY_WINDOW
+    assert A.find_rack_end([[seg(2, 900, (300, 300))]], 860, valley=800, at=2) == 859  # never past the next rack

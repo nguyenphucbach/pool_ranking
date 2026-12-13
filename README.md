@@ -1,6 +1,6 @@
 # Pool ranking (computer vision)
 
-Analyze pool (billiards) video: detect balls and the cue stick, track every ball with a stable ID in a top-down table view, and detect shots, cue strikes, target balls and pots. The long-term goal is **player skill ranking** from real match footage; the ranking part is not built yet.
+Analyze pool (billiards) video: detect balls and the cue stick, track every ball with a stable ID in a top-down table view, and detect shots, cue strikes, target balls and pots. The goal is **player skill ranking** from real match footage: matches are found and analyzed unattended (YouTube and Facebook), each player's numbers are kept in SQLite, and first ratings (Elo) and per-rank comparisons are built on them.
 
 ## Quick start
 
@@ -80,17 +80,30 @@ python src/offline/discover.py            # search YouTube; fixed-camera pool ma
 python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "analyzed" or "failed"
 ```
 
+- `crawl.py --jobs 4` (the default) analyzes 4 videos at once (about 7.6 GB of an 8 GB GPU). Candidates go in this order: titles that give the players' ranks first, then the others, pro events last; within each, channels whose videos were analyzed more often than they failed go first. `--first TEXT` puts the videos whose address has TEXT before all others (default `facebook.com`; `""` for none).
 - `crawl.py` runs `run.py --url` on each candidate in a process of its own (one failure does not stop the others), with `--game` when the title says 9 or 10 ball. Its output goes to `outputs/logs/crawl/<id>.log`; a failed video keeps the error's last line as its `reason`.
 - Recording takes about as long as the video, or less (a 43-minute match took about 40 minutes in all).
 - `crawl.py --until 07:00` starts no new video after 7 in the morning. Before anything it checks that torch and EasyOCR load; three videos failing in a row are put back in the queue and the run stops (the machine, not the videos). The machine is kept from sleeping while it runs (a closed laptop lid may still sleep, as its power settings say).
-- Every night: `python src/offline/nightly.py` runs `discover.py` then `crawl.py --until 07:00`, logging to `outputs/logs/nightly/<date>.log`. Windows Task Scheduler starts it, e.g. at 23:00:
+- Twice a day: `python src/offline/nightly.py` runs `discover.py` (and `facebook.py` with Firefox cookies) then `crawl.py`, which goes on until the queue is empty or it is stopped (`--until HH:MM` to stop starting new videos then); a start while a crawl is still running does nothing. Logs go to `outputs/logs/nightly/<date>.log`. Windows Task Scheduler starts it at 00:00 and 12:00 (a second trigger is added in Task Scheduler), e.g.:
 
   ```powershell
-  schtasks /Create /TN "pool-ranking nightly" /SC DAILY /ST 23:00 /TR "'<project>\.venv\Scripts\python.exe' '<project>\src\offline
-ightly.py'"
+  schtasks /Create /TN "pool-ranking nightly" /SC DAILY /ST 00:00 /TR "'<project>\.venv\Scripts\python.exe' '<project>\src\offline\nightly.py' --cookies-from-browser firefox"
   ```
 
 - After many downloads in a row YouTube asks to "sign in to confirm you're not a bot". `--cookies-from-browser firefox` (on `nightly.py`, `crawl.py` or `run.py`) downloads with the cookies of a Firefox signed in to YouTube. Chrome's and Edge's cookies cannot be read (they are encrypted to the browser since 2024). Close Firefox before the run: while it is open, new cookies are not yet in the file yt-dlp reads. Signed in, YouTube gives video formats only once its JavaScript challenges are solved: that needs Node on PATH and `yt-dlp-ejs` (in requirements.txt).
+
+- Facebook: most matches of ranked (A–K) amateur players are posted on club pages, not YouTube. `facebook.py` scrolls the Videos and Live tabs of the pages in `data/facebook_pages.txt` (one URL per line) in a headless Chromium signed in with Firefox's Facebook cookies, and appends the new long-video links (not reels) to `data/facebook_links.txt`; `discover.py --urls-file data/facebook_links.txt --cookies-from-browser firefox` then checks them like search results (a given link is judged only by its length and its frames, not its title). `nightly.py` does both when `data/facebook_pages.txt` exists. Needs `playwright install chromium` once.
+
+### How accurate: pot F1 on hand-counted clips
+
+```bash
+python src/offline/evaluate.py                          # held-out test clips: groundtruth/test/*.json
+python src/offline/evaluate.py --truth-dir groundtruth  # the tuning clips
+```
+
+- Each 10-minute clip of `groundtruth/` is counted by eye (racks, each pot's frame); its recording is `outputs/records/<clip>.jsonl`, so a change to `analyze.py` is scored in seconds without downloading anything. Thresholds are tuned on `groundtruth/*.json` only; `groundtruth/test/` (15 clips from other clubs and cameras) is only measured.
+- Pot F1 (pots in play, matched as `score.py` does): 0.89 on the 26 tuning clips (recall 87%, precision 90%), 0.71 on the test clips (recall 65%, precision 78%). Much of the gap is balls YOLO misses (small, far or hidden) on cameras unlike its training set.
+- `learn_pots.py` and `src/training/` try learned pot deciders (features of each lost ball; a small network watching the pocket) and self-training YOLO on sure detections of the tuning clips. These are experiments: `analyze.py` does not use them.
 
 ### Each player over all matches
 
@@ -99,6 +112,11 @@ python src/offline/roster.py --csv outputs/players.csv
 ```
 
 - One row per player: matches, racks played and won, innings, shots, pots in play, misses, fouls, pots per inning, and the rank most often seen. Names read off different boards are matched on a key without accents, case or brackets ("HUY C3oo (G)" = "HUY C300"), and nearly equal keys are one player. Two players with the same name are counted as one.
+
+- `stats.py`: per player, break success, run-outs, balls per inning and more beyond won and lost racks.
+- `elo.py`: Elo ratings from rack winners, and how well they foretell matches not yet seen.
+- `rank_stats.py`: whether the ranks (A best ... K) play differently, per player, with tests of whether the differences are more than chance.
+- `replay.py --video <id>`: a saved match as a 2D replay from above in one HTML file (play, step shot by shot or rack by rack, link to that moment of the video).
 
 ## What you see
 
@@ -165,11 +183,20 @@ pool-ranking/
 │   │   ├── scoreboard.py           # rack winners from the broadcast's score boxes
 │   │   ├── players.py              # who potted each ball: the rack winner, or seats when they check out
 │   │   ├── board.py                # read the scoreboard: score boxes, names (OCR)
-│   │   ├── discover.py             # find fixed-camera matches on YouTube
+│   │   ├── shots.py                # shots, innings, misses and fouls of each rack
+│   │   ├── discover.py             # find fixed-camera matches on YouTube (or given links)
+│   │   ├── facebook.py             # collect video links from Facebook club pages
 │   │   ├── crawl.py                # run.py on every video discover.py queued
-│   │   ├── nightly.py              # discover, then crawl until morning (Task Scheduler)
+│   │   ├── nightly.py              # discover, then crawl (Task Scheduler, twice a day)
+│   │   ├── evaluate.py             # pot F1 over hand-counted clips
+│   │   ├── learn_pots.py           # a learned pot decider (experiment)
 │   │   ├── roster.py               # each player's numbers over all matches
+│   │   ├── stats.py                # per-player skill numbers
+│   │   ├── elo.py                  # Elo ratings from rack winners
+│   │   ├── rank_stats.py           # do the ranks A..K play differently?
+│   │   ├── replay.py               # a saved match's 2D replay (HTML)
 │   │   └── run.py                  # one command: download, cut, record, analyze, save
+│   ├── training/                   # pocket clips + pocket net, YOLO pseudo-labels (experiments)
 │   ├── detection/yolo_detector.py  # YOLO wrapper
 │   ├── preprocessing/
 │   │   ├── table_mapper.py         # homography image <-> table
@@ -177,7 +204,7 @@ pool-ranking/
 │   └── tracking/
 │       └── ball_tracker.py         # ID assignment
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
-├── groundtruth/                    # hand-counted racks and pots per video
+├── groundtruth/                    # hand-counted racks and pots per clip (test/: held out)
 ├── tests/                          # pytest unit tests
 ├── requirements.txt
 ├── requirements-dev.txt            # + pytest
@@ -219,7 +246,8 @@ Thresholds are attributes set in each class's `__init__`: `Pipeline` (detection 
 ## Roadmap
 
 - Shot features (pot success, cue ball position after the shot, speed)
-- Per-player / per-match metrics
-- Rule-based, then learned, skill ranking
+- Better ball detection on unfamiliar cameras (more labelled clips from more clubs)
+- Who shot each inning, from the players' seats
+- Certify a player's rank from their numbers
 - Annotated video export and match reports
 - End-to-end test on a short annotated clip

@@ -42,6 +42,15 @@ FEW = 2  # object balls seen at most while the camera is away or the rack is hid
 AWAY_MAX = 3600  # video frames (1 min at 60 fps): the break may be off camera for this long after the rack is seen
 AWAY_PART = 0.8  # ... the recording showing at most FEW balls in this share of the frames since (not a player in front)
 RACK_HOLD = 30  # video frames the cluster must sit there
+UNSEEN_HOLD = 600  # video frames with at most FEW object balls seen (the rack hidden by the referee racking) ...
+HIDDEN_BLIP = 60  # video frames
+UNSEEN_HOLD_S = 10  # ... or, with the video's fps, this many seconds (600 video frames at 60 fps, 300 at 30) ...
+UNSEEN_SPREAD = 5  # ... then this many object balls seen apart: the hidden rack was broken ...
+UNSEEN_WINDOW = 300  # ... within this many video frames of the first balls seen again (the referee steps away) ...
+UNSEEN_STAY = 1200  # ... and over the next this many video frames no cluster seen and ...
+UNSEEN_PART = 0.8  # ... more than FEW object balls seen in this share of the frames (not gathered again)
+UNSEEN_GATHERED = 0.1  # share of those frames with a cluster seen that means the balls were gathered (a frame or two
+#                        of balls still close together just after the break is no rack)
 BREAK_LOOKBACK = 20  # video frames between the last clustered frame and the spread (blur at the break)
 MIN_RACK_FRAMES = 1800  # video frames (1 min at 30 fps): no rack is shorter
 SHORT_RACK = 80  # seconds: a break this soon followed by another was none (balls being gathered, a replay)
@@ -67,6 +76,7 @@ HERE_PER_PX = 0.5  # picking among balls lost right there: color distance + this
 REVIVE_GAP = 90  # video frames (3 s at 30 fps): a ball unseen this long ...
 REVIVE_MIN = 8  # ... comes back only with a segment of at least this many detections
 NEAR_GAP = 60  # video frames: a new segment where a ball was lost this recently continues that ball
+STILL_PX = SAME_SPOT / 2  # table px: a new segment this close to where a ball was lost continues it, however late
 CUE_LIGHTNESS = 215  # median L above this = cue ball (never potted, comes back after a scratch)
 RETURN_GAP = 200  # video frames (~7 s at 30 fps): gone this long, then back away from where it was = put back on the table
 RETURNS_TO_END = 2  # this many returns within RETURN_WINDOW = re-racking
@@ -76,7 +86,8 @@ CUT_MARGIN = 300  # ... this close (10 s at 30 fps) when the video ends mid-rack
 EDGE_PX = 3 * SAME_SPOT  # a ball lost near the table edge and then seen in a jaw this close by
 VALLEY_WINDOW = 150  # video frames: balls on the table ~ the most seen at once within this
 VALLEY_RISE = 2  # balls: a re-rack brings at least this many back
-END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this close to the valley
+END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this close to the valley ...
+END_BEFORE_VALLEY = 2400  # ... or this far before it (the table left empty a while after balls were put back)
 
 
 def find_breaks(frames: list, fps: float | None = None) -> list:
@@ -89,10 +100,14 @@ def find_breaks(frames: list, fps: float | None = None) -> list:
     A broadcast often looks away (another camera, the player) from the rack to the broken balls, the recording
     going on with at most FEW object balls seen; the balls then seen spread out within AWAY_MAX are a break, at the
     frame they are seen again. A rack YOLO sees only WEAK_MIN balls of, with no ball elsewhere, must sit there
-    WEAK_HOLD: the two kinds of rack are watched apart, and either one broken is a break.
+    WEAK_HOLD: the two kinds of rack are watched apart, and either one broken is a break. A rack never seen at all
+    (the referee standing over it until the break) is broken when balls spread out after a long empty table.
     With the video's fps, a break followed by another within SHORT_RACK seconds is dropped: the balls were racked
     again at once, so the first was balls gathered for the rack, or a replay shown after the camera looked away."""
-    found = sorted(set(_breaks_of(frames, False, RACK_HOLD)) | set(_breaks_of(frames, True, WEAK_HOLD)))
+    seen = set(_breaks_of(frames, False, RACK_HOLD)) | set(_breaks_of(frames, True, WEAK_HOLD))
+    # a break of a rack seen racked is the surer one: an unseen rack's break only where none of those is near
+    hold = round(UNSEEN_HOLD_S * fps) if fps else UNSEEN_HOLD
+    found = sorted(seen | {b for b in _breaks_unseen(frames, hold) if all(abs(b - s) >= MIN_RACK_FRAMES for s in seen)})
     breaks = []
     for b in found:  # the same break seen by both: the first
         if not breaks or b - breaks[-1] >= MIN_RACK_FRAMES:
@@ -139,6 +154,50 @@ def _breaks_of(frames: list, weak: bool, hold: int) -> list:
                 last_cluster, center = f, c
         prev = f
     return breaks
+
+
+def _breaks_unseen(frames: list, hold: int = UNSEEN_HOLD) -> list:
+    """Breaks of a rack never seen racked (the referee stands over it while racking): at most FEW object balls seen
+    for hold (UNSEEN_HOLD) to AWAY_MAX video frames, then within BREAK_WINDOW at least UNSEEN_SPREAD object balls, not in a cluster.
+    The break is the first frame with more than FEW balls. Balls laid out to be racked are no break: they are racked
+    in sight (a cluster in more than UNSEEN_GATHERED of the frames) or gathered out of sight again soon after, while
+    broken balls stay spread on the table for UNSEEN_STAY video frames."""
+    counts = [(fr["f"], sum(1 for b in fr["balls"] if b[6] != "cueball"), fr) for fr in frames]
+    breaks, few_since, back_at = [], None, None
+    for k, (f, n, fr) in enumerate(counts):
+        if n <= FEW:
+            if few_since is None:
+                few_since = f
+            if back_at is not None and f - back_at > UNSEEN_WINDOW:
+                back_at = None  # (within UNSEEN_WINDOW: a frame or two with the balls missed just after the break)
+            continue
+        if few_since is not None:
+            if f - few_since >= hold:  # (a shorter run keeps the break being looked at)
+                back_at = f if f - few_since <= AWAY_MAX else None  # (longer: see _breaks_of)
+            few_since = None
+        if back_at is not None and f - back_at > UNSEEN_WINDOW:
+            back_at = None
+        if back_at is not None and n >= UNSEEN_SPREAD and _cluster(fr) is None:
+            after = [(n2, fr2) for f2, n2, fr2 in counts[k:] if f2 - f <= UNSEEN_STAY]
+            if sum(n2 > FEW for n2, _ in after) >= UNSEEN_PART * len(after) \
+                    and sum(_cluster(fr2) is not None for _, fr2 in after) <= UNSEEN_GATHERED * len(after):
+                breaks.append(back_at)
+            back_at = None
+    return breaks
+
+
+def _hidden_since(frames: list, brk: int) -> int | None:
+    """Where the run of frames with at most FEW object balls seen that ends just before the break `brk` began (the
+    rack hidden until the break), if it lasted UNSEEN_HOLD; else None."""
+    since, more_since = None, None
+    for fr in reversed([fr for fr in frames if fr["f"] < brk]):
+        if sum(1 for b in fr["balls"] if b[6] != "cueball") <= FEW:
+            since, more_since = fr["f"], None
+        elif more_since is None:
+            more_since = fr["f"]
+        elif more_since - fr["f"] > HIDDEN_BLIP:
+            break
+    return since if since is not None and brk - since >= UNSEEN_HOLD else None
 
 
 def _cluster(fr: dict, weak: bool = False):
@@ -251,7 +310,10 @@ def chains(segs: list, at: int) -> list:
         # (or right after it was lost, a little further on: two balls that collide get their ids swapped)
         # (or in the color it had earlier: a ball touching the cue ball is one box of both, its color a mix)
         here = [c for c in free if _closest_color(c, s["color"]) <= HERE_COLOR
-                and (_near(c[-1], s, SAME_SPOT, NEAR_GAP) or _near(c[-1], s, CONTINUE_PX, CONTINUE_GAP))]
+                and (_near(c[-1], s, SAME_SPOT, NEAR_GAP) or _near(c[-1], s, CONTINUE_PX, CONTINUE_GAP)
+                     or _near(c[-1], s, STILL_PX, s["t0"]))]
+        # (or seen again, however much later, right where it was left: a ball standing still while a player stood
+        # in front of it, its color changed by the light around the player)
         # the closest in color and place wins: after a collision the id carrying on may be the other ball's
         close = same + [c for c in here if not any(c is x for x in same)]
         if close:
@@ -306,7 +368,10 @@ def chain_color(chain: list) -> np.ndarray:
 def find_valley(frames: list) -> int | None:
     """When the table held the fewest balls: during a rack balls only leave, while re-racking they come back. The
     balls seen (most at once within VALLEY_WINDOW, so a player in front does not count) are fit as falling, then
-    rising; the turn is the valley. None when they never rise by VALLEY_RISE (the video ends mid-rack)."""
+    rising; the turn is the valley. None when they never rise by VALLEY_RISE (the video ends mid-rack).
+    Frames with no ball at all are left out: the cue ball is always on the table, so the table was hidden (the
+    referee standing over the rack), not emptied."""
+    frames = [fr for fr in frames if fr["balls"]]
     if not frames:
         return None
     f = np.array([fr["f"] for fr in frames])
@@ -345,27 +410,29 @@ def find_rack_end(balls: list, stop: int, valley: int | None, at: int | None = N
     """First frame, near the valley, where RETURNS_TO_END object balls come back within RETURN_WINDOW: gone at
     least RETURN_GAP, then seen again away from where they were (taken out of a pocket and put back for the next
     rack; a ball hanging in a pocket jaw is seen again right where it was, then carried off). A ball first seen
-    after `at` (when chains() took the balls) near the valley comes back too: it was potted before the video
-    started. Returns far from the valley are balls the tracker lost and found again. The valley itself if no ball
-    comes back near it, `stop` if there is no valley."""
+    well after `at` (when chains() took the balls; RETURN_GAP) near the valley comes back too: it was potted before the video
+    started. Returns far from the valley are balls the tracker lost and found again. VALLEY_WINDOW after the valley
+    if no ball comes back near it, `stop` if there is no valley."""
     if valley is None:
         return stop
     returns = []
     for c in balls:
         if c[0]["cue"]:
             continue
-        if at is not None and c[0]["t0"] > at and abs(c[0]["t0"] - valley) <= END_NEAR_VALLEY:
+        if at is not None and c[0]["t0"] > at + RETURN_GAP and -END_BEFORE_VALLEY <= c[0]["t0"] - valley <= END_NEAR_VALLEY:
             returns.append(c[0]["t0"])  # first seen only now: a ball potted before the video started, put back
             continue
         for a, b in zip(c, c[1:]):
-            if b["t0"] - a["t1"] >= RETURN_GAP and abs(b["t0"] - valley) <= END_NEAR_VALLEY                     and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
+            if b["t0"] - a["t1"] >= RETURN_GAP and -END_BEFORE_VALLEY <= b["t0"] - valley <= END_NEAR_VALLEY                     and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
                 returns.append(b["t0"])
                 break
     returns.sort()
     for k in range(len(returns) - RETURNS_TO_END + 1):
         if returns[k + RETURNS_TO_END - 1] - returns[k] <= RETURN_WINDOW:
             return returns[k]
-    return valley
+    # the valley is read from the most balls seen within VALLEY_WINDOW, so the last ball's pot (the 9 dropping right
+    # before re-racking) hides in it: the re-rack starts up to VALLEY_WINDOW after
+    return min(valley + VALLEY_WINDOW, stop - 1)
 
 
 def analyze(frames: list, rack_balls: int | None = None, fps: float | None = None) -> list:
@@ -385,6 +452,9 @@ def analyze(frames: list, rack_balls: int | None = None, fps: float | None = Non
         at = (brk + SETTLE) if brk is not None else start
         balls = chains(segments(frames, start, stop), at)
         valley = find_valley([fr for fr in frames if start <= fr["f"] < stop])
+        hidden = _hidden_since(frames, stop) if stop in breaks else None
+        if valley is not None and hidden is not None and hidden < valley:
+            valley = hidden  # the table left looking empty while the referee hid the rack: re-racked by then
         end = find_rack_end(balls, stop, valley, at)
         off = _rerack_off_camera(frames, start, stop) if stop in breaks else None
         if off is not None and off < end:

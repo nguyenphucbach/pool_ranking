@@ -61,3 +61,7 @@ def test_corners_covering_the_whole_frame_or_a_sliver_are_no_table():
     assert T.plausible(SURFACE, shape)
     assert not T.plausible([(0, 0), (1919, 0), (1919, 1079), (0, 1079)], shape)  # the whole frame
     assert not T.plausible([(300, 760), (1800, 760), (1800, 775), (300, 772)], shape)  # a flat sliver
+    # rails taken for cloth: a corner far below the picture, the outline crossing itself
+    assert not T.plausible([(-371, 1587), (492, 572), (1081, 574), (241, 504)], (720, 1280))
+    # a corner taken from a bump on the outline: the far side slopes steeply
+    assert not T.plausible([(182, 413), (824, 175), (1067, 568), (238, 563)], (720, 1280))
