@@ -23,7 +23,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from offline import board, players, scoreboard, shots, store  # noqa: E402
+from offline import board, discover, players, scoreboard, shots, store  # noqa: E402
 from offline.analyze import analyze  # noqa: E402
 from offline.record import parse_corners, record  # noqa: E402
 from offline.score import load_record  # noqa: E402
@@ -34,6 +34,23 @@ RAW = os.path.join("data", "raw")
 RECORDS = os.path.join("outputs", "records")
 CORNERS = os.path.join("outputs", "corners")
 DB = os.path.join("data", "stats.db")
+# A whole video whose racks look like these was not seen right (a wrong table outline, a broadcast cutting between
+# cameras), and is not saved. Of 60 crawled videos the right ones had 7.1 pots per rack or more and a rack every
+# 16 minutes of video or less; the wrong ones 0-5 pots per rack, or one rack in 21-161 minutes.
+MIN_POTS_PER_RACK = 6
+MAX_MINUTES_PER_RACK = 20
+
+
+def doubtful(racks: list, minutes: float) -> str | None:
+    """Why a whole video's racks cannot be right, or None."""
+    if not racks:
+        return "no rack found"
+    pots = sum(len(r["pots"]) for r in racks) / len(racks)
+    if pots < MIN_POTS_PER_RACK:
+        return f"{pots:.1f} pots per rack (a wrong table outline, or another camera?)"
+    if minutes / len(racks) > MAX_MINUTES_PER_RACK:
+        return f"{len(racks)} racks in {minutes:.0f} minutes (a wrong table outline?)"
+    return None
 
 
 def parse_time(text: str) -> float:
@@ -45,14 +62,16 @@ def parse_time(text: str) -> float:
 
 
 def download(url: str, start: float | None = None, end: float | None = None, browser: str | None = None) -> tuple:
-    """Download a video (best mp4 up to 1080p, no audio) into data/raw; only [start, end) seconds when given (a
+    """Download a video (best mp4 up to 720p, no audio) into data/raw; only [start, end) seconds when given (a
     clip of a long stream, cut by ffmpeg as it downloads). With a browser ("firefox"), its signed-in cookies are
     sent (YouTube asks many downloads in a row to sign in). Returns (path, title)."""
     import yt_dlp
     from yt_dlp.utils import download_range_func
     part = "" if start is None and end is None else f"_{int(start or 0)}-{int(end) if end is not None else 'end'}"
-    opts = {"format": "bv*[height<=1080][ext=mp4]/b[height<=1080][ext=mp4]/b", "outtmpl": os.path.join(RAW, f"%(id)s{part}.%(ext)s"),
-            "quiet": True, "noprogress": True, "ffmpeg_location": shutil.which("ffmpeg")}
+    opts = {"format": "bv*[height<=720][ext=mp4]/b[height<=720][ext=mp4]/b", "outtmpl": os.path.join(RAW, f"%(id)s{part}.%(ext)s"),
+            "quiet": True, "noprogress": True, "ffmpeg_location": shutil.which("ffmpeg"),
+            # pieces fetched side by side (one connection is slow); a dropped connection is retried, not the video lost
+            "concurrent_fragment_downloads": 4, "retries": 20, "fragment_retries": 20, "socket_timeout": 60}
     if browser:
         opts["cookiesfrombrowser"] = (browser,)
     if shutil.which("node"):  # YouTube's JS challenges: without them a signed-in download gets no video formats
@@ -177,6 +196,10 @@ def main() -> None:
         print(f"reusing {rec} (same corners)")
     header, frames = load_record(rec)
     racks = analyze(frames, GAMES.get(args.game), header.get("fps"))
+    if not (args.start or args.end):  # a clip may hold a single rack, or part of one
+        why = doubtful(racks, header["frame_count"] / header["fps"] / 60)
+        if why:
+            raise SystemExit(f"not saved: {why}; check the outline in {os.path.join(CORNERS, os.path.basename(rec)[:-6])}.jpg")
     boxes, names = scoreboard.parse_boxes(args.score_boxes) if args.score_boxes else None, args.players
     found = read_board(video) if not boxes or not names else {}
     boxes = boxes or found.get("boxes")
@@ -223,14 +246,20 @@ def main() -> None:
         print(f"{name}: {st['innings']} innings, {st['shots']} shots, {st['pots']} pots, {st['misses']} misses, "
               f"{st['fouls']} fouls")
 
+    hc = board.title_handicap(title)
     os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
     db = store.connect(args.db)
     mid = store.save_match(db, {"source": source, "video": video, "title": title,
                                 "players": None if names == ("A", "B") else names, "ranks": ranks,
                                 "racks_missed": len(missed) if boxes else None,
+                                "level": ",".join(discover.title_level(title)) or None,
+                                "handicap": ",".join(map(str, hc["balls"])) if hc else None,
+                                "handicap_by": board.handicap_side(hc["giver"], list(names or [])) if hc else None,
                                 "clip_start": start, "fps": header["fps"]}, racks)
     db.close()
     print(f"saved match {mid} ({len(racks)} racks, {sum(len(r['pots']) for r in racks)} pots) to {args.db}")
+    if args.url and not (args.start or args.end):  # a whole downloaded video (~1.3 GB): the record and stats are kept
+        os.remove(video)
 
 
 if __name__ == "__main__":

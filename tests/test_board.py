@@ -129,3 +129,50 @@ def test_a_point_is_one_score_going_up_by_one():
     assert B.point([5, 3], [None, None]) is None  # the board hidden
     assert B.point([2, 2], [4, 2]) is None  # two points apart: a misread, or a rack missed on both sides
     assert B.point([2, 2], [3, 3]) is None
+
+
+def test_a_ball_handicap_and_who_gives_it_are_read_from_the_title():
+    assert B.title_handicap("Việt Ái đi chấp Bình Mỹ Đình số 7 | Siêu kinh dị Hạng E") == {
+        "giver": "Việt Ái", "balls": [7]}
+    assert B.title_handicap("Pool 9 Ball - Siêu Kinh Dị : Trung Lạng Sơn chấp Việt Ái số 3 thắng phá") == {
+        "giver": "Trung Lạng Sơn", "balls": [3]}
+    assert B.title_handicap("BRYANT vs NGỌC XĂM (BRYANT CHẤP SỐ 5,7,9,10 ) THỂ THỨC 10 BALL RACE 17") == {
+        "giver": "BRYANT", "balls": [5, 7, 9, 10]}
+    assert B.title_handicap("Bida Độ 9 Bi ★ Giang Còi vs Tuấn Thái Nguyên chấp 6 tại Moscow") == {
+        "giver": None, "balls": [6]}  # who gives it is not said
+    # a game given on the wire, and a handicap with no ball, are no ball handicap
+    assert B.title_handicap("Tùng (E) vs Kim Hoàng (F) - chạm 6 - chấp 1") is None
+    assert B.title_handicap("Việt Ái chấp số Bình Mỹ Đình | Kèo Dị Hạng E") is None
+
+
+def test_a_handicap_spans_about_one_rank_a_ball():
+    assert B.rank_gap([7], 9) == 2 and B.rank_gap([8], 9) == 1 and B.rank_gap([5, 7, 9, 10], 10) == 3
+
+
+def test_the_giver_is_matched_to_player_a_or_b():
+    assert B.handicap_side("Việt Ái", ["Bình Mỹ Đình", "Việt Ái"]) == "B"
+    assert B.handicap_side("Việt Ái", ["Việt Ái", "Bình Mỹ Đình"]) == "A"
+    assert B.handicap_side(None, ["Việt Ái", "Bình Mỹ Đình"]) is None
+
+
+def test_stage_words_game_counts_and_idol_are_no_part_of_a_name():
+    assert B.title_players("PHAN VĂN KIÊN - NGUYỄN MẠNH DŨNG TỨ KẾT POOL 9 BI | NGÀY 6") == [
+        ("PHAN VĂN KIÊN", None), ("NGUYỄN MẠNH DŨNG", None)]
+    assert B.title_players("🔴 TRỰC TIẾP: HOÀNG PT VS KIÊN SẾU10 BALL RACE TO 20/1")[1][0] == "KIÊN SẾU"
+    assert B.title_players("Live : Kinh điển Thế Giới : ignacio - idol Giàng A Báo | Pool 9 Ball")[1][0] == "Giàng A Báo"
+
+
+def test_a_handicap_title_names_the_players_on_both_sides_of_chap():
+    assert B.title_players("Trận chiến Cuối cùng - Việt Ái chấp số Bình Mỹ Đình | Kèo Dị Hạng E") == [
+        ("Việt Ái", None), ("Bình Mỹ Đình", None)]
+
+
+def test_a_doubles_title_names_no_two_players():
+    assert B.title_players("🔴 TRỰC TIẾP: DŨNG MOI + VĂN SINH vs MẠNH TE + HUY C3009 ball - Race to 19") is None
+
+
+def test_dai_chien_and_dau_stand_for_vs():
+    assert B.title_players("Đại Kinh Dị Hạng E | Hải Hà Bánh Cáy đại chiến Việt Ái Hải Dương | Pool 9 Ball") == [
+        ("Hải Hà Bánh Cáy", None), ("Việt Ái Hải Dương", None)]
+    assert B.title_players("idol Giàng A Báo đấu Đình Huấn | Giải Vô Địch Quốc Gia Pool 10ball V1 2019") == [
+        ("Giàng A Báo", None), ("Đình Huấn", None)]

@@ -110,7 +110,8 @@ def main_view(cap) -> np.ndarray:
 
 def record(video: str, corners: list, out: str, view: str = "end", stride: int = 2, model=None,
            max_frames: int | None = None) -> int:
-    """Returns the number of frames written."""
+    """Returns the number of frames written. (Every 4th frame of a 60 fps video was tried: twice as fast, but a
+    rack's end was found late and 3 of its pots missed on one training clip.)"""
     cap = cv2.VideoCapture(video)
     if not cap.isOpened():
         raise SystemExit(f"Cannot open video: {video}")
@@ -118,6 +119,7 @@ def record(video: str, corners: list, out: str, view: str = "end", stride: int =
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     p = Pipeline(fps=fps, model_path=model, view=view, log_path=os.path.join("outputs", "logs", "record_detections.csv"))
+    p.draw = False  # nobody looks: drawing the overlay is wasted time
     with contextlib.redirect_stdout(io.StringIO()):
         for x, y in corners:
             p.mouse_callback(cv2.EVENT_LBUTTONDOWN, x, y)

@@ -49,6 +49,7 @@ class Pipeline:
         # Display options
         self.show_warped_debug = False
         self.draw_cue_stick_debug = True
+        self.draw = True  # False: no overlay is drawn (headless recording), process_frame returns the frame as is
 
         # Table setup (4 clicks)
         self.click_points: list[tuple[int, int]] = []
@@ -148,7 +149,7 @@ class Pipeline:
             self.cloth.learn(frame, self.table_polygon_np)
         detections = self.detector.detect(frame)
         self.stick.update_proximity(detections)
-        output = frame.copy()
+        output = frame.copy() if self.draw else frame
 
         balls, positions, cue_sticks = self._split_detections(detections)
         self.scale.update(balls, self.mapper)
@@ -158,7 +159,7 @@ class Pipeline:
         cue_ball = next(((float(x), float(y)) for _, x, y, lab in objects if is_cueball(lab)), None)
 
         self.stick.update_active(cue_sticks, cue_ball, self.mapper)
-        if self.draw_cue_stick_debug and self.stick.active is not None:
+        if self.draw and self.draw_cue_stick_debug and self.stick.active is not None:
             overlay.draw_active_cue(output, self.stick.active)
 
         self.pots.update_presence(objects, current_ids, self.shot.active, self.scale)
@@ -206,7 +207,8 @@ class Pipeline:
             self.target.reset()
             self.stick.reset_proximity()
         self.cue_path.update(cue_pos, cue_detected, self.scale)
-        overlay.draw_path(output, self.mapper, self.cue_path.trajectory, overlay.YELLOW, 2)
+        if self.draw:
+            overlay.draw_path(output, self.mapper, self.cue_path.trajectory, overlay.YELLOW, 2)
         self.strike.update_soft(cue_ball, self.stick.active, self.mapper, self.scale, self.frame_id)
         self.strike.update_contact(cue_ball, self.stick.active, self.mapper, self.scale, self.frame_id)
         self.target.update(objects, shot_active=self.shot.active, strike_detected=self.strike.detected,
@@ -215,6 +217,8 @@ class Pipeline:
         if self.frame_id % 5 == 0 and objects:
             self._csv_writer.writerows([[self.frame_id, tid, x, y, lab] for tid, x, y, lab in objects])
 
+        if not self.draw:
+            return output
         overlay.draw_overlay(
             output, self.mapper, objects, moving_ids,
             ball_radius=self.scale.ball_radius_table_px,

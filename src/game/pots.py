@@ -37,6 +37,9 @@ class PotDetector:
         self.last_positions: dict[int, tuple[float, float]] = {}
         self.was_active_when_lost: dict[int, bool] = {}
         self.track_labels: dict[int, str] = {}
+        # A track missing this long is forgotten: the tracker dropped it long before (it never comes back under
+        # its id), and without a new rack to clear them, a fixed camera's 3 hours leave thousands to check per frame
+        self.forget_frames = 300
         self.occlusion_min_frames = 31
         self.direction_min_alignment = 0.5  # cosine(velocity, direction to pocket)
 
@@ -106,6 +109,10 @@ class PotDetector:
                     continue
                 self.last_positions[tid] = (float(pp[0]), float(pp[1]))
             prev_missing = self.missing_frames.get(tid, 0)
+            if prev_missing >= self.forget_frames:
+                self._forget(tid)
+                self.seen_ids.discard(tid)
+                continue
             self.missing_frames[tid] = prev_missing + 1
             if prev_missing == 0:
                 self.was_active_when_lost[tid] = self.motion.last_seen_moving.get(tid, False) or shot_active

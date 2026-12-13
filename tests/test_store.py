@@ -69,3 +69,16 @@ def test_racks_the_board_says_were_missed_are_saved_with_the_match():
     assert db.execute("SELECT racks_missed FROM matches WHERE id = ?", (mid,)).fetchone() == (1,)
     mid = store.save_match(db, dict(MATCH, clip_start=0.0), RACKS)
     assert db.execute("SELECT racks_missed FROM matches WHERE id = ?", (mid,)).fetchone() == (None,)
+
+
+def test_the_level_of_a_match_is_saved():
+    db = store.connect(":memory:")
+    mid = store.save_match(db, dict(MATCH, level="E,F"), RACKS)
+    assert db.execute("SELECT level FROM matches WHERE id = ?", (mid,)).fetchone() == ("E,F",)
+
+
+def test_a_channel_s_success_is_its_share_of_videos_that_gave_a_match():
+    db = store.connect(":memory:")
+    for i, status in enumerate(["analyzed", "analyzed", "failed", "candidate"]):
+        store.save_video(db, {"id": str(i), "url": "u", "channel": "club", "status": status})
+    assert store.channel_success(db) == {"club": (2 + 1) / (3 + 2)}

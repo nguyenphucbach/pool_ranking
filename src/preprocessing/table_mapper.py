@@ -52,8 +52,9 @@ class TableMapper:
         """Table -> image coordinates (for overlays)."""
         if self.H is None:
             return int(x), int(y)
-        inv = np.linalg.inv(self.H).astype(np.float32)
-        out = cv2.perspectiveTransform(np.array([[[x, y]]], dtype=np.float32), inv)
+        if getattr(self, "_inv_of", None) is not self.H:  # inverted once per homography, not once per point
+            self._inv, self._inv_of = np.linalg.inv(self.H).astype(np.float32), self.H
+        out = cv2.perspectiveTransform(np.array([[[x, y]]], dtype=np.float32), self._inv)
         return int(out[0][0][0]), int(out[0][0][1])
 
     def warp_frame(self, frame: np.ndarray) -> np.ndarray:

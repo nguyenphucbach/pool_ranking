@@ -4,8 +4,11 @@ Tables:
     matches: id, source (URL or file), video (file analyzed), title, player_a, player_b, rank_a, rank_b (from the
              title, NULL if not known), clip_start (s into the source), fps, analyzed_at,
              racks_missed (score changes on the board that no rack found accounts for: racks the analysis
-             missed; NULL when no board was read)
-    racks:   match_id, rack (1-based), start_frame, break_frame (NULL if the video starts mid-rack), end_frame,
+             missed; NULL when no board was read), level (the ranks the title gives the whole match or
+             tournament, e.g. 'E,F', or 'QG' for a national championship; NULL if none), handicap (the balls
+             that win a rack for the weaker player, e.g. '7' or '5,7,9,10'; NULL if none), handicap_by ('A'/'B':
+             the stronger player, who gives it; NULL if not known)
+    racks:  match_id, rack (1-based), start_frame, break_frame (NULL if the video starts mid-rack), end_frame,
              winner ('A' = player_a, 'B' = player_b, NULL if not known)
     pots:    match_id, rack, frame (in the analyzed video), seconds (into the source), color (L, a, b),
              on_break (1: dropped from the break shot, the break's result), by ('A'/'B': who potted it, NULL if not known)
@@ -30,7 +33,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS matches (
     id INTEGER PRIMARY KEY, source TEXT NOT NULL, video TEXT NOT NULL, title TEXT,
     player_a TEXT, player_b TEXT, clip_start REAL NOT NULL, fps REAL NOT NULL, analyzed_at TEXT NOT NULL,
-    rank_a TEXT, rank_b TEXT, racks_missed INTEGER);
+    rank_a TEXT, rank_b TEXT, racks_missed INTEGER, level TEXT, handicap TEXT, handicap_by TEXT);
 CREATE TABLE IF NOT EXISTS racks (
     match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE, rack INTEGER NOT NULL,
     start_frame INTEGER NOT NULL, break_frame INTEGER, end_frame INTEGER NOT NULL, winner TEXT,
@@ -50,7 +53,7 @@ CREATE TABLE IF NOT EXISTS videos (
 
 
 def connect(path: str) -> sqlite3.Connection:
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path, timeout=60)  # several videos analyzed at once save to it
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
     if "on_break" not in [c[1] for c in db.execute("PRAGMA table_info(pots)")]:  # a database from before on_break
@@ -64,12 +67,17 @@ def connect(path: str) -> sqlite3.Connection:
         db.execute("ALTER TABLE matches ADD COLUMN rank_b TEXT")
     if "racks_missed" not in [c[1] for c in db.execute("PRAGMA table_info(matches)")]:  # from before the check
         db.execute("ALTER TABLE matches ADD COLUMN racks_missed INTEGER")
+    if "level" not in [c[1] for c in db.execute("PRAGMA table_info(matches)")]:  # from before levels
+        db.execute("ALTER TABLE matches ADD COLUMN level TEXT")
+    if "handicap" not in [c[1] for c in db.execute("PRAGMA table_info(matches)")]:  # from before handicaps
+        db.execute("ALTER TABLE matches ADD COLUMN handicap TEXT")
+        db.execute("ALTER TABLE matches ADD COLUMN handicap_by TEXT")
     return db
 
 
 def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
     """match: {"source", "video", "title", "players": (a, b), "ranks": (a, b), "clip_start", "fps",
-    "racks_missed"}; racks: analyze() output, each
+    "racks_missed", "level", "handicap", "handicap_by"}; racks: analyze() output, each
     with "innings" from shots.innings() when known. Returns the match id."""
     with db:
         db.execute("DELETE FROM matches WHERE source = ? AND clip_start = ? AND video = ?",
@@ -78,9 +86,10 @@ def save_match(db: sqlite3.Connection, match: dict, racks: list) -> int:
         ra, rb = (list(match.get("ranks") or []) + [None, None])[:2]
         cur = db.execute(
             "INSERT INTO matches (source, video, title, player_a, player_b, rank_a, rank_b, clip_start, fps, "
-            "analyzed_at, racks_missed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "analyzed_at, racks_missed, level, handicap, handicap_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (match["source"], match["video"], match.get("title"), a, b, ra, rb, match["clip_start"], match["fps"],
-             datetime.datetime.now().isoformat(timespec="seconds"), match.get("racks_missed")))
+             datetime.datetime.now().isoformat(timespec="seconds"), match.get("racks_missed"), match.get("level"),
+             match.get("handicap"), match.get("handicap_by")))
         mid = cur.lastrowid
         for k, r in enumerate(racks, 1):
             db.execute("INSERT INTO racks VALUES (?, ?, ?, ?, ?, ?)",
@@ -106,10 +115,18 @@ def known_videos(db: sqlite3.Connection) -> set:
 
 
 def videos_to_analyze(db: sqlite3.Connection, limit: int | None = None) -> list:
-    """The candidate videos, oldest found first: [{"id", "url", "title"}]."""
-    rows = db.execute("SELECT id, url, title FROM videos WHERE status = 'candidate' ORDER BY found_at, id"
+    """The candidate videos, oldest found first: [{"id", "url", "title", "channel"}]."""
+    rows = db.execute("SELECT id, url, title, channel FROM videos WHERE status = 'candidate' ORDER BY found_at, id"
                       + (" LIMIT ?" if limit else ""), (limit,) if limit else ()).fetchall()
-    return [{"id": i, "url": u, "title": t} for i, u, t in rows]
+    return [{"id": i, "url": u, "title": t, "channel": c} for i, u, t, c in rows]
+
+
+def channel_success(db: sqlite3.Connection) -> dict:
+    """channel -> share of its videos analyzed so far that gave a match: (analyzed + 1) / (analyzed + failed + 2),
+    so a channel with little history sits near a half."""
+    rows = db.execute("SELECT channel, SUM(status = 'analyzed'), SUM(status = 'failed') FROM videos "
+                      "WHERE status IN ('analyzed', 'failed') GROUP BY channel").fetchall()
+    return {c: (a + 1) / (a + f + 2) for c, a, f in rows}
 
 
 def mark_video(db: sqlite3.Connection, video_id: str, status: str, reason: str | None = None) -> None:
