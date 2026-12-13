@@ -1,0 +1,228 @@
+{
+ "video": "p9TNJswb9RM_2198-2798.mp4",
+ "frame_count": 36141,
+ "players": {
+  "A": "TUYÊN CON (top row on the board; black T-shirt, 'AMBITION' print on the back, black shorts with 'R' print)",
+  "B": "TIẾN MINH (bottom row; blue/navy patterned 'CPBA 99 TOURNAMENT / TIẾN MINH TH' shirt, blue gloves)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "DESTINY live stream, 9 BI - RACE 15, YouTube p9TNJswb9RM from 2198 s, 60 fps, 1280x720. One fixed camera from the near end of the table, whole clip; no camera cuts or replays seen. A referee in a red '99 Billiards Club' shirt re-racks and often stands in front of the camera.",
+  "Ball set: yellow, blue, red, purple, pink, green, an orange-brown ball (labelled 'orange'; it may be the 7/brown of this set), black, nine. Potting order in racks 2-4 suggests pink and purple are the 4/5 and the orange-brown ball is the 7.",
+  "Handicap: NO rack in the clip ended with the nine potted. Rack 1 ended when B potted the orange-brown ball, rack 2 when B potted the black, rack 3 when A potted the orange-brown ball; each time the referee re-racked with the nine still on the table. So the rack is won on the 7 (and above?) here; 'left' therefore includes the nine.",
+  "Board: 10-2 at clip start; 10-4 from ~12000 (mid rack 2, probably a late update for rack 1 plus one more?), 10-5 at ~15300 after rack 2, briefly '9-5' at ~25200 (overlay glitch) then 11-5 after rack 3; 11-5 at clip end. Score changes do not line up one-to-one with racks; trust the table, not the board.",
+  "Rack 1 (clip starts mid-rack): green, orange, purple, nine on the table. A (Tuyên Con) shot around 900 without potting; B then ran purple (1921-1981), green (2941-3001), orange (3541-3601). Referee starts collecting at ~3721. B wins.",
+  "Rack 2: B breaks (7081-7111) - winner breaks. Orange dropped on the break into the near-left corner (seen 7171, gone 7231). B came back; A played ~8700-9500 without potting; B then potted yellow, blue, red, pink, purple, green, black. Pink went into the far-left corner while B's body hid the table (seen 12601, gone 12661). Re-rack starts ~15061, nine still on the table. B wins (board 4->5).",
+  "Rack 3: B breaks 17101-17116 (far end; referee hides most of the table). The black rolled slowly into the far-left corner pocket from the break, sat visible in the pocket jaw 17401-17521 and is gone at 17551: labelled on_break (less sure of the gone frame: it may have been in the pocket already). B then missed/safety; A (Tuyên Con) ran yellow, blue, red, pink, purple, green, orange. Re-rack starts ~23701 with the nine still there. A wins (board -> 11).",
+  "Rack 4: A breaks 26551-26581, nothing potted on the break. B at the table ~27100-28000, no pot. A then potted yellow, blue, red, pink; missed ~32000; B ~32700-33300 no pot; A potted purple (35161-35221) and missed; B at the table at clip end. Left at end: green, orange, black, nine, white.",
+  "A small blue/teal object on the near rail (~28000-28600 and ~34800-36000) is chalk, not a ball.",
+  "Seen/gone are from 1 s sheets (60 frames) unless noted; rack 2 break pot and rack 3 break from 0.25-0.5 s sheets."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 3721,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 1921,
+     "gone": 1981,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 2941,
+     "gone": 3001,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 3541,
+     "gone": 3601,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    7081,
+    7111
+   ],
+   "start_balls": 9,
+   "end": 15061,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 7171,
+     "gone": 7231,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 10741,
+     "gone": 10801,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 11221,
+     "gone": 11281,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 11821,
+     "gone": 11881,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 12601,
+     "gone": 12661,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 13201,
+     "gone": 13261,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 13981,
+     "gone": 14041,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 14761,
+     "gone": 14821,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    17101,
+    17116
+   ],
+   "start_balls": 9,
+   "end": 23701,
+   "winner": "A",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 17521,
+     "gone": 17551,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 19621,
+     "gone": 19681,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 20641,
+     "gone": 20701,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 21361,
+     "gone": 21421,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 21841,
+     "gone": 21901,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 22321,
+     "gone": 22381,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 22861,
+     "gone": 22921,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 23461,
+     "gone": 23521,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    26551,
+    26581
+   ],
+   "start_balls": 9,
+   "end": 36141,
+   "winner": null,
+   "left": [
+    "green",
+    "orange",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 28561,
+     "gone": 28621,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 29701,
+     "gone": 29761,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 30481,
+     "gone": 30541,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 31381,
+     "gone": 31441,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 35161,
+     "gone": 35221,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

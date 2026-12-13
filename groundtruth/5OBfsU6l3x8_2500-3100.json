@@ -1,0 +1,76 @@
+{
+ "video": "5OBfsU6l3x8_2500-3100.mp4",
+ "frame_count": 36120,
+ "players": {
+  "A": "NGUYỄN HOÀNG PHONG (Đà Nẵng) (top row on the board; black jacket, blue gloves)",
+  "B": "NGUYỄN TIẾN TRUNG (Bắc Ninh) (bottom row; white shirt, black waistcoat)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Đại hội Thể thao toàn quốc X 2026, 9-ball, VÒNG 16, RACE TO 9, 60 fps 1280x720. One fixed camera looking down the table from the near end for the whole clip (no cuts/replays). Board 3-1 for the whole clip.",
+  "The overhead inset at the right of the frame shows a DIFFERENT table/match (other balls, a player shooting while nobody is at our table) - ignore it; labels are from the main view only.",
+  "Colour grading makes the cue ball look yellow (the real 1-ball/yellow is already gone) and the nine look dark with a yellow band.",
+  "Who shoots: the white dot on the scoreboard next to a name marks the player at the table; black-jacket man = Hoàng Phong (A), white shirt = Tiến Trung (B).",
+  "One rack, started before the clip, not finished at clip end (nine + cue still on table, board unchanged 3-1). Balls at clip start: red (in the near-left pocket jaw area), pink-red numbered ball, orange, green, brown, black, nine.",
+  "Ball naming uncertain: two reddish balls. The first one potted (darker red) is labelled 'red' (3); the second (lighter, pinkish-red, numbered) is labelled 'pink' (probably the 4 of this set).",
+  "A scratched ~4500 (cue ball disappears ~75 s, back on table ~6300 with ball in hand for B); not a pot. A long safety exchange follows (~110-220 s).",
+  "B runs out orange, green, brown, black from ~496 s to ~588 s; clip ends with B about to shoot the nine."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 36120,
+   "winner": null,
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 3301,
+     "gone": 3361,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 13651,
+     "gone": 13666,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 29878,
+     "gone": 29881,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 31681,
+     "gone": 31687,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 33331,
+     "gone": 33346,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 35305,
+     "gone": 35308,
+     "pocket": "near-left",
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

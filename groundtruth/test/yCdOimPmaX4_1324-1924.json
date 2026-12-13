@@ -1,0 +1,123 @@
+{
+ "video": "yCdOimPmaX4_1324-1924.mp4",
+ "frame_count": 18124,
+ "players": {
+  "A": "Thien Luong? (black T-shirt, dark hair, shorts, black glove; the side whose flip-card score changes after rack 1)",
+  "B": "Baseth Mocaibat? (yellow T-shirt, bleached hair, yellow glove)"
+ },
+ "total_balls": 11,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right; the user confirms the match is 10-ball. Player names are still the draft's guess). TEST SET: do not tune the analysis on this clip.",
+  "10-ball, title 'THIEN LUONG VS BASETH MOCAIBAT THE THUC 10 BALL RACE 17'; YouTube yCdOimPmaX4 from 1324 s, 29.97 fps, 640x360 only. One fixed camera from above one end of the table (break end far, near the wall). No video scoreboard overlay; only a small physical flip-card score stand on the wall (red left, blue right), unreadable at this resolution. A purple logo watermark wanders around the bottom of the table. A man on the next table on the left (navy shirt, barefoot) often walks through the picture; he is not a player.",
+  "PLAYER NAMES ARE A GUESS: nothing on screen links the names to the two people. A = black-shirt player, B = yellow-shirt player. The left (red) flip card changes between ~9000 and ~12000 (after rack 1, which A won), so A is probably on the left of the card; names assigned in title order. Please confirm.",
+  "Ball names by color. 'pink' = a light red / salmon ball, clearly lighter than the red 3 (its number is unknown, probably 5 or 7). 'orange' = the dark orange ball. 'navy' = the blue-striped 10 (it sat on the foot spot most of rack 1). 'blue' = solid blue 2. In rack 1 A potted the green before the orange, so the orange may be the 7 and the pink the 5; not certain.",
+  "Rack 1: A breaks (cue ball struck ~f 121-181), nothing potted on the break. Safety play until ~4200; B (yellow) hits the 1 and the cue ball/1 knocks the pink into the left side pocket (4287-4317); then A takes over (~4600) and runs yellow, blue, red, purple, green, orange, black, nine. The 10 (navy) is NOT potted: after the 9 drops (~9720) A rolls the cue ball aside and starts re-racking at ~9800, and the 10 is picked up by hand later (~10000). Treated as the last ball waived/conceded; winner A (A also breaks rack 2). end = start of re-racking.",
+  "Rack 2: A breaks (11509-11539); the orange drops on the break (into the top-right corner, gone 11659-11689). Long safety exchange 11700-17500 (A ~11700-13700, B ~14000-14600, A ~15200-15600, B ~15700-17100). A pots the yellow into the left side pocket at 17623-17653. The clip ends mid-rack with 8 object balls on the table.",
+  "Seen/gone windows were tightened to 1 s (30 frames) on zoomed crops. The green pot window is 2 s (cue at 7344 hides the corner). 'by' is from who was at the table; fairly confident for all pots."
+ ],
+ "racks": [
+  {
+   "break": [
+    121,
+    181
+   ],
+   "start_balls": 10,
+   "end": 9801,
+   "winner": "A",
+   "left": [
+    "navy",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "pink",
+     "seen": 4287,
+     "gone": 4317,
+     "by": "B"
+    },
+    {
+     "ball": "yellow",
+     "seen": 4886,
+     "gone": 4916,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 5366,
+     "gone": 5396,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 6295,
+     "gone": 6325,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 6714,
+     "gone": 6744,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 7314,
+     "gone": 7374,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 8243,
+     "gone": 8273,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 9202,
+     "gone": 9232,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 9711,
+     "gone": 9741,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    11509,
+    11539
+   ],
+   "start_balls": 10,
+   "end": 18124,
+   "winner": null,
+   "left": [
+    "pink",
+    "green",
+    "blue",
+    "red",
+    "purple",
+    "black",
+    "nine",
+    "navy",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 11659,
+     "gone": 11689,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 17623,
+     "gone": 17653,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

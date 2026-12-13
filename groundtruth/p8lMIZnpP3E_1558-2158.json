@@ -1,0 +1,106 @@
+{
+ "video": "p8lMIZnpP3E_1558-2158.mp4",
+ "frame_count": 36245,
+ "players": {
+  "A": "Phan Hoàng - Vũng Tàu (left on the board; young player in a white long-sleeve shirt, black trousers, no mask)",
+  "B": "Đặng Bắc Ninh (right on the board; dark navy long-sleeve shirt)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Giải Billiards Vô Địch Quốc Gia Việt Nam - Đà Nẵng 11/2020 (Hợp Cơ stream), 9-ball, Race to 09. YouTube p8lMIZnpP3E from 1558 s, 60 fps, 1280x720. One fixed camera from the near end looking down the table for the whole clip; no camera cuts or replays seen.",
+  "Board: 00-03 at clip start, 00-04 from ~2700 (after rack 1); 00-04 at clip end.",
+  "Ball set (Aramith-style): yellow (1, golden), blue (2), red (3), pink (4, the purple of this set looks pink), orange (5, a red-orange ball, easy to confuse with red), green (6), maroon (7), black (8), nine (yellow stripe).",
+  "Player identity: B (navy shirt) shot the whole of rack 1 and the board went 03->04, so navy = Đặng Bắc Ninh; he then broke rack 2 (winner breaks). An older man in a white shirt, tie, mask and white gloves who racks and cleans the table (2400-4800, 7380-8000) is a referee, not player A.",
+  "Rack 1 (clip starts mid-rack): nine, maroon and cue on the table. B potted the maroon into the near-right corner (~931) and the nine into the near-left corner (~2041). B starts pulling balls out of the pockets at ~2161; the referee racks from ~2400 to ~5100.",
+  "Rack 2: B breaks from the far end, cue strike between 6883 and 6889. Green dropped into the near-left corner on the break (in the jaw at 6913, gone 6919); no other ball fell. Long safety exchange ~7000-19800 with no pots (A shot around 12900-13500, B around 17100-17400). A then ran yellow (left-middle, ~20300), blue (near-left, ~21590), red (far-left, ~23690), missed/played the pink ~26200. B came back and potted pink (near-right, ~30970) and orange (near-right, ~33480). Clip ends with B at the table: maroon, black, nine and cue still on; rack unfinished, winner null.",
+  "The orange (5) pot is very fast: at 33475 it is moving near the near-right corner, gone by 33481-33484."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 2161,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "maroon",
+     "seen": 931,
+     "gone": 961,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 2041,
+     "gone": 2071,
+     "pocket": "near-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    6883,
+    6889
+   ],
+   "start_balls": 9,
+   "end": 36245,
+   "winner": null,
+   "left": [
+    "maroon",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "green",
+     "seen": 6913,
+     "gone": 6919,
+     "pocket": "near-left",
+     "by": "B",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 20281,
+     "gone": 20311,
+     "pocket": "left-middle",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 21571,
+     "gone": 21601,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 23671,
+     "gone": 23701,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 30961,
+     "gone": 30991,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 33478,
+     "gone": 33484,
+     "pocket": "near-right",
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}
