@@ -1,0 +1,137 @@
+{
+ "video": "GGxC57tJfPQ_1119-1719.mp4",
+ "frame_count": 18091,
+ "players": {
+  "A": "Đức Hey (G) (left on the board; patterned black 'HEY BILLIARDS CLUB' jersey with pink/orange, black glove)",
+  "B": "Phạm Chung (F) (right; plain black T-shirt with plaid sleeves)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "Hey Billiards Cup SS2, Vòng Loại, race to 8, 9-ball rack (9 object balls); YouTube GGxC57tJfPQ from 1119 s, 30 fps, 1280x720. One fixed camera from above the near end of the table; the far (top) end is the head end where the breaks are struck. Board at clip start 04-02.",
+  "Ball set: yellow, blue, red, purple, PINK, an orange-brown ball named 'brown' here, green, black, nine. Numbers could not be read. Order of play (yellow, red, pink, purple, green, brown) suggests pink is the 4, purple the 5 and the orange-brown ball the 7. If the analyzer names the orange-brown ball 'orange', it is this one.",
+  "Handicap ('chấp 1'): rack 1 was won by B potting the BLACK while the nine was still on the table. The nine was never potted (it is still on the table at the re-rack, 6751-7351). The board went 04-02 -> 04-03 (the wall board briefly showed 5-2, then 4-3). So the black (8) was a game ball here, apparently for B. This does not obviously match the title's ranks (F is the stronger rank), so the handicap direction needs checking.",
+  "Seen/gone are read on sheets every 5 s (150 frames). Timing is coarse; counts should be exact.",
+  "Rack 1: A breaks (struck between 151 and 181); the blue drops on the break. A pots yellow, red, pink and purple, with safety exchanges between them. B pots green, brown and black (game). End = 6751; the nine and white are left. Re-rack ~6900-7950.",
+  "Rack 2: B (winner of rack 1) breaks (struck between 8131 and 8191); the purple drops on the break, but A is at the table right after, so B's turn after the break is unclear. Not checked whether B made a quick shot. There was a long safety battle 8400-15000 with ball-in-hand placements (B placed the cue ball ~11400-11850). A pots yellow (15001-15151) and blue (15301-15451); who shot the blue is a little less sure. B pots red, pink and green. The clip ends mid-rack with brown, black, nine and white on the table; winner null.",
+  "No cue-ball pockets were seen at the 5 s sampling. Fouls were inferred only from ball-in-hand placements."
+ ],
+ "racks": [
+  {
+   "break": [
+    151,
+    241
+   ],
+   "start_balls": 9,
+   "end": 6751,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 151,
+     "gone": 241,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 2101,
+     "gone": 2251,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 2551,
+     "gone": 2701,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 3001,
+     "gone": 3151,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 4651,
+     "gone": 4801,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 5401,
+     "gone": 5551,
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 5701,
+     "gone": 5851,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 6601,
+     "gone": 6751,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    8131,
+    8251
+   ],
+   "start_balls": 9,
+   "end": 18091,
+   "winner": null,
+   "left": [
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 8131,
+     "gone": 8251,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 15001,
+     "gone": 15151,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 15301,
+     "gone": 15451,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 16801,
+     "gone": 16951,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 17251,
+     "gone": 17401,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 17701,
+     "gone": 17851,
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

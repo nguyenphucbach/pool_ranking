@@ -1,0 +1,183 @@
+{
+ "video": "p4cb-ACGrC0_2461-3061.mp4",
+ "frame_count": 18072,
+ "players": {
+  "A": "Định Vạn (top row of the board, rank letter A; white/cream T-shirt, grey-tinted hair, pink glove)",
+  "B": "Bảo Chuppy (bottom row of the board, rank letter C; title says 'Bảo Cuti'; black T-shirt, dark glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "YouTube p4cb-ACGrC0 from 2461 s, 10 min, 30 fps, PORTRAIT 360x640: one fixed camera above one short end of the table, the table fills only ~250x150 px in the upper middle; scoreboard (race to 14) below the table, an app advert below that. Balls are only a few pixels wide: ball counts are fairly sure, colour names less so.",
+  "9-ball. The set has a red (darker) AND a pink (lighter) ball, plus one orange/brown-looking ball; which of red/pink is the 3 and which the 7 is not certain (pink may be the 3). Names here are by visible colour.",
+  "Handicap 'chấp 3' (title): nothing about it can be seen in the picture; no ball is re-spotted in the clip.",
+  "A/B by the board rows. White shirt = A is inferred: the white-shirt player broke racks 1 and 2, the board gave rack 1 to A (5-7 -> 6-7), and after rack 2 (black shirt ran out) the board went 6-7 -> 6-8 and the black-shirt player broke rack 3 (winner breaks).",
+  "Rack 1: break by A ~f151-181; the yellow drops during the break (taken as on_break). A missed the nine at ~f5851 (nine stopped on the near cushion, cue ball on the far rail). B then handled the cue ball and played from the far end (~f7020-7290) without the nine moving; the board then gave the rack to A (6-7 at f7411) and the referee picked up the nine while re-racking (nine gone f7411-7441). So rack 1 ends with the nine NOT potted - probably a foul/forfeit by B (3-foul rule?), reason not visible. The 'end' is the board change.",
+  "Rack 1 pot by: the pink (f3751-3901) is by B (black shirt at the table); all others by A. A small white object on the near-left rail at ~f720-1000 is not a ball (ignored).",
+  "Rack 2: break by A f8581-8611, dry break (all 9 still on the table at f8851). B pots yellow and blue, misses ~f12151; A pots red, pink, black, then plays safe; B pots purple, green, orange and the nine (nine gone f16381-16471, the shooter's head partly hides it). Board 6-7 -> 6-8 only appears ~f17551 (late).",
+  "Rack 3: break by B ~f17596-17626; the orange seems to drop very fast during the break (8 object balls left at f17641/17656) - uncertain which ball (could be the brown/7) and the pocket is not visible. The clip ends during B's turn after the break.",
+  "Seen/gone windows are 1-5 s; timing of rack-1 pots is coarse (5 s sheets).",
+  "User's note on rack 2's black (f13501-13651): 'the black was not in yet, it stayed on the cushion; Định Vạn potted the black after the orange'; the user still marked the pot right. On the sheets the black rolls into the near-left corner at ~f13576-13606 and is not seen again, so the pot is kept as drafted."
+ ],
+ "racks": [
+  {
+   "break": [
+    151,
+    181
+   ],
+   "start_balls": 9,
+   "end": 7411,
+   "winner": "A",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 181,
+     "gone": 241,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 961,
+     "gone": 1021,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 1651,
+     "gone": 1801,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 3751,
+     "gone": 3901,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 4351,
+     "gone": 4501,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 4501,
+     "gone": 4651,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 4801,
+     "gone": 4951,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 5401,
+     "gone": 5551,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    8581,
+    8611
+   ],
+   "start_balls": 9,
+   "end": 16471,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 11251,
+     "gone": 11281,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 11581,
+     "gone": 11641,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 12601,
+     "gone": 12751,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 13201,
+     "gone": 13351,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 13501,
+     "gone": 13651,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 14701,
+     "gone": 14851,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 15451,
+     "gone": 15601,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 15901,
+     "gone": 16051,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 16381,
+     "gone": 16471,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    17596,
+    17626
+   ],
+   "start_balls": 9,
+   "end": 18072,
+   "winner": null,
+   "left": [
+    "yellow",
+    "blue",
+    "red",
+    "purple",
+    "green",
+    "pink",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 17626,
+     "gone": 17656,
+     "on_break": true
+    }
+   ]
+  }
+ ]
+}

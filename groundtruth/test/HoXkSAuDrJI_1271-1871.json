@@ -1,0 +1,125 @@
+{
+ "video": "HoXkSAuDrJI_1271-1871.mp4",
+ "frame_count": 36024,
+ "players": {
+  "A": "DƯƠNG TOÀN (top on the overlay board; white shirt, white shorts, blue glove)",
+  "B": "GÀ (bottom on the overlay board; dark navy polo, green glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "YOLO 9 Ball Only H Tournament (YOLO Pool Arena), 9-ball, race to 7; YouTube HoXkSAuDrJI 1271-1871 s, 59.94 fps, 1280x720. One fixed camera from behind one end of the table (overlay board bottom-left, LED board on the far wall). A rack marker (triangle) lies on the cloth near the foot spot all clip; a small dark object sits on the near rail near the right corner (not a ball).",
+  "Player identity is inferred from the score: the navy-shirt player wins rack 1 (pots the 8 and 9) and the overlay goes DƯƠNG TOÀN 1 - GÀ 1 -> 1-2, so navy shirt = GÀ (B), white shirt = DƯƠNG TOÀN (A). The LED wall board shows A 002 / B 001 after rack 1, i.e. its 'A' is GÀ; we follow the overlay order. Please confirm the shirt-to-name mapping.",
+  "Rack 1: GÀ breaks (frames 346-361); brown drops in the near-left corner during the break and the yellow rolls slowly into the far-right corner ~5 s later (still from the break, nobody shot). GÀ pots blue and red, plays a shot that leaves DƯƠNG TOÀN in; turns swap several times (DƯƠNG TOÀN fouls around f=5400-6300, GÀ takes ball in hand). DƯƠNG TOÀN pots purple, orange and green (green was frozen on the far rail and went fast along it into the far-left corner, f=13056-13068), then misses the 8; GÀ pots 8 and 9. Overlay 1-1 -> GÀ 2 at ~f=15600-15885.",
+  "Rack 2: GÀ breaks (winner breaks), blue drops in the far-left corner from the break. GÀ plays on, then DƯƠNG TOÀN pots yellow and red; after that long safety exchange with ball-in-hand fouls, no more pots to the end of the clip (score stays 1-2).",
+  "Timing: windows were refined at 1 s steps (rack-1 break balls at 0.05-0.25 s), so seen/gone windows are <= 1 s except where noted. Fouls with cue ball in hand are not listed as pots."
+ ],
+ "racks": [
+  {
+   "break": [
+    346,
+    361
+   ],
+   "start_balls": 9,
+   "end": 15166,
+   "winner": "B",
+   "pots": [
+    {
+     "ball": "brown",
+     "seen": 376,
+     "gone": 385,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 645,
+     "gone": 660,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 1979,
+     "gone": 2039,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 7494,
+     "gone": 7553,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 10131,
+     "gone": 10191,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 11629,
+     "gone": 11689,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 13056,
+     "gone": 13068,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 14626,
+     "gone": 14686,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 15106,
+     "gone": 15166,
+     "by": "B"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    18522,
+    18582
+   ],
+   "start_balls": 9,
+   "end": 36024,
+   "winner": null,
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 18702,
+     "gone": 18762,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 20860,
+     "gone": 20920,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 22239,
+     "gone": 22299,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "purple",
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ]
+  }
+ ]
+}

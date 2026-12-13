@@ -1,0 +1,197 @@
+{
+ "video": "TbZOML5Dx4k_2455-3055.mp4",
+ "frame_count": 18083,
+ "players": {
+  "A": "PHƯƠNG NAM (left on the board; white shirt with a round logo badge, no tie)",
+  "B": "MẠNH TÙNG (right on the board; dark grey jacket/shirt, face mask)"
+ },
+ "total_balls": 11,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "GIẢI VĐQG 10 BI NAM - NHÁNH THẮNG, race to 7, 10-ball, YouTube TbZOML5Dx4k from 2455 s, 30 fps, 1280x720. One fixed camera from the near end of the table for the whole clip; no cuts or replays seen. Referees (white shirt + tie, later a light-blue shirt) come to the table to re-spot balls and re-rack.",
+  "Ball set: yellow 1 looks golden/orange, orange 5 looks orange-red, 4 is pink (no purple), 8 black, 9 yellow stripe ('nine'), 10 blue stripe ('navy'). Colours of rack 1 inferred from the rotation order (orange, green, maroon, black, nine, navy were potted in that order).",
+  "Score: overlay 3-3 at clip start; overlay changed to 3-4 during rack 2 (B won rack 1) and then stayed 3-4 to the end (overlay lags). The physical LED board on the right at the end shows 03-05, so B also won rack 2.",
+  "Identity: B = grey jacket ran out racks 1 and 2 and made every pot in the clip; A = white shirt played only safeties/the rack-2 break in this clip.",
+  "Rack 1: starts before the clip (break null) with orange, green, maroon, black, nine, navy + cue left; long safety exchange (A at ~1350-1500 and ~3600-3900, B in between) then B ran out from ~4300. end 5731 = balls start coming out of pockets for re-racking.",
+  "Rack 2: A breaks (strike 8431-8461). The 10 (navy) appears to have dropped on the break and was re-spotted on the foot spot by the referee (~8640-8700): NOT listed as a pot. Nothing else dropped; A then played safeties; B came to the table ~10350 and ran all 10 balls in order. end 13800 (re-rack starts ~13950).",
+  "Rack 3: B breaks (strike 15541-15571; alternating break). The navy (10) dropped in the near-right corner on the break (seen 15616, gone 15631) and was re-spotted by the referee ~15856: NOT listed as a pot. The orange dropped in the left side pocket on the break (seen 15706, gone 15721). B kept the table and potted yellow, blue, red, pink, green; clip ends with B still at the table, black, nine, maroon, navy left.",
+  "Uncertain: rack 3 pink gone may be 17431-17461 (player blocks the view at 17431). The re-spotted ball in rack 2 is inferred to be the navy by counting balls (9 object balls at 8551, 10 at 9001 with the navy near the spot)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 10,
+   "end": 5731,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 4471,
+     "gone": 4501,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 4681,
+     "gone": 4711,
+     "by": "B"
+    },
+    {
+     "ball": "maroon",
+     "seen": 4891,
+     "gone": 4921,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 5311,
+     "gone": 5341,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 5371,
+     "gone": 5401,
+     "by": "B"
+    },
+    {
+     "ball": "navy",
+     "seen": 5626,
+     "gone": 5641,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    8431,
+    8461
+   ],
+   "start_balls": 10,
+   "end": 13800,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 10681,
+     "gone": 10711,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 11371,
+     "gone": 11401,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 11851,
+     "gone": 11881,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 12151,
+     "gone": 12181,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 12331,
+     "gone": 12361,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 12691,
+     "gone": 12721,
+     "by": "B"
+    },
+    {
+     "ball": "maroon",
+     "seen": 12931,
+     "gone": 12961,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 13261,
+     "gone": 13291,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 13501,
+     "gone": 13531,
+     "by": "B"
+    },
+    {
+     "ball": "navy",
+     "seen": 13711,
+     "gone": 13741,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    15541,
+    15571
+   ],
+   "start_balls": 10,
+   "end": 18083,
+   "winner": null,
+   "left": [
+    "black",
+    "nine",
+    "maroon",
+    "navy",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 15706,
+     "gone": 15721,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 16621,
+     "gone": 16651,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 16891,
+     "gone": 16906,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 17131,
+     "gone": 17161,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 17401,
+     "gone": 17461,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 17761,
+     "gone": 17791,
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

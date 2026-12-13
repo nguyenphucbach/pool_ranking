@@ -1,0 +1,109 @@
+{
+ "video": "8QDn0JIGmJo_2000-2600.mp4",
+ "frame_count": 18114,
+ "players": {
+  "A": "ĐỨC ANH (E) (left on the board; grey T-shirt, glasses, black glove)",
+  "B": "THANH HÙNG (F) (right on the board; white T-shirt, 'THAT'S AWFUL LOT...' print on the back)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "WOP Giải Winner Takes All hạng E-F, race to 7, 9-ball, 29.97 fps, 1280x720. Fixed camera looking down the table from one end (middle pockets = left-middle/right-middle). Ball set: yellow, blue, red, purple, orange (looks brownish in motion), green, pink (the 7), black, nine.",
+  "Board at clip start 02-03; it changes to 03-03 (Đức Anh) at ~7000, in the middle of rack 2, so it is taken as a late credit for rack 1. Rack 2 (won by A on the table) is not credited by the clip end (still 03-03).",
+  "Player identity from the board: rack 1 ended with the white-shirt player's foul and the late point went to Đức Anh, and the grey-shirt/glasses player broke rack 2 (winner breaks), so A = grey shirt with glasses. Somewhat uncertain.",
+  "Rack 1: clip starts with only the nine and the cue ball left. The white-shirt player (B) kicks at the nine several times from the far-left; at ~1035-1050 the cue ball scratches in the near-left corner. The nine is NOT potted: at ~1170 it is picked up and the balls are taken out (~1230 on), players knock balls around, rack formed by ~2850. Why the rack ended there (three-foul rule? concession?) is unknown; winner A assumed from the later board change.",
+  "Rack 2: A breaks 3454-3463 from the far-left; orange drops in the near-left corner on the break. A pots yellow, blue, red, pink, purple, green (shooters from body/glasses; blue and red shooters seen only as a grey sleeve/back, less sure). Long safety battle with nine and black ~11100-16300 (B at the table ~14500-15000). A pots black (far-right, 16413-16425) and the nine (near-right, 16754-16784).",
+  "Rack 3: re-racking from ~16900 to the clip end (rack set at ~17983); no break in the clip, so not listed.",
+  "Uncertain: rack 1 winner/ending; red pocket (far-left, the potting moment is hidden by a player, gone by 7673); seen/gone for yellow, blue, red, nine are from 1 s sheets."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 1170,
+   "winner": "A",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": []
+  },
+  {
+   "break": [
+    3454,
+    3463
+   ],
+   "start_balls": 9,
+   "end": 16900,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 3477,
+     "gone": 3487,
+     "pocket": "near-left",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 4526,
+     "gone": 4556,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 5216,
+     "gone": 5246,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 7613,
+     "gone": 7673,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 8303,
+     "gone": 8333,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 10437,
+     "gone": 10443,
+     "pocket": "right-middle",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 10952,
+     "gone": 10958,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 16413,
+     "gone": 16425,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 16754,
+     "gone": 16784,
+     "pocket": "near-right",
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

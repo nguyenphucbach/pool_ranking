@@ -1,0 +1,180 @@
+{
+ "video": "qxEPjLh8U2A_895-1495.mp4",
+ "frame_count": 18031,
+ "players": {
+  "A": "ANH ĐẠI (F) (top/red row on the board; red T-shirt)",
+  "B": "HOÀNG TC (G) (bottom/blue row; black T-shirt with 'GodThinking' on the back)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "IMPALA BILLIARDS CUP (Vòng loại, race to 8), 9-ball, YouTube qxEPjLh8U2A from 895 s, 30 fps, 1280x720. Fixed camera from one end/corner of the near table; other tables visible in the background. The 7 ball in this set is pink (no brown). Board at clip start: Anh Đại 0 - Hoàng TC 3; at clip end 0-5.",
+  "Player identity: A = red T-shirt, B = black T-shirt ('GodThinking' on the back, small print on the front). B won racks 1 and 2 (board 3->4 at ~6571, 4->5 at ~15001). Winner-breaks appears to apply: B breaks racks 1, 2 and 3 (rack 1 breaker not clearly seen, assumed B).",
+  "Seen/gone are mostly from 1 s sheets (30 frames); a few are 2 s.",
+  "Rack 1: break 151-181. Black (8) dropped on the break (gone 181-211) and the cue ball scratched in the far side pocket right after (~241-271): foul, A got ball in hand; black NOT re-spotted. A played from ~450-1400 without potting (yellow moved to the near rail); B then had ball in hand (~1500) and potted the rest. Pink pot (3991-4021): shooter off-screen at the right, labelled B from the turn, less sure. The rack ended WITHOUT the nine being potted: after B potted the orange (6391-6421) the nine was still on the table at 6511, then A started re-racking at ~6541 and the board went 3->4 for B. Probably A conceded or a handicap/rule ended the rack; 'left' therefore includes the nine. end = 6541 (re-rack begins).",
+  "Rack 2: B breaks 7501-7531, purple drops on the break (seen 7531 near the corner, gone 7561). A then potted yellow and blue. A's shot at ~10351 left the RED hanging in the jaw of the near-left corner pocket from ~10400 to ~11600 (visible in the jaw, not potted); B's shot at ~11581 put it in (gone 11641), so red is credited to B with gone=11641. B then ran pink, green, orange, black, nine. Board 4->5 at 15001.",
+  "Rack 3: B breaks 15991-16051; yellow drops on the break into the far side pocket (gone 16051-16081). No further pots before the clip ends (A at the table ~17100-17400, B at ~18000). end = last frame.",
+  "Uncertain: rack 1 breaker identity; rack 1 pink shooter; rack 1 ending (nine not potted); rack 2 nine shooter (shot from the far-left rail, face looks like B; B was at the table before)."
+ ],
+ "racks": [
+  {
+   "break": [
+    151,
+    181
+   ],
+   "start_balls": 9,
+   "end": 6541,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 181,
+     "gone": 211,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 1921,
+     "gone": 1951,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 2971,
+     "gone": 3001,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 3991,
+     "gone": 4021,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 4651,
+     "gone": 4681,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 5341,
+     "gone": 5371,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 5881,
+     "gone": 5941,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 6391,
+     "gone": 6421,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    7501,
+    7531
+   ],
+   "start_balls": 9,
+   "end": 15001,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 7531,
+     "gone": 7561,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 9541,
+     "gone": 9571,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 9931,
+     "gone": 9961,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 11581,
+     "gone": 11641,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 12241,
+     "gone": 12271,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 12931,
+     "gone": 12961,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 13651,
+     "gone": 13681,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 14311,
+     "gone": 14341,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 14971,
+     "gone": 15001,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    15991,
+    16051
+   ],
+   "start_balls": 9,
+   "end": 18031,
+   "winner": null,
+   "left": [
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "pink",
+    "black",
+    "blue",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 16051,
+     "gone": 16081,
+     "on_break": true
+    }
+   ]
+  }
+ ]
+}

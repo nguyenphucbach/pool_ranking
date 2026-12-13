@@ -1,0 +1,176 @@
+{
+ "video": "kdTFt09YPhs_1500-2100.mp4",
+ "frame_count": 18095,
+ "players": {
+  "A": "Dũng Đụt (left on the board; heavier man, dark/black sleeveless shirt, no glasses)",
+  "B": "Việt Anh (right on the board; younger, glasses, black T-shirt, glove, track pants with white stripes)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Giao lưu at WIN Billiards Hạ Long, race to 7, 9-ball, 29.97 fps, 1280x720. Fixed camera behind one end looking down the table (middle pockets = left-middle/right-middle); balls are small, other tables and spectators in view. The board has a ball-tracker strip that does not seem to be updated; it was not used for labels.",
+  "Board: 1-3 at clip start, 1-4 (Việt Anh) after rack 1 (~2900), 1-5 after rack 2 (~11500), still 1-5 at the end.",
+  "Ball set: yellow, blue, red, purple, a pink ball, a brownish-orange ball (labelled orange), green, black, nine. No maroon seen, so the pink is probably the 7 (as in other sets) and the brownish one the 5; colour naming of these two is somewhat uncertain.",
+  "Rack 1 starts before the clip with black and nine left. A (heavier man) pots the black far-right (1619-1634); B pots the nine far-left (2084-2099). B wins (board 3->4). Re-racking from ~2160.",
+  "Rack 2: B breaks 3280-3289 from the near-right; blue rolls into the near-right corner on the break (3362-3382). B then pots yellow, red, pink, purple, green, orange; A pots the black (10670-10700, shooter seen at the table, sleeveless); B pots the nine far-left (11021-11027). Board 4->5 for B. Re-racking from ~11090.",
+  "Rack 3: B breaks 11929-11947; black (far-right, 11947-11959) and yellow (left-middle, 12007-12019) drop on the break. Blue (left-middle, 13092-13104) and red (far-left, 15705-15735) are potted by a player at the far end/right side, labelled A from build and from B seemingly sitting on the sofa at those times (less sure). Pink into near-right at 17982-17985, shooter at the far end, labelled B (A seems to sit on the sofa then; uncertain). Rack unfinished at the clip end: orange, green, purple, nine, white left.",
+  "Uncertain: shooters in rack 3 (blue, red, pink) and the green in rack 2 (B likely); exact break-pot pockets; seen/gone for rack 1 black/nine from 0.5 s sheets."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 2160,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 1619,
+     "gone": 1634,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 2084,
+     "gone": 2099,
+     "pocket": "far-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    3280,
+    3289
+   ],
+   "start_balls": 9,
+   "end": 11090,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 3362,
+     "gone": 3382,
+     "pocket": "near-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 4458,
+     "gone": 4464,
+     "pocket": "left-middle",
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 6310,
+     "gone": 6316,
+     "pocket": "right-middle",
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 8265,
+     "gone": 8273,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 8752,
+     "gone": 8782,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 9112,
+     "gone": 9142,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 10131,
+     "gone": 10161,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 10670,
+     "gone": 10700,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 11021,
+     "gone": 11027,
+     "pocket": "far-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    11929,
+    11947
+   ],
+   "start_balls": 9,
+   "end": 18095,
+   "winner": null,
+   "left": [
+    "orange",
+    "green",
+    "purple",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 11947,
+     "gone": 11959,
+     "pocket": "far-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 12007,
+     "gone": 12019,
+     "pocket": "left-middle",
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 13092,
+     "gone": 13104,
+     "pocket": "left-middle",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 15705,
+     "gone": 15735,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 17982,
+     "gone": 17985,
+     "pocket": "near-right",
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

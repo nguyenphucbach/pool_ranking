@@ -1,0 +1,131 @@
+{
+ "video": "_SXfqrF35VU_3380-3980.mp4",
+ "frame_count": 18017,
+ "players": {
+  "A": "Thế Hiển Hà Đông (left on the board; white shirt, black face mask, slicked-back hair)",
+  "B": "Trịch Bắc Ninh (right on the board; white shirt, light-blue surgical mask, short hair)"
+ },
+ "total_balls": 11,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "Giải Vô Địch Quốc Gia Bi-A Việt Nam Vòng 1 2022, Bán kết 10-ball, race to 7, YouTube _SXfqrF35VU from 3380 s, 30 fps, 1280x720, fixed camera from the near short rail. The 4 ball in this set is pink (no purple). Referee wears a black shirt and white gloves (often at the table racking/cleaning; not a player). No replays or camera changes seen.",
+  "Board overlay at clip start 02-02; it went 02->03 for A only at ~f5800-5970 (late update for rack 1, mid rack 2), 03->04 at ~f11250 after rack 2. Wall scoreboard read 03-04-02 at the start and 04-05-02 from rack 3.",
+  "Rack 1: the clip opens after the rack is over (A is rolling leftover balls, referee collects and re-racks from ~f121; long re-rack until ~f2200). No pots in the clip; winner A inferred from the board update. 'left' = balls still on the table at f1 (orange, maroon, white); uncertain, the rack may already have been partly cleared.",
+  "Rack 2: B breaks (f2311-2341, alternate break). Red dropped on the break into the near-right corner (seen 2476, gone 2491). B then ran yellow, blue, pink, orange, green, maroon and missed the black (~f8160-8200). A came in ~f8600 and potted black, nine and navy (10) to win; A starts pulling balls from the pockets at ~f9871 (end).",
+  "Rack 3: A breaks f12211-12241; green dropped on the break into the left side pocket (seen 12271, gone 12286). Referee then at the table ~f12500-12650 (cleaning/checking, no ball moved). Long think, A potted yellow (seen 14371, gone 14401), then no more pots: B at the table ~f15900-17000, A again from ~f17400. Clip ends with 8 object balls on the table.",
+  "Seen/gone windows are from 1 s (30-frame) or 0.5 s sheets.",
+  "A rack 1 that was over before the clip's first frame (nothing played in the clip) was dropped."
+ ],
+ "racks": [
+  {
+   "break": [
+    2311,
+    2341
+   ],
+   "start_balls": 10,
+   "end": 9871,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 2476,
+     "gone": 2491,
+     "by": "B",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 3451,
+     "gone": 3481,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 4261,
+     "gone": 4291,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 4741,
+     "gone": 4771,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 5581,
+     "gone": 5611,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 6121,
+     "gone": 6151,
+     "by": "B"
+    },
+    {
+     "ball": "maroon",
+     "seen": 7531,
+     "gone": 7561,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 9061,
+     "gone": 9091,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 9451,
+     "gone": 9481,
+     "by": "A"
+    },
+    {
+     "ball": "navy",
+     "seen": 9781,
+     "gone": 9811,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    12211,
+    12241
+   ],
+   "start_balls": 10,
+   "end": 18017,
+   "winner": null,
+   "left": [
+    "orange",
+    "black",
+    "pink",
+    "blue",
+    "nine",
+    "navy",
+    "red",
+    "maroon",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "green",
+     "seen": 12271,
+     "gone": 12286,
+     "by": "A",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 14371,
+     "gone": 14401,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

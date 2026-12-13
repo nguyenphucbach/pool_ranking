@@ -1,0 +1,134 @@
+{
+ "video": "NN15tXWkTHo_2578-3178.mp4",
+ "frame_count": 36060,
+ "players": {
+  "A": "TRỊNH VĂN BÌNH (NGHỆ AN) ('BINH CHUAN'; top row on the board; short dark hair, light-green shirt under a black vest)",
+  "B": "PHAN VĂN KIÊN ('KIEN SEU RED HAIR'; bottom row; dyed red hair, white shirt with grey/black vest)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Đại hội Thể thao toàn quốc lần thứ X 2026 (Hợp Cơ Billiards stream), 9-ball, YouTube NN15tXWkTHo from 2578 s, 60 fps (frame numbers are 60 per second), 1280x720. Fixed camera at the near short end looking down the table, so the side pockets are left-middle/right-middle. A 2D minimap of the table and a 40 s shot clock are overlaid on the right. No camera cuts or replays seen.",
+  "Ball set: yellow(1) is yellow-orange, orange(5) is orange-red, red(3) is deep red, the 4 is pink (no purple seen). In rack 1 the orange-red ball (top-left at clip start) is labelled orange and the bright yellow-orange one yellow, by matching against rack 2 where both and the red are visible; the pot order (1,2,4,5,6,7,8,9) agrees. Less sure on this colour call.",
+  "Board at clip start: Bình 4 - Kiên 2; Kiên won rack 1 -> 4-3 (board changes ~25200). Score still 4-3 at the clip end.",
+  "Rack 1 is in progress at the clip start (break not in the clip): 8 object balls on the table (red 3 already gone). Long safety battle until ~7200. Every pot in rack 1 was by B (Kiên): yellow into the right side pocket (7381-7441), then after more safeties blue, pink, orange, green, brown, black, nine (run-out from ~14700). end = 24961 (referee collects the cue ball; re-rack follows).",
+  "Rack 2: referee racks ~25200-29000 at the far end; A (Bình) breaks from the far end (top-left of the image), strike between 29521 and 29545. Yellow dropped on the break into the right side pocket (seen 29569, gone 29581). The referee then removed the rack template sheet under the nine (~30000-30360) - no ball was moved or re-spotted. After that B (Kiên) was at the table, not A, although A potted a ball on the break (no shot by A seen between 30361 and 30900; why the turn passed is unclear). B potted blue (far-left, 31621-31681), red (near-left, 33985-34009) and pink (near-right, 35509-35521). Clip ends mid-rack with orange, green, brown, black, nine left.",
+  "Uncertain: rack 1 yellow vs orange naming (see above); rack 1 orange/yellow shooter assumed B from the player at the table (red hair at the top end ~7200); rack 2 turn change right after the break."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 24961,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 7381,
+     "gone": 7441,
+     "pocket": "right-middle",
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 14986,
+     "gone": 15001,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 17146,
+     "gone": 17161,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 18841,
+     "gone": 18901,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 20311,
+     "gone": 20341,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 22021,
+     "gone": 22081,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 23686,
+     "gone": 23701,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 24751,
+     "gone": 24781,
+     "pocket": "near-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    29521,
+    29545
+   ],
+   "start_balls": 9,
+   "end": 36060,
+   "winner": null,
+   "left": [
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 29569,
+     "gone": 29581,
+     "pocket": "right-middle",
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 31621,
+     "gone": 31681,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 33985,
+     "gone": 34009,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 35509,
+     "gone": 35521,
+     "pocket": "near-right",
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "video": "lGAL7FBlsto_5477-6077.mp4",
+ "frame_count": 18150,
+ "players": {
+  "A": "Chu Bingjie / 楚秉杰 (left on the wall scoreboard, China flag; yellow-black jersey #1)",
+  "B": "Ko Pin Yi (right on the scoreboard; purple/black team jersey)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "9-ball, one fixed overhead camera at the head end (no cuts, no replays) for the whole clip, 30 fps. The score is on a physical TV behind the table, not an overlay. It is a points format: 'n(30)' frame counter and cumulative points. 44-32 at the start, 44-39 after rack 2 (B +7), 54-39 after rack 4 (A +10). A 'Frame 14' overlay shows at f1, 'Frame 15' at ~f7651, 'Frame 16' at ~f17551.",
+  "Breaks go from the far (top) end toward the rack in the middle of the frame. The referee (bleached hair, black shirt) cleans the cue ball for long periods between racks (f1-1650, f3000-4300, f7700-9300, f10700-11500, f17600-end).",
+  "Rack 1 (A breaks ~f2165, black down on the break into the right side pocket). Then A seems to play a small push-out (~f2290). From ~f2640 B moves the balls by hand and with his cue, and at ~f2730 he takes the black out of the pocket and puts it on the table. The balls are lined up near the foot rail and the referee re-racks. The score does not change: the rack looks VOIDED (re-rack), and the reason is unclear. Only the break pot is listed.",
+  "Rack 2 (B breaks ~f5000): yellow (1) goes into the right side pocket and maroon (7) into the bottom-left corner on the break, both ~f5039. The 9 stays on the table. After a long pause (no shot ~f5160-6900, referee cleaning), B shoots the 2 (blue) at ~f6905; the blue knocks the 9 (hanging by the left side pocket) in = combination, rack won by B. The score goes 32->39 for B. A then helps collect the balls (~f7050).",
+  "Rack 3 (B breaks ~f10063): yellow (1) into the right side pocket on the break. Nothing else is shot. From ~f10440 A gathers the balls, the referee takes the yellow out of the pocket, and the rack is re-racked; the score does not change. VOIDED like rack 1 (reason unclear; it may be a format rule on the break).",
+  "Rack 4 (A breaks ~f12128): yellow into the right side pocket on the break; then A runs the rack: black (cue ball knocks the black, sitting in the bottom-right corner jaws since the break, in while playing the blue ~f13160), blue (left side pocket), red, purple, orange, green, maroon, 9. The score goes 44->54 for A. A referee stood at the table ~f13350, which looked like no foul call. Seen/gone for red..9 are from 2 s sheets (60-frame windows).",
+  "The clip ends with the referee cleaning the cue ball for rack 5 (racked ~f17850). No break happens in the clip, so rack 5 is not listed.",
+  "The 9 is yellow-striped; at this resolution it is hard to tell from the solid yellow 1. Which is which was worked out from the ball counts and the rack logic (the 9 stays on the spot after the breaks)."
+ ],
+ "racks": [
+  {
+   "break": [
+    2161,
+    2176
+   ],
+   "start_balls": 9,
+   "end": 2640,
+   "winner": null,
+   "left": [
+    "yellow",
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "maroon",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 2251,
+     "gone": 2266,
+     "on_break": true
+    }
+   ]
+  },
+  {
+   "break": [
+    4985,
+    5015
+   ],
+   "start_balls": 9,
+   "end": 7045,
+   "winner": "B",
+   "left": [
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "black",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 5038,
+     "gone": 5041,
+     "on_break": true
+    },
+    {
+     "ball": "maroon",
+     "seen": 5038,
+     "gone": 5041,
+     "on_break": true
+    },
+    {
+     "ball": "nine",
+     "seen": 6931,
+     "gone": 6946,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    10055,
+    10068
+   ],
+   "start_balls": 9,
+   "end": 10430,
+   "winner": null,
+   "left": [
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "maroon",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 10090,
+     "gone": 10094,
+     "on_break": true
+    }
+   ]
+  },
+  {
+   "break": [
+    12121,
+    12136
+   ],
+   "start_balls": 9,
+   "end": 16880,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 12151,
+     "gone": 12166,
+     "on_break": true
+    },
+    {
+     "ball": "black",
+     "seen": 13156,
+     "gone": 13171,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 13816,
+     "gone": 13831,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 14611,
+     "gone": 14671,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 15331,
+     "gone": 15391,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 15871,
+     "gone": 15931,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 16231,
+     "gone": 16291,
+     "by": "A"
+    },
+    {
+     "ball": "maroon",
+     "seen": 16531,
+     "gone": 16591,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 16771,
+     "gone": 16831,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

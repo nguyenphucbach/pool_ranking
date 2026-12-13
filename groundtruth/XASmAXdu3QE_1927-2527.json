@@ -1,0 +1,232 @@
+{
+ "video": "XASmAXdu3QE_1927-2527.mp4",
+ "frame_count": 36232,
+ "players": {
+  "A": "DENNIS ORCOLLO (top row of the board; black shirt with yellow trim, grey trousers, gloves, 'DENNIS ORCOLLO' on the back)",
+  "B": "TÙNG LINH (bottom row; plain black polo with red/white collar trim)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "LIVE DENNIS ORCOLLO - TÙNG LINH | R1 V4-99 ALLIN C2 ROAD TO WORLD 9BALL. 9-ball, race to 9. YouTube XASmAXdu3QE from 1927 s, 60 fps, 1280x720. One fixed camera from the near short rail (end-on view) the whole clip; no cuts or replays. A commentator picture-in-picture appears top-right from ~33600.",
+  "The header says 36232 frames but frames after index 35999 (f=36000) cannot be decoded; the last part of the clip is effectively missing.",
+  "POCKET NAMES: the camera is end-on, so the side pockets are on the left and right long rails; I used 'left-middle' for the side pocket on the left rail (as in earlier drafts). Map as needed.",
+  "Board: ORCOLLO 2 - Tùng Linh 0 from the start and NOT updated during racks 1-3; it jumps to 5-0 between f=34801 and 35101 (3 racks won by Orcollo in this clip, consistent), then to 5-1 between 35101 and 35401 with no rack being played (unexplained; maybe a correction). A small rack counter on the back wall goes 3 -> 4 -> 5.",
+  "Orcollo racks for himself and breaks every rack here (winner breaks). The other player in the background with a black polo is Tùng Linh (he shoots during the rack-2 safety battle, e.g. ~7200, ~9000-10500, ~16200-17100).",
+  "Rack 1 (clip starts mid-rack): black, nine and white left. Orcollo potted the black into the far-left corner (seen 631, gone 646) and the nine into the near-right corner (seen 1111, gone 1126). Re-racking from ~1261.",
+  "Rack 2: Orcollo breaks (strike 3706-3721); the yellow (1) drops in the left side pocket on the break (seen 3763 in the jaw, gone 3775). Long safety battle ~3800-17900 with no pots (red frozen on the far rail most of that time). Orcollo then runs blue (near-right), red (far-left, it was on the far rail), pink (near-left), purple (near-right), green (near-left), orange (far-right), black (far-left), nine (far-right). Balls taken out of pockets for re-racking ~23041.",
+  "Rack 3: Orcollo breaks (strike 25681-25711); orange drops in the near-right corner on the break (seen 25735, gone 25741). Orcollo runs out: yellow (far-right), blue (near-left), red (near-left), pink (far-right), purple (near-right), green (near-left), black (it sat on the far rail the whole rack; knocked along the rail into the far-right corner, seen 31861, gone 31867), nine (near-right). Re-racking ~33001.",
+  "Rack 4: Orcollo breaks (strike 35191-35221); yellow drops in the left side pocket on the break (seen 35266, gone 35269). No more pots before the decodable video ends (f=36000); Orcollo was still at the table.",
+  "Uncertain: rack 1 nine pocket (near-right, from a 0.25 s sheet); exact rack end frames; the 5-1 board change."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 1261,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 631,
+     "gone": 646,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 1111,
+     "gone": 1126,
+     "pocket": "near-right",
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    3706,
+    3721
+   ],
+   "start_balls": 9,
+   "end": 23041,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 3763,
+     "gone": 3775,
+     "pocket": "left-middle",
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 18331,
+     "gone": 18346,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 18991,
+     "gone": 19021,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 19756,
+     "gone": 19771,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 20275,
+     "gone": 20281,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 20821,
+     "gone": 20836,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 21646,
+     "gone": 21661,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 22381,
+     "gone": 22396,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 22861,
+     "gone": 22876,
+     "pocket": "far-right",
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    25681,
+    25711
+   ],
+   "start_balls": 9,
+   "end": 33001,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 25735,
+     "gone": 25741,
+     "pocket": "near-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 26791,
+     "gone": 26806,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 27406,
+     "gone": 27421,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 28606,
+     "gone": 28621,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 29896,
+     "gone": 29911,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 30496,
+     "gone": 30511,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 31066,
+     "gone": 31081,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 31861,
+     "gone": 31867,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 32476,
+     "gone": 32491,
+     "pocket": "near-right",
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    35191,
+    35221
+   ],
+   "start_balls": 9,
+   "end": 36000,
+   "winner": null,
+   "left": [
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "green",
+    "pink",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 35266,
+     "gone": 35269,
+     "pocket": "left-middle",
+     "on_break": true
+    }
+   ]
+  }
+ ]
+}
