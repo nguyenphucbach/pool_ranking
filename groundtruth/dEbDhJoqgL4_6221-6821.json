@@ -1,0 +1,150 @@
+{
+ "video": "dEbDhJoqgL4_6221-6821.mp4",
+ "frame_count": 36402,
+ "players": {
+  "A": "KONG DE JING / 孔德京 (left name on the board; #11 jersey, heavier build, sits in the LEFT chair)",
+  "B": "SHEN SHEN YI / 沈申义 (right name on the board; #12 jersey, slimmer, blue gloves, sits in the RIGHT chair)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Hengqin Duya Legends Golden Nine Open, LAST 16, YouTube dEbDhJoqgL4 from 6221 s, 60 fps, 1280x720. One fixed camera at the foot end of the table, looking down the table (so the middle pockets are left-middle/right-middle). Players break from the far end toward the camera. No camera cuts or replays seen. A female referee re-racks and often stands in front of the camera.",
+  "Chinese '中式九球' format on a Chinese 8-ball table, 9 balls. The nine sits on the foot spot (a removable white triangle marker) inside the rack. Ball set (order confirmed by rack 2 rotation): yellow 1, blue 2, red 3, pink/salmon 4 (labelled 'pink'), orange 5, green 6, brown/dark orange 7 (labelled 'brown'), black 8, nine.",
+  "Scoreboard is POINTS, not racks: frame '13(30)' with 40-24 (Kong-Shen) from clip start; '14(30)' and 40-28 after rack 2 (Shen won the frame, +4); 41-28 around 34400 after Shen's break in rack 3 scratched (+1 to Kong, foul).",
+  "Rack 1 (frame 13, first break): the referee racks for the first ~35 s. A (Kong) breaks 3781-3796; the yellow drops into the right-middle pocket on the break (seen 3835, gone 3841). Nobody shoots afterwards: from ~4700 the referee gathers the balls, Shen comes to the table and gestures, then a full re-rack (~5000-8100). Board unchanged, frame number unchanged, so this break was apparently void/illegal and the frame was re-broken by B. Rack winner null. The yellow pot is real (it dropped) but uncertain whether it should count.",
+  "Rack 2 (same frame 13, re-break): B (Shen) breaks 9061-9076, nothing potted (red ends in the near-right jaw, stays there until 20341). A (Kong) potted the yellow at ~11370 (left-middle), then a long safety exchange; B then ran blue, red, pink, orange, green, brown, black and the nine. Nine potted near-left at 29161; referee pulls the balls out from ~29400. Board +4 for B, frame 13 -> 14.",
+  "Rack 3 (frame 14): B (Shen) breaks 33997-34003; no object ball potted, the cue ball scratched (gone around 34201-34261, probably far-left corner), A gets ball in hand (board 40-28 -> 41-28). A (Kong) at the table ~35200-35900 with no pot seen. Frames after ~35941 could not be decoded by the sheet tool (end of the file); no pot seen up to 35941.",
+  "Shooter identity uses chair (A left chair, B right chair) and jersey numbers when visible. Rack 2 yellow shooter (A) from the build of the player and B sitting in the right chair; less sure.",
+  "Seen/gone from 0.1-0.5 s sheets."
+ ],
+ "racks": [
+  {
+   "break": [
+    3781,
+    3796
+   ],
+   "start_balls": 9,
+   "end": 4741,
+   "winner": null,
+   "left": [
+    "blue",
+    "red",
+    "pink",
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 3835,
+     "gone": 3841,
+     "pocket": "right-middle",
+     "on_break": true
+    }
+   ]
+  },
+  {
+   "break": [
+    9061,
+    9076
+   ],
+   "start_balls": 9,
+   "end": 29401,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 11371,
+     "gone": 11401,
+     "pocket": "left-middle",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 18841,
+     "gone": 18871,
+     "pocket": "left-middle",
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 20311,
+     "gone": 20341,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 22591,
+     "gone": 22621,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 25063,
+     "gone": 25069,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 26479,
+     "gone": 26485,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 27319,
+     "gone": 27325,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 28381,
+     "gone": 28411,
+     "pocket": "right-middle",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 29149,
+     "gone": 29161,
+     "pocket": "near-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    33997,
+    34003
+   ],
+   "start_balls": 9,
+   "end": 36402,
+   "winner": null,
+   "left": [
+    "yellow",
+    "blue",
+    "red",
+    "pink",
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": []
+  }
+ ]
+}

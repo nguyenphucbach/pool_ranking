@@ -1,0 +1,196 @@
+{
+ "video": "cSY48lLDF5w_891-1491.mp4",
+ "frame_count": 36061,
+ "players": {
+  "A": "XUÂN LANH (H) (left on the board; red-and-black shirt)",
+  "B": "NGUYỄN HOÀNG (G) (right; cream polo shirt with black trim, black glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, its shooter and every rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "Giai Pool 9 bi lan 2 Le Nguyen Billiards Final 2025 (Vu Tam Billiards, table 3), 9-ball, race to 6; YouTube cSY48lLDF5w 891-1491 s, 60 fps, 1280x720. One fixed camera from above the foot end of the table; a referee in a white shirt and black skirt re-racks and stands at the foot rail, often hiding the lower part of the table.",
+  "Seen/gone are read on sheets every 5 s (300 frames): timing is coarse (5 s windows), counts checked on the table. The board's strip of balls does not update in rack 1 and lags in racks 2-3; the table was trusted.",
+  "Board: 1-2 at the start; 2-2 by 11101 (Xuan Lanh wins rack 1); 3-2 by 24901 (Xuan Lanh wins rack 2). Rack 3 is under way at the end of the clip (3-2).",
+  "Rack 1: Nguyen Hoang breaks (~301-361); the purple is never seen after the break (taken as potted on the break; the referee hides the foot of the table at 361-541, so its gone frame is uncertain, it is surely gone by 901). The cue ball also goes into a top pocket after the break (~481-541, scratch), so Xuan Lanh takes ball in hand and pots yellow, blue, red, then a long safety exchange; Nguyen Hoang pots orange, green, brown and misses; Xuan Lanh pots black and nine.",
+  "Rack 1: the orange pot (6001-6301) also sends the nine from the lower table to the top rail; the nine goes in at the top-left corner pocket.",
+  "Rack 2: Xuan Lanh breaks (14101-14401), nothing potted (all 9 balls seen at 14701-15001). Nguyen Hoang pots yellow, blue, red, purple, orange, misses the green (~18001); Xuan Lanh pots green, then misses; Nguyen Hoang pots brown, then misses/plays the black; Xuan Lanh pots black and nine.",
+  "Rack 3: Xuan Lanh breaks (26701-27001), nothing potted (9 object balls seen at 27301). Nguyen Hoang is at the table at 27301 (likely a push-out or a miss), then Xuan Lanh pots yellow, blue, red and the rest is a safety exchange until the clip ends; no more pots.",
+  "Who potted: seen at the table around each pot on the 5 s sheets; the rack 1 orange and green (B) were judged from B being down on the shot and A sitting, fairly sure."
+ ],
+ "racks": [
+  {
+   "break": [
+    301,
+    361
+   ],
+   "start_balls": 10,
+   "end": 11101,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 301,
+     "gone": 361,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 1261,
+     "gone": 1441,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 1801,
+     "gone": 2101,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 2701,
+     "gone": 3001,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 6001,
+     "gone": 6301,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 6901,
+     "gone": 7201,
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 7801,
+     "gone": 8101,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 9601,
+     "gone": 9901,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 10801,
+     "gone": 11101,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    14101,
+    14401
+   ],
+   "start_balls": 10,
+   "end": 24601,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 15001,
+     "gone": 15301,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 15301,
+     "gone": 15601,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 15901,
+     "gone": 16201,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 16501,
+     "gone": 16801,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 17401,
+     "gone": 17701,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 20401,
+     "gone": 20701,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 22201,
+     "gone": 22501,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 23701,
+     "gone": 24001,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 24301,
+     "gone": 24601,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    26701,
+    27001
+   ],
+   "start_balls": 10,
+   "end": 36061,
+   "winner": null,
+   "left": [
+    "purple",
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 27901,
+     "gone": 28201,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 28501,
+     "gone": 28801,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 29101,
+     "gone": 29401,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "video": "kqCM92T_mrc_4168-4768.mp4",
+ "frame_count": 36192,
+ "players": {
+  "A": "TKON NGUYEN? (left score on the board; green polo shirt)",
+  "B": "THANH NAM? (right score on the board; black shirt with numbers printed on the back)"
+ },
+ "total_balls": 11,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "LIVE | TKON NGUYEN VS THANH NAM | Pool 10 | Race 15 | Billiards Arena. YouTube kqCM92T_mrc from 4168 s, 60 fps, 1280x720 with a portrait-like picture in the middle (grey bars at the sides). One fixed camera from the near short rail; no camera cuts or replays seen. Small board top-left shows only scores, no names: 4-7 at clip start, 4-8 from ~6600, 5-8 from ~27000. Names for A/B assumed from the title order (left = first named); not verified.",
+  "Ball set: yellow (1), blue (2), red, purple, pink, green, a light brown/tan ball (labelled 'brown'; could be the orange 5 in this set), black (8), nine (yellow stripe), navy (10, blue stripe). The 1 looks orange-yellow on this camera. In rack 1 the blue ball left at the end is labelled navy from the rotation order (B shot brown, black, nine before it); it is hard to see its stripe.",
+  "Rack 1 (clip starts mid-rack, B at the table): B potted brown (far-left corner), black, nine. The rack ENDED after the nine (seen 4321, gone 4351) with the navy (10) still on the table: referee/players gathered the balls from ~4651 and re-racked; board 4-7 -> 4-8 for B. Possibly a handicap ('chấp') where B wins on the 9. end = 4681.",
+  "Rack 2: B (winner) breaks 7081-7111, nothing dropped on the break. Long safety exchange 7200-16200 with no pots. A then potted yellow, blue, red, pink, purple; A missed/played safe ~19500-20500; B potted green and brown; B left it ~23500; A potted black, nine, navy. A wins (board 4-8 -> 5-8). Blue pot (seen 17296, gone 17326) is partly hidden by A's head over the far-left corner. end = 25081 (referee starts re-racking).",
+  "Rack 3: A (winner) breaks 27271-27301, nothing dropped on the break. A ~27700-28500 (no pots), then B shot ~29101: cue hit the yellow, the yellow knocked the navy (10) into the near-right corner (seen 29461, gone 29491). B took the navy out of the pocket and re-spotted it at ~30600 (navy is back on the table to the end). Navy listed as a pot by B even though it was re-spotted. After that shot the cue ball sits frozen on the far rail directly behind the brown ball from the camera's view (it disappears behind the brown at ~29230) - it is NOT visible for the rest of the clip. From ~30900 to the end (~36192) nobody shoots: players and referee talk/argue (possible dispute about the foul / the 10). Clip ends mid-rack.",
+  "Uncertain: A/B names; 'brown' vs orange; rack 1 blue = navy; rack 1 ending on the nine; whether the rack-3 navy should count as a pot (it was re-spotted).",
+  "Rack 3's navy, knocked in at ~29461-29491 and put back on the table at ~30600, is NOT a pot (re-spotted balls are not pots, as in the other truth files)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 10,
+   "end": 4681,
+   "winner": "B",
+   "left": [
+    "navy",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "brown",
+     "seen": 2311,
+     "gone": 2341,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 3661,
+     "gone": 3691,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 4321,
+     "gone": 4351,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    7081,
+    7111
+   ],
+   "start_balls": 10,
+   "end": 25081,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 16321,
+     "gone": 16336,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 17296,
+     "gone": 17326,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 18196,
+     "gone": 18211,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 18811,
+     "gone": 18826,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 19351,
+     "gone": 19366,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 21286,
+     "gone": 21301,
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 22246,
+     "gone": 22261,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 24031,
+     "gone": 24046,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 24391,
+     "gone": 24421,
+     "by": "A"
+    },
+    {
+     "ball": "navy",
+     "seen": 24871,
+     "gone": 24886,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    27271,
+    27301
+   ],
+   "start_balls": 10,
+   "end": 36192,
+   "winner": null,
+   "left": [
+    "yellow",
+    "blue",
+    "red",
+    "purple",
+    "pink",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "navy",
+    "white"
+   ],
+   "pots": []
+  }
+ ]
+}

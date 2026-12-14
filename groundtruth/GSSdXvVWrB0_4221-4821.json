@@ -1,0 +1,73 @@
+{
+ "video": "GSSdXvVWrB0_4221-4821.mp4",
+ "frame_count": 36056,
+ "players": {
+  "A": "Tzu-Chien Wei (top row on the board; black shirt)",
+  "B": "Bùi Xuân Vàng (bottom row; red/black Vietnam jersey, name on the back)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TUNING SET (groundtruth/, not test).",
+  "2026 Poison Saigon (Women's 9-ball Open), Vòng 3 nhánh thua, 9-ball, YouTube GSSdXvVWrB0 from 4221 s, 60 fps (frame windows are tighter in seconds than at 30 fps), 1280x720. Single fixed overhead end-view camera the whole clip; no cuts or replays seen. Board shows three columns: Wei 0|1|0, Vàng 4|1|0 at the start; Wei's middle column goes 1->2 between f=4201 and f=4501 (after rack 1); unchanged to the end (Wei 0|2|0, Vàng 4|1|0). Meaning of the columns is unclear (maybe sets | racks in set | ?).",
+  "Rack 1 (starts before the clip): Wei at the table from f=1, ball positions unchanged until her shot at ~f=2416-2431: cue hit the purple (4), which sent the nine in (combination). Nine seen 2416, gone 2431. Wei wins rack 1. Balls left: orange, green, black, purple, maroon (the ball by the near-left corner pocket; reddish-brown, called maroon because the cue hit the purple first legally, so no 3-ball was left), white. Wei picks up the cue ball at ~2701; referee racks 2761-~6400.",
+  "Rack 2: Wei breaks (winner breaks), cue strike ~8331-8341. Black (8) dropped in the far-left side pocket at the end of the break roll (seen 8545, gone 8551) -> on_break. After the break: yellow, blue, red, purple, orange, green, maroon, nine. Wei pushed/safetied; long safety battle. Wei potted the yellow into the far-right corner (seen 12637, gone 12649) then played safe. Vàng at the table ~16800-18400, Wei ~18600-24300, Vàng ~25200-27400, Wei 27600-32400, Vàng 32700-end. No other pots; clip ends mid-rack with green, maroon, blue, red, purple, orange, nine and white on the table.",
+  "Uncertain: colour of the rack-1 ball near the near-left corner (red vs maroon); exact shooter turns in the rack-2 safety battle (not needed for pots)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 2701,
+   "winner": "A",
+   "left": [
+    "orange",
+    "green",
+    "black",
+    "purple",
+    "maroon",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "nine",
+     "seen": 2416,
+     "gone": 2431,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    8311,
+    8371
+   ],
+   "start_balls": 9,
+   "end": 36056,
+   "winner": null,
+   "left": [
+    "green",
+    "maroon",
+    "blue",
+    "red",
+    "purple",
+    "orange",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "black",
+     "seen": 8545,
+     "gone": 8551,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 12637,
+     "gone": 12649,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# Tested with Python 3.11, numpy 2.4, opencv-python 5.1, ultralytics 8.4, torch 2.15 (CPU and CUDA 13.2 builds).
+# For GPU inference install a CUDA build of torch first (https://pytorch.org), then this file; YOLO uses the GPU when torch can.
+numpy>=1.24
+opencv-python>=4.8
+ultralytics>=8.3
+yt-dlp>=2026.11.23
+yt-dlp-ejs>=0.8  # solves YouTube's JS challenges (with Node on PATH)
+psutil>=5.9      # crawl.py / nightly.py: is a crawl already running
+playwright>=1.40 # facebook.py (then: playwright install chromium)
+# Scoreboard reading (src/offline/board.py) uses EasyOCR. EasyOCR asks for opencv-python-headless, which would replace
+# opencv-python's cv2 (no windows: run.py --click needs them), so EasyOCR itself is installed without its dependencies
+# (make install does: pip install --no-deps easyocr) and the ones it needs are here:
+scikit-image>=0.21
+scipy>=1.11
+python-bidi>=0.4
+PyYAML>=6.0
+shapely>=2.0
+pyclipper>=1.3
+ninja>=1.11

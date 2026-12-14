@@ -1,0 +1,177 @@
+{
+ "video": "test_hbsf_2100-2700.mp4",
+ "frame_count": 36073,
+ "players": {
+  "A": "Tu Vinh Cam (left on the board; white printed shirt, black glove)",
+  "B": "Ho So Phat (right; grey shirt, red glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "TEST SET: do not tune the analysis on this clip. HBSF Cup Min Table 2024 (HCMC), 9-ball, race to 9, alternate breaks; YouTube AaQxT_y6j6s 35:00-45:00, 60 fps.",
+  "One fixed camera from above one end of the table, blue floor; the referee (grey hair, black shirt) re-racks and re-spots, and walks in front of the table.",
+  "Seen/gone are read on sheets every 5 s (300 frames): timing is coarse, counts are exact.",
+  "Rack 1 is under way when the clip starts: So Phat runs out the last 6 balls. Rack 2: Vinh Cam breaks (one ball down on the break; the 9 is re-spotted by the referee) and runs out. Rack 3: So Phat breaks (the purple drops), Vinh Cam pots three, misses; So Phat plays on without potting until the clip ends.",
+  "Winners from the board: 2-3 -> 2-4 (rack 1), 3-4 (rack 2).",
+  "Reviewed by the user (2026-11-25): who shot each pot and the players confirmed; ball counts and timing not checked by the user."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 7,
+   "end": 5401,
+   "winner": "B",
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 1,
+     "gone": 301,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 1201,
+     "gone": 1501,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 2101,
+     "gone": 2401,
+     "by": "B"
+    },
+    {
+     "ball": "brown",
+     "seen": 2701,
+     "gone": 3001,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 3601,
+     "gone": 3901,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 4801,
+     "gone": 5101,
+     "by": "B"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    9001,
+    9301
+   ],
+   "start_balls": 10,
+   "end": 18901,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "brown",
+     "seen": 9001,
+     "gone": 9301,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 10501,
+     "gone": 10801,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 11701,
+     "gone": 12001,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 12601,
+     "gone": 12901,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 13801,
+     "gone": 14101,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 15001,
+     "gone": 15301,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 16501,
+     "gone": 16801,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 17701,
+     "gone": 18001,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 18601,
+     "gone": 18901,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    22801,
+    23101
+   ],
+   "start_balls": 10,
+   "end": 36073,
+   "winner": null,
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 22801,
+     "gone": 23101,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 25501,
+     "gone": 26101,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 28201,
+     "gone": 28501,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 30301,
+     "gone": 30601,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ]
+  }
+ ]
+}

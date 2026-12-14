@@ -1,0 +1,336 @@
+{
+ "video": "test_pool2_600-1080.mp4",
+ "frame_count": 14499,
+ "players": {
+  "A": "Duong Quoc Hoang (left on the board)",
+  "B": "AJ Manas (right)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "TEST SET: do not tune the analysis on this clip. UK Open 2024 (Matchroom), 9-ball, race to 10, winner breaks; pool2.mp4 10:00-18:00, 30 fps.",
+  "The broadcast cuts to a split screen of two tables (~3151-3720, ~6001-6290), close-ups, an overhead camera and graphics. Seen/gone are read on sheets every 5 s (150 frames), finer where it mattered: timing is coarse, counts are exact.",
+  "Racks 2-5 are broken by Hoang; the yellow 1 is down right after each of those breaks (taken as potted on the break; for racks 4 and 5 the break itself is not shown).",
+  "Rack 3: Hoang pots the blue and scratches (ball in hand for Manas), so the blue is Hoang's.",
+  "Players: A = Hoang (Vietnam shirt, purple 'MARTIAN' back), B = Manas (Philippines flag shirt). The board's arrow shows who is at the table.",
+  "Rack 5 is cut off by the end of the clip.",
+  "Reviewed by the user (2026-11-25): who shot each pot and the players confirmed; ball counts and timing not checked by the user."
+ ],
+ "racks": [
+  {
+   "break": [
+    1,
+    151
+   ],
+   "start_balls": 10,
+   "end": 2990,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 301,
+     "gone": 601,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 601,
+     "gone": 751,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 751,
+     "gone": 901,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 901,
+     "gone": 1201,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 1201,
+     "gone": 1501,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 1651,
+     "gone": 1801,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 2101,
+     "gone": 2251,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 2401,
+     "gone": 2551,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 2701,
+     "gone": 2851,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    3151,
+    3211
+   ],
+   "start_balls": 10,
+   "end": 5851,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 3151,
+     "gone": 3211,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 3571,
+     "gone": 3601,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 3751,
+     "gone": 3901,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 4051,
+     "gone": 4201,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 4501,
+     "gone": 4651,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 4801,
+     "gone": 4951,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 5251,
+     "gone": 5401,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 5401,
+     "gone": 5551,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 5551,
+     "gone": 5701,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    6001,
+    6031
+   ],
+   "start_balls": 10,
+   "end": 10060,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 6001,
+     "gone": 6031,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 6601,
+     "gone": 6691,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 7651,
+     "gone": 7801,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 7951,
+     "gone": 8101,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 8401,
+     "gone": 8551,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 8701,
+     "gone": 9001,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 9001,
+     "gone": 9301,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 9451,
+     "gone": 9601,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 9751,
+     "gone": 10051,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    10051,
+    10201
+   ],
+   "start_balls": 10,
+   "end": 12800,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 10051,
+     "gone": 10201,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 10501,
+     "gone": 10651,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 10801,
+     "gone": 10951,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 11251,
+     "gone": 11401,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 11851,
+     "gone": 12151,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 12001,
+     "gone": 12151,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 12301,
+     "gone": 12601,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 12301,
+     "gone": 12601,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 12601,
+     "gone": 12751,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    13051,
+    13201
+   ],
+   "start_balls": 10,
+   "end": 14499,
+   "winner": null,
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 13051,
+     "gone": 13201,
+     "on_break": true
+    },
+    {
+     "ball": "orange",
+     "seen": 13501,
+     "gone": 13651,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 13801,
+     "gone": 13951,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 14101,
+     "gone": 14251,
+     "by": "B"
+    }
+   ],
+   "left": [
+    "pink",
+    "green",
+    "brown",
+    "purple",
+    "black",
+    "nine",
+    "white"
+   ]
+  }
+ ]
+}

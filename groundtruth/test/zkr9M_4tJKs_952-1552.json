@@ -1,0 +1,192 @@
+{
+ "video": "zkr9M_4tJKs_952-1552.mp4",
+ "frame_count": 18147,
+ "players": {
+  "A": "Bảo Huy (left on the board; white T-shirt, black shorts, black glove)",
+  "B": "Quốc Trung (right; black/red 'LOGI TEAM Quoc Trung' jersey, glasses)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner checked; the user corrected the ball the draft called 'brown': it is the PINK ball, renamed here everywhere). TEST SET: do not tune the analysis on this clip.",
+  "TOP HẢI PHƯỚC POOL 9-ball, semi-final 2 (Quốc Trung vs Bảo Huy, both G); YouTube zkr9M_4tJKs 952-1552 s, 30 fps. One fixed CCTV-style camera above the head end of the table; scoreboard at the bottom (Bảo Huy left, Quốc Trung right). The referee (navy 'HẢI PHƯỚC' shirt) racks with a template sheet under the rack; after each break he lifts the 9 off the template and puts it back (not a pot). The ball strip on the board never changes; only the score does: 0-3 at the start, 0-4 after rack 1, 0-5 after rack 2. The board's ▶ marker is on Quốc Trung throughout.",
+  "The 7 ball looks salmon/pink on this camera; it is the pink ball (labelled 'pink' after the user's review).",
+  "Seen/gone read on 5 s sheets (150 frames), tightened to 1 s or 0.5 s around the breaks and a few pots. Shooter identity is clear (different shirts).",
+  "Rack 1: Quốc Trung breaks (yellow down on the break), then he and Bảo Huy trade turns; Quốc Trung runs orange..black. The 9 is NEVER potted: after the black drops (~f4190) only the 9 is left, and the balls are collected for the re-rack at ~f4460. This looks like a concession of the last ball; the board goes 3 -> 4 for Quốc Trung. The end is the last frame before the re-rack, with the 9 still on the table.",
+  "Rack 1 orange: Quốc Trung was shooting at the blue near the left side pocket and the orange (lying in the jaws of that pocket) dropped. Pot credited to B.",
+  "Rack 2: Quốc Trung breaks, nothing down (all 9 object balls stay on the table). A long safety exchange follows. Green (hanging in the top-right pocket since ~f8250) is pocketed by Quốc Trung's cue ball at ~f12230, probably a foul (green hit first while purple and orange were still on), and then Bảo Huy plays. The board goes 4 -> 5 between f13951 and f14011, right after Quốc Trung pots the orange and only the 9 is left. He then shoots the 9 (~f14130) and misses (it stops near the left side pocket), and the re-rack starts ~f14250. So the 9 is not potted in rack 2 either: the rack is treated as conceded and won by B.",
+  "Rack 2 black (f13411-13501): dropped while Quốc Trung was shooting at the orange next to it; the shot came from the bottom-left. Pot by B, fairly sure.",
+  "Rack 3: Quốc Trung breaks. The red drops right after the break (still on the table at f15316, gone at f15331, with the balls still rolling) and counts as on the break. Bảo Huy later pots yellow, blue and pink. The rack is unfinished at the end of the clip (purple, orange, green, black and 9 still on the table; Bảo Huy at the table).",
+  "No cue-ball scratches were seen (coarse check only)."
+ ],
+ "racks": [
+  {
+   "break": [
+    151,
+    181
+   ],
+   "start_balls": 10,
+   "end": 4441,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 181,
+     "gone": 211,
+     "on_break": true
+    },
+    {
+     "ball": "orange",
+     "seen": 1171,
+     "gone": 1201,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 2251,
+     "gone": 2401,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 2701,
+     "gone": 2851,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 3151,
+     "gone": 3301,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 3451,
+     "gone": 3601,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 3751,
+     "gone": 3901,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 4171,
+     "gone": 4201,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    5221,
+    5236
+   ],
+   "start_balls": 10,
+   "end": 14221,
+   "winner": "B",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 6451,
+     "gone": 6601,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 7201,
+     "gone": 7351,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 9901,
+     "gone": 10051,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 11251,
+     "gone": 11401,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 12211,
+     "gone": 12241,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 12451,
+     "gone": 12601,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 13411,
+     "gone": 13501,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 13801,
+     "gone": 13951,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    15271,
+    15301
+   ],
+   "start_balls": 10,
+   "end": 18147,
+   "winner": null,
+   "left": [
+    "purple",
+    "orange",
+    "green",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 15316,
+     "gone": 15331,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 16201,
+     "gone": 16351,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 16501,
+     "gone": 16531,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 16951,
+     "gone": 17101,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "video": "SzC7FnYBPrc_2489-3089.mp4",
+ "frame_count": 18019,
+ "players": {
+  "A": "Toàn Cận Thái Bình (left on the board; dark grey/black T-shirt, shaved head, glasses)",
+  "B": "Vũ Tọoc Nam Định (right on the board; young, white T-shirt, ripped jeans, black glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Hợp Cơ Billiards stream, final of the Nam Định 2020 9-ball event, 30 fps, 1280x720. One fixed camera from the near end of the table for the whole clip; no camera cuts or replays. Scoreboard: Toàn Cận Thái Bình (left = A) vs Vũ Tọoc Nam Định (right = B), 'Race to 8' (hard to read).",
+  "Pocket names: the camera looks down the length of the table, so the side pockets are on the left and right long rails. They are labelled 'left-middle' / 'right-middle' (as in PD5XGMaSznM); far/near = the short ends.",
+  "Ball set: yellow 1, blue 2, red 3, PINK as the 4, orange 5, green 6, maroon 7, black 8, nine. The nine is racked on the foot spot and usually stays there after the break; it often looks plain yellow or white from this distance.",
+  "Board: 04-06 at clip start (rack 1 was over before the first frame and is being re-racked: dropped), 04-07 after rack 2 (~f5500), 05-07 after rack 3 (~f13000), 05-07 at clip end. Breaks alternate (B, A, B).",
+  "Rack 2 (first rack): B breaks (strike 760-765), orange into the far-right corner on the break. B then runs out in order: yellow, blue (slow roll along the far rail into the far-left corner), red, pink, green, maroon, black, nine. A never shoots. Re-racking starts ~5221.",
+  "Rack 3: A breaks (strike ~6496-6503), nothing down (green hangs in the near-right jaw). A pots green (cue ball knocks the hanging green in after hitting the yellow), yellow, blue; misses/safety ~9600; B at the table ~10000-10700, no pot (red ends on the far rail); A then pots red, pink, orange, maroon, black, nine (the nine was on the foot spot the whole rack; the cue ball stopped on the spot). Referee starts re-racking ~12900.",
+  "Rack 4: B breaks (strike 14566-14573); green into the far-right corner and orange into the near-right corner (slow roll) on the break. B pots yellow (near-right, ~15280), misses the blue (~15960; blue ends on the far rail). A at the table from ~16250; the referee (striped shirt) handles the red/black/nine cluster ~16500-16650 (looked like cleaning/replacing, not a pot); A plays the blue along the far rail ~17400, no pot. B at the table at clip end; blue, red, pink, maroon, black, nine left.",
+  "Uncertain: exact gone frames of rack 2 yellow (2 s sheet, 1726-1741) and rack 2 orange/red pots are tight; the 4-ball is pink in this set (no purple seen)."
+ ],
+ "racks": [
+  {
+   "break": [
+    755,
+    768
+   ],
+   "start_balls": 9,
+   "end": 5221,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 781,
+     "gone": 787,
+     "pocket": "far-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 1726,
+     "gone": 1741,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 2401,
+     "gone": 2407,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 2776,
+     "gone": 2791,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 3145,
+     "gone": 3148,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 3526,
+     "gone": 3541,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "maroon",
+     "seen": 3946,
+     "gone": 3961,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 4546,
+     "gone": 4561,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 5086,
+     "gone": 5101,
+     "pocket": "far-right",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    6494,
+    6506
+   ],
+   "start_balls": 9,
+   "end": 12871,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "green",
+     "seen": 7981,
+     "gone": 7989,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "yellow",
+     "seen": 8491,
+     "gone": 8499,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 9316,
+     "gone": 9323,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 11131,
+     "gone": 11139,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 11407,
+     "gone": 11410,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 11663,
+     "gone": 11671,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "maroon",
+     "seen": 11926,
+     "gone": 11933,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 12372,
+     "gone": 12391,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 12749,
+     "gone": 12753,
+     "pocket": "far-left",
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    14564,
+    14576
+   ],
+   "start_balls": 9,
+   "end": 18019,
+   "winner": null,
+   "left": [
+    "blue",
+    "red",
+    "pink",
+    "maroon",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "green",
+     "seen": 14594,
+     "gone": 14596,
+     "pocket": "far-right",
+     "on_break": true
+    },
+    {
+     "ball": "orange",
+     "seen": 14791,
+     "gone": 14799,
+     "pocket": "near-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 15279,
+     "gone": 15286,
+     "pocket": "near-right",
+     "by": "B"
+    }
+   ]
+  }
+ ]
+}

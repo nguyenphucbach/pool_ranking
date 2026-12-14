@@ -1,0 +1,102 @@
+{
+ "video": "nlbPI5lyRhk_5659-6259.mp4",
+ "frame_count": 36081,
+ "players": {
+  "A": "Đại Đức (top row on the board; beige/khaki polo, face mask, dark gloves)",
+  "B": "An Nhiệt (bottom row; black 'WAY CUES PRO TEAM / An Nhiệt' polo, tattooed arms, teal glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Hợp Cơ Billiards live stream (99 ALLIN C2), 9-ball, race to 9, YouTube nlbPI5lyRhk from 5659 s, 59.94 fps, 1280x720. The YouTube title says 'An Nhiệt vs Tùng Bão Táp' but the board in this clip reads Đại Đức vs An Nhiệt; names here follow the board.",
+  "Main camera is fixed at the near end looking down the table (middle pockets = left-middle/right-middle). Short cuts to an overhead camera at ~2950-3700 (rack 1, black potted in overhead view) and ~27800-28500 (rack 2, a cross-fade back at ~28470). In the overhead view the left of the image is the far end and the top is the main view's right side; the black's pocket was mapped back to main-view naming.",
+  "Board: 07-06 (Đại Đức-An Nhiệt) at clip start, 07-07 from ~5300 after rack 1; 07-07 at clip end.",
+  "Rack 1 (clip starts mid-rack, orange, purple, black, nine on the table): An Nhiệt (B) runs purple, orange, black, nine. Đại Đức sits in his chair the whole rack. Referee starts re-racking ~4400.",
+  "Rack 2: An Nhiệt breaks from the far end (cue strike 8692-8704, winner breaks). Red (dark red 3) drops near-right and yellow drops in the left-middle pocket on the break. Then a very long safety battle (~9000-34800) with no ball potted; ball set unchanged (orange, pink, purple, green, black, blue, nine) also in the overhead cut. Đại Đức (A) finally potted the blue in the right-middle pocket (34976-34991) and was still at the table at clip end.",
+  "Ball colours: this set has both a dark red ball (potted on the rack 2 break) and a light pink/salmon ball (still on the table). 'orange' is an orange-brown ball (looks brownish in some frames).",
+  "A small green object on the near rail by the near-right pocket (rack 1 ~2100-2700) and by the near-left pocket in rack 2 is chalk, not a ball.",
+  "Seen/gone from 0.2-0.25 s sheets. Orange (rack 1) went in while An Nhiệt's body partly hid the far-left corner: seen 2563, gone by 2593 (pocket inferred from its position next to the far-left corner)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 4400,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 1275,
+     "gone": 1290,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 2563,
+     "gone": 2593,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 3522,
+     "gone": 3537,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 4092,
+     "gone": 4107,
+     "pocket": "near-right",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    8692,
+    8704
+   ],
+   "start_balls": 9,
+   "end": 36081,
+   "winner": null,
+   "left": [
+    "orange",
+    "pink",
+    "purple",
+    "green",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 8752,
+     "gone": 8764,
+     "pocket": "near-right",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 8740,
+     "gone": 8752,
+     "pocket": "left-middle",
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 34976,
+     "gone": 34991,
+     "pocket": "right-middle",
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

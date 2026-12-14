@@ -1,0 +1,152 @@
+{
+ "video": "P8W7Hjy1z54_2004-2604.mp4",
+ "frame_count": 36240,
+ "players": {
+  "A": "Thế Hiển Hà Nội (left on the board; black shirt with red collar trim, dark gloves)",
+  "B": "Tuấn Kon Hà Nội (right on the board; white shirt with dark navy vest, flag badge)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Giải Billiards Vô Địch Quốc Gia Việt Nam - Đà Nẵng 11/2020, Vòng 2, 9-ball, Race to 09, YouTube P8W7Hjy1z54 from 2004 s, 60 fps, 1280x720. One fixed camera behind the near short rail looking down the table for the whole clip; no camera cuts or replays seen. Middle pockets are therefore left-middle/right-middle.",
+  "Player identity: the overlay went 04-03 -> 04-04 (right side, Tuấn Kon) at ~12000 after the vest player won rack 1, so vest = Tuấn Kon = B and black shirt = Thế Hiển = A. Board still shows 04-04 at clip end although A won rack 2 (not yet updated).",
+  "Ball set: yellow (1, looks orange-yellow on this camera), blue, red, pink (4), orange (5), green, maroon (7), black, nine. No purple seen.",
+  "Rack 1 (clip starts mid-rack, 6 object balls left: yellow, blue, red, orange, black, nine). A (black shirt) at the table at the start, shot ~2100-2400 without potting. B then ran out yellow, blue, red, orange, black, nine. Referee starts pulling balls out of the pockets at ~11221.",
+  "Rack 2: A broke from the far end (cue strike ~18031-18047, alternate break). Blue rolled slowly along the near rail into the near-left pocket (on_break). A then shot ~21600 without potting; B potted yellow into the far-right corner (23191-23221) and missed ~24700; A ran orange (right-middle; this went before the red, likely a carom off the red), red, pink, green, maroon, black, nine. Re-rack starts ~33181.",
+  "Rack 3 is being racked at clip end (referee at the near end 33600-36240); no break in the clip, so it is not listed.",
+  "A small dark object on the near rail (e.g. 27361-27631, 32100-33000) is chalk, not a ball. Players often hide balls (e.g. two near-touching red/orange balls at 27001-27600); counts were checked in frames where the table was clear.",
+  "Seen/gone from 0.5 s crop sheets (30 frames) unless noted; rack 2 red, maroon and break from 0.05-0.15 s sheets."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 11221,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 4921,
+     "gone": 4951,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 6211,
+     "gone": 6241,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 7591,
+     "gone": 7621,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 8521,
+     "gone": 8551,
+     "pocket": "near-right",
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 10081,
+     "gone": 10111,
+     "pocket": "near-left",
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 11101,
+     "gone": 11131,
+     "pocket": "near-left",
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    18025,
+    18049
+   ],
+   "start_balls": 9,
+   "end": 33181,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 18256,
+     "gone": 18265,
+     "pocket": "near-left",
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 23191,
+     "gone": 23221,
+     "pocket": "far-right",
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 27811,
+     "gone": 27841,
+     "pocket": "right-middle",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 29683,
+     "gone": 29689,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 30541,
+     "gone": 30571,
+     "pocket": "far-right",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 31201,
+     "gone": 31231,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "maroon",
+     "seen": 31768,
+     "gone": 31771,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 32281,
+     "gone": 32311,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 32971,
+     "gone": 33001,
+     "pocket": "left-middle",
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}
