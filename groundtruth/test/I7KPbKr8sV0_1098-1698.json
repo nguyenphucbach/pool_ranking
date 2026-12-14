@@ -1,0 +1,201 @@
+{
+ "video": "I7KPbKr8sV0_1098-1698.mp4",
+ "frame_count": 18141,
+ "players": {
+  "A": "Vinh Nguyễn (G) (left on the board; white T-shirt, black trousers)",
+  "B": "Phương Hoàng (F) (right; red/black Vietnam-flag jersey, red glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "Emi Pool 9 Ball Championship 08, semi-final, 9-ball, race to 7, alternate breaks; YouTube I7KPbKr8sV0 from 1098 s, 30 fps, 1280x720.",
+  "Main camera is angled from one end of the table (behind the near short rail); the broadcast sometimes cuts to an overhead camera (e.g. ~f 300-550, 1950, 2700-2850, 3900 cross-fade), apparently replays. No referee: the players re-rack. The scoreboard ball strip below the score never changes (always shows all 9 balls), so it was not used.",
+  "Ball colours: the cue ball looks cream/pale yellow; the 6 looks light GREY in this video (no green ball is visible), labelled 'green' here; the 1 and the 9 both look yellow - the 1 is the solid one taken first, the 9 the last ball of each rack. The 4 looks dark purple/navy.",
+  "Board: 2-1 at the start -> 3-1 (rack 1, ~f 6600) -> 4-1 (rack 2, ~f 15600). Both won by A.",
+  "Rack 1: B breaks (f 151-181); the purple drops on the break. The cue ball probably also went into a side pocket on the break (a hand reaches into the side pocket on the overhead view; A then plays from hand) - uncertain. A pots yellow, blue, red, orange, misses the green (~f 3600); B has one visit without a pot (~f 3900-4350); A comes back and runs green, brown, black, nine.",
+  "Rack 2: re-rack 6750-8250, A breaks (f 8341-8401), the blue drops on the break; A then leaves the table without potting; B plays (~f 8550-9600, no pot), A one visit (~f 9900-10350, no pot), then B pots yellow (10801-10951), red, purple and misses (~f 12900); A runs orange, green, brown, black, nine.",
+  "Rack 3: B breaks (f 16981-17026); orange, blue and brown drop on the break and the cue ball goes into the near-right corner pocket too (scratch, seen clearly ~f 17071-17101) - A gets ball in hand (~f 17500). A pots the yellow (17956-17986); the clip ends with A at the table.",
+  "Who potted: shooter read from who is at the table / bending over the shot in the sheets; all pots fairly sure. Timing windows: mostly 5 s (150 frames) from 5-s sheets; some tightened with 1-s or 0.5-s sheets (racks 2 and 3 ends/breaks, rack 1 yellow)."
+ ],
+ "racks": [
+  {
+   "break": [
+    151,
+    181
+   ],
+   "start_balls": 10,
+   "end": 6451,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "purple",
+     "seen": 151,
+     "gone": 241,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 1261,
+     "gone": 1321,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 1651,
+     "gone": 1801,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 2551,
+     "gone": 2701,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 3001,
+     "gone": 3151,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 4801,
+     "gone": 4951,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 5401,
+     "gone": 5551,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 6001,
+     "gone": 6151,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 6301,
+     "gone": 6451,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    8341,
+    8401
+   ],
+   "start_balls": 10,
+   "end": 15331,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "blue",
+     "seen": 8341,
+     "gone": 8461,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 10801,
+     "gone": 10951,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 11551,
+     "gone": 11701,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 12001,
+     "gone": 12151,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 13501,
+     "gone": 13651,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 13951,
+     "gone": 14101,
+     "by": "A"
+    },
+    {
+     "ball": "brown",
+     "seen": 14251,
+     "gone": 14401,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 14851,
+     "gone": 15001,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 15271,
+     "gone": 15331,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    16981,
+    17026
+   ],
+   "start_balls": 10,
+   "end": 18140,
+   "winner": null,
+   "left": [
+    "red",
+    "purple",
+    "green",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "orange",
+     "seen": 16981,
+     "gone": 17071,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 16981,
+     "gone": 17056,
+     "on_break": true
+    },
+    {
+     "ball": "brown",
+     "seen": 16981,
+     "gone": 17086,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 17956,
+     "gone": 17986,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

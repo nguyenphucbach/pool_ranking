@@ -1,0 +1,75 @@
+{
+ "video": "PD5XGMaSznM_2345-2945.mp4",
+ "frame_count": 36093,
+ "players": {
+  "A": "Minh Tài Sài Gòn (left on the board; black shirt, black gloves)",
+  "B": "Xuân Nghệ An (right on the board; white shirt, black vest, red glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Giải Billiards Vô Địch Quốc Gia Việt Nam - Đà Nẵng 11/2020, Vòng 2, 9-ball, race to 9. YouTube PD5XGMaSznM from 2345 s, 60 fps, 1280x720. One fixed camera from the near short rail (end-on view) the whole clip; no cuts or replays seen.",
+  "Board 3-3 at clip start, 4-3 for A (Minh Tài) from ~34900-35100 after rack 1.",
+  "Player identity: black-shirt player ran out the rack and the left score went 3->4, so black shirt = A (Minh Tài); vest player = B (Xuân).",
+  "POCKET NAMES: the camera is end-on, so the side pockets are on the left and right long rails; the six allowed names have no slot for them. I used 'left-middle' / 'right-middle' for side pockets (red, nine). Map them as needed.",
+  "Rack 1 (clip starts mid-rack; orange, purple, maroon and black already gone): yellow, green, blue, pink, red, nine on the table. B potted the yellow (sitting in the far-left corner jaw) at ~4100, then a very long safety battle (~4200-27300) with no pots; the table hardly changed from ~19800 to ~25000. A then ran blue (near-left), red (right side pocket), pink (far-left), green (far-left), nine (left side pocket). Re-racking starts ~33121. A wins.",
+  "A small blue object on the left and near rails (~f1, ~5000-10800, ~29400) is chalk on the rail, not a ball.",
+  "Rack 2: being racked by the referee from ~33300 to the clip end; no break seen in the clip, so it is not listed.",
+  "Seen/gone: blue, red, green from 0.25 s sheets; yellow and nine from 1 s sheets; pink from 1-2 s sheets (player's body hides the table at 31021)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 33121,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 4081,
+     "gone": 4141,
+     "pocket": "far-left",
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 27436,
+     "gone": 27451,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 29671,
+     "gone": 29686,
+     "pocket": "right-middle",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 30961,
+     "gone": 31081,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 32356,
+     "gone": 32371,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 33001,
+     "gone": 33061,
+     "pocket": "left-middle",
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

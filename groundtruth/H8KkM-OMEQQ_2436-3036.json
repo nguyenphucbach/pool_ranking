@@ -1,0 +1,123 @@
+{
+ "video": "H8KkM-OMEQQ_2436-3036.mp4",
+ "frame_count": 18081,
+ "players": {
+  "A": "Phong Nam (left on the board; white shirt, longer swept hair, no mask, blue glove)",
+  "B": "Trung Gia Lâm (right on the board; white shirt, short hair, blue glove)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "DRAFT by Claude from contact sheets, NOT reviewed by the user. TRAINING SET (groundtruth/, not test).",
+  "Phong Nam - Trung Gia Lâm, Vòng 2 Giải VĐQG 2021, 9-ball, race to 9, Hợp Cơ Billiards. YouTube H8KkM-OMEQQ from 2436 s, 30 fps, 1280x720. One fixed camera from the near end of the table (end-on view), whole clip; no camera cuts or replays. Board overlay 01-03 at clip start, 02-03 from ~4800 to the end (the overlay lags: rack 2, won by A at 16572, is not yet on it at the clip's end).",
+  "POCKET NAMES: the camera is end-on, so the side pockets are on the left and right long rails. I wrote the LEFT side pocket as 'near-middle' and the RIGHT side pocket as 'far-middle' (no name in the list fits an end-on side pocket; remap if the scorer expects otherwise). Corner names are as seen in the picture.",
+  "Rack 1 started before the clip: only green, nine and the cue ball left at f=1. A (at the table from the start) potted green (far-left, 593/601) then the nine (near-left, 1253/1261). Board 01->02 for Phong Nam (shown ~4800), so A won. The referee starts re-racking at ~1500; a long pause, then the rack is set at the far end ~3450.",
+  "Rack 2: break 4051-4066 from the far end. Nothing dropped on the break (9 object balls + cue counted at 4216 and 8401). Breaker looks like B (short hair) and A was at the table right after, B seated: so alternating break, not winner-breaks (moderately sure). Long safety exchange ~4200-10000 with no pots. A then ran all 9 balls 10066-16572: yellow, blue, red, pink, orange, green, maroon, black, nine. Shooter identity from face/hair on wide frames (10201, 10801, 11101, 12151, 13351, 16650): the same longer-haired player who potted rack 1's nine.",
+  "Black pot: a spectator walked in front of the camera; black seen moving left along the far rail at 15909, far-left corner hidden 15912-15921, gone by 15924.",
+  "Rack 3: re-racking starts ~16700 (balls on the near rail at 16801), the rack is still being set by the referee at the clip's end; no break in the clip, so it is not listed.",
+  "Uncertain: rack 2 breaker (B assumed); the side-pocket naming; rack 1 green shooter assumed A (same player kept shooting through the nine)."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "start_balls": 9,
+   "end": 1501,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "green",
+     "seen": 593,
+     "gone": 601,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 1253,
+     "gone": 1261,
+     "pocket": "near-left",
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    4051,
+    4066
+   ],
+   "start_balls": 9,
+   "end": 16801,
+   "winner": "A",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 10066,
+     "gone": 10081,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 10726,
+     "gone": 10741,
+     "pocket": "far-middle",
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 11476,
+     "gone": 11491,
+     "pocket": "near-left",
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 12466,
+     "gone": 12481,
+     "pocket": "far-middle",
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 13316,
+     "gone": 13318,
+     "pocket": "near-middle",
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 14011,
+     "gone": 14026,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "maroon",
+     "seen": 15234,
+     "gone": 15236,
+     "pocket": "near-right",
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 15909,
+     "gone": 15924,
+     "pocket": "far-left",
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 16570,
+     "gone": 16572,
+     "pocket": "near-left",
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

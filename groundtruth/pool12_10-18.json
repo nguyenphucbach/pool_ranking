@@ -1,0 +1,98 @@
+{
+  "video": "pool12_10-18.mp4",
+  "frame_count": 28800,
+  "players": {"A": "top row of the board", "B": "bottom row of the board"},
+  "total_balls": 10,
+  "corners": [[598, 408], [1038, 408], [1212, 893], [403, 893]],
+  "notes": [
+    "Cut from pool12.mp4, minutes 10:00 to 18:00 (60 fps, no audio).",
+    "9-ball on grey cloth; camera looks down the length of the table. The broadcast's racks 4 to 7.",
+    "Counted by eye from table crops; frame numbers are 1-based frames as read from the video.",
+    "Each pot: seen = last frame the ball is seen on the table, gone = first frame it is clearly gone.",
+    "break = [last frame still racked, first frame after the break]; null when the video starts mid-rack.",
+    "The broadcast cuts out re-racking: after the 9 drops, a 'RACK n' graphic is shown, then the table is already racked. end = first frame of that graphic.",
+    "Ball names are colors only (red = 3, orange = 5; the yellow 1 looks orange on this camera).",
+    "Every rack ends with the 9 potted and only the cue ball left.",
+    "Rack 3: the yellow is potted by the break.",
+    "Players stand in front of the table often, hiding balls for seconds at a time.",
+    "The last 20 frames (from 28781) show the next rack already racked; not counted as a rack.",
+    "Pot counts and timing reviewed and confirmed by the user (2026-11-24); ball color names not checked.",
+    "Corrected after review: rack 2 yellow first written as gone by 7681; it rolls along the far rail and drops at ~7740 (seen in the jaw at 7734).",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
+    "Rack 2: the brown, first listed as a pot in play, rolls in from the break (corrected on review).",
+    "Winners from the scoreboard: 1-2, 2-2, 3-2, 3-3; rack 4 ends but the board has not changed by the end of the clip.",
+    "Each pot in play has `by`: the player who potted it (A/B as in `players`), seen on the frames before the shot (a player's clothes, hair, gloves, or which seat is taken)."
+  ],
+  "racks": [
+    {
+      "break": null,
+      "start_balls": 8,
+      "end": 6481,
+      "winner": "A",
+      "pots": [
+        {"ball": "blue", "seen": 901, "gone": 961, "by": "A"},
+        {"ball": "red", "seen": 1921, "gone": 1981, "by": "A"},
+        {"ball": "pink", "seen": 2581, "gone": 2641, "by": "A"},
+        {"ball": "orange", "seen": 3181, "gone": 3241, "by": "A"},
+        {"ball": "green", "seen": 3721, "gone": 3781, "by": "A"},
+        {"ball": "brown", "seen": 4741, "gone": 4801, "by": "A"},
+        {"ball": "nine", "seen": 5941, "gone": 6001, "by": "A"}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [6841, 6901],
+      "start_balls": 10,
+      "end": 12661,
+      "winner": "A",
+      "pots": [
+        {"ball": "brown", "seen": 6961, "gone": 7021, "on_break": true},
+        {"ball": "yellow", "seen": 7734, "gone": 7750, "by": "A"},
+        {"ball": "blue", "seen": 8401, "gone": 8461, "by": "A"},
+        {"ball": "red", "seen": 9301, "gone": 9361, "by": "A"},
+        {"ball": "pink", "seen": 9901, "gone": 9961, "by": "A"},
+        {"ball": "orange", "seen": 10621, "gone": 10681, "by": "A"},
+        {"ball": "green", "seen": 11101, "gone": 11161, "by": "A"},
+        {"ball": "black", "seen": 11701, "gone": 11761, "by": "A"},
+        {"ball": "nine", "seen": 12301, "gone": 12361, "by": "A"}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [12781, 12841],
+      "start_balls": 10,
+      "end": 19981,
+      "winner": "B",
+      "pots": [
+        {"ball": "yellow", "seen": 12901, "gone": 12961, "on_break": true},
+        {"ball": "blue", "seen": 13501, "gone": 13561, "by": "A"},
+        {"ball": "red", "seen": 14161, "gone": 14221, "by": "A"},
+        {"ball": "pink", "seen": 14941, "gone": 15001, "by": "A"},
+        {"ball": "orange", "seen": 16561, "gone": 16621, "by": "B"},
+        {"ball": "green", "seen": 17281, "gone": 17341, "by": "B"},
+        {"ball": "brown", "seen": 18221, "gone": 18241, "by": "B"},
+        {"ball": "black", "seen": 18961, "gone": 19021, "by": "B"},
+        {"ball": "nine", "seen": 19561, "gone": 19621, "by": "B"}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [20221, 20281],
+      "start_balls": 10,
+      "end": 28661,
+      "winner": null,
+      "pots": [
+        {"ball": "yellow", "seen": 22681, "gone": 22741, "by": "B"},
+        {"ball": "blue", "seen": 23281, "gone": 23341, "by": "B"},
+        {"ball": "red", "seen": 23881, "gone": 24001, "by": "B"},
+        {"ball": "pink", "seen": 24721, "gone": 24781, "by": "B"},
+        {"ball": "orange", "seen": 25381, "gone": 25441, "by": "B"},
+        {"ball": "green", "seen": 25981, "gone": 26041, "by": "B"},
+        {"ball": "brown", "seen": 26941, "gone": 27001, "by": "B"},
+        {"ball": "black", "seen": 27541, "gone": 27601, "by": "B"},
+        {"ball": "nine", "seen": 28321, "gone": 28381, "by": "B"}
+      ],
+      "left": ["white"]
+    }
+  ]
+}

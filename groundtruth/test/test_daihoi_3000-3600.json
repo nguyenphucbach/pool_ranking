@@ -1,0 +1,132 @@
+{
+ "video": "test_daihoi_3000-3600.mp4",
+ "frame_count": 36296,
+ "players": {
+  "A": "Duong Quoc Hoang (top row of the board; younger, light brown hair)",
+  "B": "Chu Viet Hoang (bottom row)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "TEST SET: do not tune the analysis on this clip. Dai hoi The thao Toan quoc X 2026, 9-ball (Chu Viet Hoang vs Duong Quoc Hoang); YouTube RpQYse5OIjc 50:00-60:00, 60 fps.",
+  "Main camera from above one end, plus an overhead inset on the right of the picture. Both players wear the same white shirt and dark vest with a pink glove; the referee wears a blue shirt and re-racks.",
+  "A = top row = Duong Quoc Hoang (wins rack 1, board 2-2 -> 3-2 between 16201 and 22000).",
+  "Seen/gone are read on sheets every 5 s (300 frames): timing is coarse, counts are exact.",
+  "Rack 1 starts with re-racking (frames 1-2400), break ~2550. The brown drops right after the break (gone 2701-3001) and is taken as the break's result. Long safety exchange ~7000-10500.",
+  "Rack 2: re-rack 18000-25800, break ~25900; the yellow drops right after it (taken as the break's result). The clip ends mid-rack.",
+  "Who potted: A was seen shooting the run-out of rack 1 (12600-16800) and rack 2 (29400-35400); earlier pots in rack 1 (yellow, blue, red) and the blue in rack 2 are labelled A from the turn around them, less sure.",
+  "Reviewed by the user (2026-11-25): who shot each pot and the players confirmed; ball counts and timing not checked by the user."
+ ],
+ "racks": [
+  {
+   "break": [
+    2401,
+    2701
+   ],
+   "start_balls": 10,
+   "end": 18001,
+   "winner": "A",
+   "pots": [
+    {
+     "ball": "brown",
+     "seen": 2701,
+     "gone": 3001,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 6301,
+     "gone": 6601,
+     "by": "A"
+    },
+    {
+     "ball": "blue",
+     "seen": 10501,
+     "gone": 10801,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 11401,
+     "gone": 11701,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 12601,
+     "gone": 12901,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 14101,
+     "gone": 14401,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 15001,
+     "gone": 15301,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 15601,
+     "gone": 15901,
+     "by": "A"
+    },
+    {
+     "ball": "nine",
+     "seen": 16501,
+     "gone": 16801,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "white"
+   ]
+  },
+  {
+   "break": [
+    25801,
+    26101
+   ],
+   "start_balls": 10,
+   "end": 36296,
+   "winner": null,
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 26101,
+     "gone": 26401,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 28801,
+     "gone": 29101,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 32101,
+     "gone": 32401,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 33301,
+     "gone": 33601,
+     "by": "A"
+    }
+   ],
+   "left": [
+    "orange",
+    "green",
+    "brown",
+    "black",
+    "nine",
+    "white"
+   ]
+  }
+ ]
+}

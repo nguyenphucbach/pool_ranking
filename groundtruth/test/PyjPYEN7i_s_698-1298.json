@@ -1,0 +1,185 @@
+{
+ "video": "PyjPYEN7i_s_698-1298.mp4",
+ "frame_count": 18105,
+ "players": {
+  "A": "Tuấn HT (left on the board; bald, older, light jeans)",
+  "B": "TAIKON (right; young, dark hair, black trousers)"
+ },
+ "total_balls": 10,
+ "notes": [
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, shooter and rack winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "LEC Billiards S10, 9-ball, race to 7, winner breaks; YouTube PyjPYEN7i_s 698-1298 s, 30 fps, 1280x720. One fixed overhead camera from one side of the table; scoreboard strip at the bottom (no ball strip). No referee re-spotting seen; players re-rack themselves.",
+  "Ball set: yellow 1, blue 2, red 3, purple 4, orange 5, green 6, PINK 7 (this set has a salmon-pink 7, no brown), black 8, nine = yellow/black stripe. The pink is labelled 'pink'.",
+  "Most seen/gone windows were tightened with 1 s sheets (30 frames); a few are 5 s (150 frames).",
+  "Rack 1 (board 0-2 -> 0-3): Tuấn breaks at ~f130 (yellow down). Taikon then Tuấn play safeties. Tuấn pots the blue (it sat on the lip of the top-left corner) at ~f1700 but the cue ball follows it into the same pocket (scratch); Taikon takes ball in hand (~f2100). Taikon pots red (~f2500), then his shot at ~f2760 sends the pink to the lip of the top-right corner. Tuấn's shot at ~f3270 knocks the pink in with the cue ball; Tuấn then picks up the cue ball and hands it over (looks like a foul, pink stays down). Taikon with ball in hand runs purple, green, orange, black, nine. The board shows 3 for Taikon at f5161, a few frames before the 9 drops (f5221-5251).",
+  "Rack 2 (board 0-3 -> 1-3): Taikon re-racks and breaks at f6421-6451; nothing drops on the break. Taikon pots yellow and blue, then misses; Tuấn pots red; Taikon pots pink (f11851-11881); Tuấn pots purple (shooter seen only from the waist down, light jeans = Tuấn; fairly sure), Taikon plays one more inning (~f13650-14100) without potting; Tuấn pots green (green dropped before the orange, maybe a combination/carom), orange and black. The 9 is NOT potted: it stays on the table near the bottom-left corner, the board goes 0 -> 1 for Tuấn at ~f15541 and re-racking starts (Taikon apparently concedes the 9). End = f15541, left = nine + white.",
+  "Rack 3: Tuấn racks and breaks at f17011-17041 (red down on the break). Tuấn pots yellow (f17701-17731) and is still at the table when the clip ends.",
+  "Uncertain: who potted the pink in rack 1 (Tuấn's stroke, but on what looks like a foul); purple in rack 2 shooter (A from clothing); the green in rack 2 dropping before the orange (lowest ball) - recheck."
+ ],
+ "racks": [
+  {
+   "break": [
+    121,
+    151
+   ],
+   "start_balls": 9,
+   "end": 5251,
+   "winner": "B",
+   "left": [
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 151,
+     "gone": 301,
+     "on_break": true
+    },
+    {
+     "ball": "blue",
+     "seen": 1681,
+     "gone": 1711,
+     "by": "A"
+    },
+    {
+     "ball": "red",
+     "seen": 2491,
+     "gone": 2521,
+     "by": "B"
+    },
+    {
+     "ball": "pink",
+     "seen": 3286,
+     "gone": 3301,
+     "by": "A"
+    },
+    {
+     "ball": "purple",
+     "seen": 3721,
+     "gone": 3751,
+     "by": "B"
+    },
+    {
+     "ball": "green",
+     "seen": 4111,
+     "gone": 4141,
+     "by": "B"
+    },
+    {
+     "ball": "orange",
+     "seen": 4561,
+     "gone": 4591,
+     "by": "B"
+    },
+    {
+     "ball": "black",
+     "seen": 4981,
+     "gone": 5011,
+     "by": "B"
+    },
+    {
+     "ball": "nine",
+     "seen": 5221,
+     "gone": 5251,
+     "by": "B"
+    }
+   ]
+  },
+  {
+   "break": [
+    6421,
+    6451
+   ],
+   "start_balls": 9,
+   "end": 15541,
+   "winner": "A",
+   "left": [
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "yellow",
+     "seen": 7621,
+     "gone": 7651,
+     "by": "B"
+    },
+    {
+     "ball": "blue",
+     "seen": 8371,
+     "gone": 8401,
+     "by": "B"
+    },
+    {
+     "ball": "red",
+     "seen": 10531,
+     "gone": 10561,
+     "by": "A"
+    },
+    {
+     "ball": "pink",
+     "seen": 11851,
+     "gone": 11881,
+     "by": "B"
+    },
+    {
+     "ball": "purple",
+     "seen": 12781,
+     "gone": 12811,
+     "by": "A"
+    },
+    {
+     "ball": "green",
+     "seen": 14461,
+     "gone": 14491,
+     "by": "A"
+    },
+    {
+     "ball": "orange",
+     "seen": 14971,
+     "gone": 15001,
+     "by": "A"
+    },
+    {
+     "ball": "black",
+     "seen": 15391,
+     "gone": 15421,
+     "by": "A"
+    }
+   ]
+  },
+  {
+   "break": [
+    17011,
+    17041
+   ],
+   "start_balls": 9,
+   "end": 18105,
+   "winner": null,
+   "left": [
+    "blue",
+    "purple",
+    "orange",
+    "green",
+    "pink",
+    "black",
+    "nine",
+    "white"
+   ],
+   "pots": [
+    {
+     "ball": "red",
+     "seen": 17041,
+     "gone": 17071,
+     "on_break": true
+    },
+    {
+     "ball": "yellow",
+     "seen": 17701,
+     "gone": 17731,
+     "by": "A"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+  "video": "pool.mp4",
+  "frame_count": 17984,
+  "players": {"A": "Sinh Mom (top row of the board)", "B": "Huy C300 (bottom row)"},
+  "total_balls": 11,
+  "notes": [
+    "Counted by eye from table crops; frame numbers are 1-based frames as read from the video.",
+    "Each pot: seen = last frame the ball is seen on the table, gone = first frame it is clearly gone.",
+    "break = [last frame still racked, first frame after the break]; null when the video starts mid-rack.",
+    "end = first frame of re-racking (balls being put back on the table).",
+    "Ball names are colors only (stripes and solids are not told apart at this distance).",
+    "Racks 1, 3 and 4 end with the navy ball still on the table: in this local tournament the opponent may waive a very easy last ball (not always: it is their choice each rack), so these racks ended without it being potted.",
+    "Reviewed and confirmed by the user (2026-11-23).",
+    "Pots marked on_break dropped from the break shot: they are the break's result, not shots in play.",
+    "Winners from the scoreboard: 1-3, 2-3, 2-4, 3-4; rack 4 ends (last ball waived) but the board has not changed by the end of the video.",
+    "Each pot in play has `by`: the player who potted it (A/B as in `players`), seen on the frames before the shot (a player's clothes, hair, gloves, or which seat is taken).",
+    "Each rack's `shots`: every shot in order; `frame` = when the cue ball starts moving (or was last seen before the shooter hid it), `by`, balls potted, `foul` (cue ball potted). Drafted by src/offline/shots.py and reviewed by the user (2026-11-25): all correct."
+  ],
+  "racks": [
+    {
+      "break": null,
+      "start_balls": 5,
+      "end": 910,
+      "winner": "A",
+      "pots": [
+        {"ball": "purple", "seen": 190, "gone": 350, "by": "A"},
+        {"ball": "orange", "seen": 510, "gone": 670, "by": "A"},
+        {"ball": "black", "seen": 820, "gone": 850, "by": "A"}
+      ],
+      "shots": [
+        {"frame": 136, "by": "A", "pots": 1, "foul": false},
+        {"frame": 488, "by": "A", "pots": 1, "foul": false},
+        {"frame": 804, "by": "A", "pots": 1, "foul": false}
+      ],
+      "left": ["navy", "white"]
+    },
+    {
+      "break": [1950, 2100],
+      "start_balls": 11,
+      "end": 6000,
+      "winner": "B",
+      "pots": [
+        {"ball": "yellow", "seen": 2700, "gone": 2850, "by": "B"},
+        {"ball": "blue", "seen": 3060, "gone": 3180, "by": "B"},
+        {"ball": "red", "seen": 3360, "gone": 3420, "by": "B"},
+        {"ball": "pink", "seen": 3750, "gone": 3900, "by": "B"},
+        {"ball": "purple", "seen": 4050, "gone": 4200, "by": "B"},
+        {"ball": "green", "seen": 4350, "gone": 4500, "by": "B"},
+        {"ball": "orange", "seen": 4650, "gone": 4800, "by": "B"},
+        {"ball": "black", "seen": 4950, "gone": 5100, "by": "B"},
+        {"ball": "yellow", "seen": 5400, "gone": 5550, "by": "B"},
+        {"ball": "navy", "seen": 5850, "gone": 6000, "by": "B"}
+      ],
+      "shots": [
+        {"frame": 1958, "by": "A", "pots": 0, "foul": false},
+        {"frame": 2702, "by": "B", "pots": 1, "foul": false},
+        {"frame": 3008, "by": "B", "pots": 1, "foul": false},
+        {"frame": 3334, "by": "B", "pots": 1, "foul": false},
+        {"frame": 3806, "by": "B", "pots": 1, "foul": false},
+        {"frame": 4094, "by": "B", "pots": 1, "foul": false},
+        {"frame": 4402, "by": "B", "pots": 1, "foul": false},
+        {"frame": 4704, "by": "B", "pots": 1, "foul": false},
+        {"frame": 5058, "by": "B", "pots": 1, "foul": false},
+        {"frame": 5486, "by": "B", "pots": 1, "foul": false},
+        {"frame": 5850, "by": "B", "pots": 1, "foul": false}
+      ],
+      "left": ["white"]
+    },
+    {
+      "break": [7050, 7200],
+      "start_balls": 11,
+      "end": 11295,
+      "winner": "A",
+      "pots": [
+        {"ball": "yellow", "seen": 7800, "gone": 7950, "by": "A"},
+        {"ball": "yellow", "seen": 8100, "gone": 8250, "by": "A"},
+        {"ball": "blue", "seen": 8550, "gone": 8700, "by": "A"},
+        {"ball": "red", "seen": 9000, "gone": 9300, "by": "A"},
+        {"ball": "pink", "seen": 9600, "gone": 9750, "by": "A"},
+        {"ball": "purple", "seen": 10050, "gone": 10200, "by": "A"},
+        {"ball": "green", "seen": 10350, "gone": 10500, "by": "A"},
+        {"ball": "orange", "seen": 10650, "gone": 10800, "by": "A"},
+        {"ball": "black", "seen": 11100, "gone": 11250, "by": "A"}
+      ],
+      "shots": [
+        {"frame": 7062, "by": "B", "pots": 0, "foul": false},
+        {"frame": 7878, "by": "A", "pots": 1, "foul": false},
+        {"frame": 8196, "by": "A", "pots": 1, "foul": false},
+        {"frame": 8648, "by": "A", "pots": 1, "foul": false},
+        {"frame": 9030, "by": "A", "pots": 1, "foul": false},
+        {"frame": 9688, "by": "A", "pots": 1, "foul": false},
+        {"frame": 10022, "by": "A", "pots": 1, "foul": false},
+        {"frame": 10374, "by": "A", "pots": 1, "foul": false},
+        {"frame": 10698, "by": "A", "pots": 1, "foul": false},
+        {"frame": 11082, "by": "A", "pots": 1, "foul": false}
+      ],
+      "left": ["navy", "white"]
+    },
+    {
+      "break": [12366, 12450],
+      "start_balls": 11,
+      "end": 17860,
+      "winner": null,
+      "pots": [
+        {"ball": "black", "seen": 12640, "gone": 13050, "by": "B"},
+        {"ball": "yellow", "seen": 14850, "gone": 15000, "by": "A"},
+        {"ball": "blue", "seen": 15300, "gone": 15600, "by": "A"},
+        {"ball": "red", "seen": 15600, "gone": 15750, "by": "A"},
+        {"ball": "pink", "seen": 16050, "gone": 16200, "by": "A"},
+        {"ball": "purple", "seen": 16350, "gone": 16500, "by": "A"},
+        {"ball": "green", "seen": 16950, "gone": 17000, "by": "A"},
+        {"ball": "orange", "seen": 17300, "gone": 17450, "by": "A"},
+        {"ball": "yellow", "seen": 17780, "gone": 17820, "by": "A"}
+      ],
+      "shots": [
+        {"frame": 12362, "by": "A", "pots": 0, "foul": false},
+        {"frame": 12726, "by": "B", "pots": 1, "foul": false},
+        {"frame": 13270, "by": "B", "pots": 0, "foul": false},
+        {"frame": 13672, "by": "A", "pots": 0, "foul": false},
+        {"frame": 14142, "by": "B", "pots": 0, "foul": false},
+        {"frame": 14972, "by": "A", "pots": 1, "foul": false},
+        {"frame": 15288, "by": "A", "pots": 1, "foul": false},
+        {"frame": 15668, "by": "A", "pots": 1, "foul": false},
+        {"frame": 16066, "by": "A", "pots": 1, "foul": false},
+        {"frame": 16458, "by": "A", "pots": 1, "foul": false},
+        {"frame": 16946, "by": "A", "pots": 1, "foul": false},
+        {"frame": 17168, "by": "A", "pots": 1, "foul": false},
+        {"frame": 17744, "by": "A", "pots": 1, "foul": false}
+      ],
+      "left": ["navy", "white"]
+    }
+  ]
+}
