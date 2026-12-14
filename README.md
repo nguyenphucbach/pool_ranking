@@ -1,6 +1,24 @@
 # Pool ranking (computer vision)
 
-Analyze pool (billiards) video: detect balls and the cue stick, track every ball with a stable ID in a top-down table view, and detect shots, cue strikes, target balls and pots. The goal is **player skill ranking** from real match footage: matches are found and analyzed unattended (YouTube and Facebook), each player's numbers are kept in SQLite, and first ratings (Elo) and per-rank comparisons are built on them.
+[![tests](https://github.com/nguyenphucbach/pool_ranking/actions/workflows/tests.yml/badge.svg)](https://github.com/nguyenphucbach/pool_ranking/actions/workflows/tests.yml)
+
+Rate amateur pool (billiards) players from the match videos their clubs already post. The system finds fixed-camera matches on YouTube and Facebook, detects and tracks every ball, works out each rack, pot, shot and foul, reads the scoreboard for the players and the score, and keeps every player's numbers in SQLite, with Elo ratings and a comparison of the Vietnamese amateur ranks (A best ... K).
+
+![YOLOv8 detections and the top-down table view](docs/images/detection.jpg)
+
+| | |
+|---|---|
+| Matches analyzed unattended | 580 (8,600+ racks, 71,000+ pots), from 2,600+ videos screened |
+| Pot detection, 26 tuning clips | F1 0.89 (recall 87%, precision 90%) |
+| Pot detection, 15 held-out clips from other clubs | F1 0.71 (recall 65%, precision 78%) |
+| Throughput | 4 videos at once on one laptop GPU (RTX 5060, 8 GB), twice a day by Task Scheduler |
+| Tests | 248 unit tests (synthetic inputs, no model or video needed) |
+
+**Stack:** Python, YOLOv8 (Ultralytics) on PyTorch/CUDA, OpenCV (homography, color), EasyOCR, SQLite, yt-dlp, Playwright, pytest.
+
+**How it works, in short:** YOLO finds the balls and the cue stick in each frame; the four table corners (found from the picture) give a homography to a fixed top-down table; a tracker keeps one id per ball; a second pass over the whole recording links the tracks into one chain per ball, finds each break and re-rack, and calls a ball potted when its chain ends before the rack does. Every change is scored against hand-counted clips, and thresholds are tuned only on the tuning set, never on the held-out one.
+
+![A saved match replayed in 2D, shot by shot](docs/images/replay.jpg)
 
 ## Quick start
 
@@ -36,7 +54,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Unit tests in `tests/` cover each `game/` module, the table mapper and the trackers with small synthetic inputs (no model or video needed; the suite runs in well under a second).
+Unit tests in `tests/` cover the `game/` modules, the table mapper, the tracker and the offline analysis (racks, chains, pots, scoreboard, crawl queue, stats) with small synthetic inputs: no model or video needed, about 20 seconds. GitHub Actions runs them on every push.
 
 ### Offline: record once, score against ground truth
 
