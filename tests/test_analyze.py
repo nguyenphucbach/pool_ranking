@@ -332,3 +332,16 @@ def test_balls_cleared_by_hand_after_an_early_win_are_no_pots():
     rack = A.analyze(recording(balls, range(900, 9002, 2)), fps=30)[0]
     assert [p["frame"] for p in rack["pots"] if p["frame"] > 1100] == [2000]
     assert rack["end"] <= 3000
+
+
+def test_balls_potted_on_the_break_are_a_full_rack_less_the_balls_left_on_the_table():
+    # 9-ball at 30 fps: once the balls stop, 7 balls (6 object balls and the cue ball) are seen, one of them boxed
+    # twice, and now and then one hidden by a player: 3 went down on the break, one of them seen dropping
+    left = [(100 + 80 * k, 250) for k in range(7)]
+    frames = [{"f": f, "balls": [[x, y] for x, y in (left[:-1] if f % 10 == 0 else left)] + [[105, 252]]}
+              for f in range(1000, 1700, 2)]
+    pots = [{"frame": 1040, "pos": (0, 0), "color": None, "on_break": True},
+            {"frame": 1650, "pos": (500, 0), "color": None, "on_break": False}]
+    out = A._break_pots_by_count(frames, 1000, pots, rack_balls=9, fps=30)
+    assert [(p["frame"], p["pos"] is None, p["on_break"]) for p in out] == [
+        (1040, False, True), (1000, True, True), (1000, True, True), (1650, False, False)]

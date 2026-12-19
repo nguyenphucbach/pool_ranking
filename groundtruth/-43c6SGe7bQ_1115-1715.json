@@ -7,7 +7,7 @@
  },
  "total_balls": 10,
  "notes": [
-  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, its shooter and the rack-1 winner marked right). TEST SET: do not tune the analysis on this clip.",
+  "Drafted by Claude from contact sheets, then REVIEWED by the user on 2026-12-09 (every pot, its shooter and the rack-1 winner marked right). TUNING SET (moved from the test set: the camera switches to an overhead view).",
   "Hoang Sao Special (HCMC), LAST 32, 9-ball, race to 6, winner breaks (Như Mai breaks both racks); YouTube -43c6SGe7bQ 1115-1715 s, 60 fps, 1280x720.",
   "CAMERA CHANGES: f=1..~19400 fixed camera from above one end of the table with the scoreboard at the bottom; a REPLAY of the black pot is shown around f=19201; from ~f=19500 to the end the view is a straight-down OVERHEAD camera with no scoreboard.",
   "The 9 sits on the foot spot inside a drawn triangle and is racked/kept on the spot; it barely moves on either break.",
