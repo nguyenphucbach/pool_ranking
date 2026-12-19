@@ -54,6 +54,13 @@ QUERIES = [
     "giải bida lỗ hạng F G H trực tiếp",
     "giải bida lỗ hạng I K trực tiếp",
     "giải pool nội bộ câu lạc bộ hạng",
+    # the top ranks (A-E) were the fewest found (2026-12-17: 8 ranked players of A-E against 87 of F-I)
+    "giải pool 9 bi hạng A B trực tiếp",
+    "giải pool 10 bi hạng A B trực tiếp",
+    "pool 9 bi hạng B trực tiếp",
+    "giải bida lỗ hạng C D E trực tiếp",
+    "giải pool hạng D E trực tiếp",
+    "giải bida lỗ chấp hạng A B C",
 ]
 GOOD_CHANNEL = 2  # analyzed videos a channel needs before its other videos are looked at
 PER_CHANNEL = 60  # latest videos (and as many past streams) looked at per good channel
@@ -90,6 +97,16 @@ def unstyle(text: str) -> str:
             last = style
         out.append(c)
     return unicodedata.normalize("NFKC", "".join(out))
+
+
+def title_of(info: dict) -> str:
+    """A video's title from yt-dlp's metadata. A Facebook video's is "Facebook Live" (or none): its post's text says
+    the players, their ranks and the event, so its first two lines are the title then."""
+    title = info.get("title") or ""
+    if plain(title).strip() in ("", "facebook live", "video"):
+        lines = [ln.strip() for ln in (info.get("description") or "").splitlines() if ln.strip()]
+        title = " | ".join(lines[:2]) or title
+    return title
 
 
 def plain(text: str) -> str:
@@ -188,7 +205,7 @@ def from_url(url: str, browser: str | None = None) -> dict:
     import yt_dlp
     with yt_dlp.YoutubeDL({"quiet": True, "skip_download": True, **_cookies(browser), **JS}) as y:
         e = y.extract_info(url, download=False)
-    return {"id": e["id"], "url": e.get("webpage_url") or url, "title": e.get("title") or e.get("description") or "",
+    return {"id": e["id"], "url": e.get("webpage_url") or url, "title": title_of(e),
             "channel": e.get("channel") or e.get("uploader"), "duration": e.get("duration")}
 
 

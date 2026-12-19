@@ -8,9 +8,13 @@ sides; each side then moved inward to where the cloth becomes solid, because a r
 joins it in the region but has gaps (sights, highlights, shadows). The lines cross at the cloth's corners; the
 far side is then moved out by FAR_EDGE (in table space, so perspective is kept), where balls in its pockets show.
 """
+import os
+
 import cv2
 import numpy as np
 
+CORNER_MODEL = "models/table_corners.pt"  # the corner model, tried when the cloth colour finds no table
+AGREE = 0.04  # share of the picture's width the cloth colour's and the corner model's corners may differ on average
 TOL = 22  # Lab distance (lightness counts half) from the cloth colour that is still cloth
 RETRY_TOLS = (32, 16)  # tried when TOL finds no plausible table: 32 for a cloth lit unevenly, whose bright middle
 #                        alone is found at TOL; 16 for rails the colour of the cloth, which TOL takes in (a grey table)
@@ -26,6 +30,12 @@ FAR_EDGE = 90  # table units (the surface is 1000 x 500) added beyond the far si
 AREA = (0.08, 0.6)  # share of the picture a found table covers: 0.14-0.31 on the crawled videos; outside it the
 #                     corners are wrong (the whole frame on a handheld video, a flat sliver on a close-up)
 LEVEL = 0.3  # the near and far sides slope at most this (rise over run): a fixed camera is level
+SPLAY = 0.08  # share of the near rail a near corner may lie inside the far one: nearer is wider, so the sides
+# splay toward the camera (an outline narrowing toward it took in a wall, or another table)
+FAR_SHARE = 0.2  # the far rail is at least this share of the near one (0.29 from a high camera at a table's end)
+FLAT = 10  # the near rail is at most this many times the outline's height (wider is a line across the cloth)
+SIDE_ASPECT = 3.2  # near rail this many times the outline's height: the long rails run across the picture (a
+# side view). From behind a short rail the table looks 1-3 times as wide as deep; from its side, 4-8 times.
 OUTSIDE = 0.25  # share of the picture's width / height a corner may lie beyond its edge (the far edge added above)
 
 
@@ -140,6 +150,33 @@ def find_corners(frames: list) -> list:
     return corners
 
 
+def checked_corners(frames: list) -> list:
+    """find_corners checked by the corner model: the cloth colour's outline when the model agrees with it (AGREE), the
+    model's when they differ (the colour took a rail, a neighbouring table or a split screen), no outline ([(0, 0)] * 4,
+    not plausible) when the model sees no table; find_corners alone when there are no weights."""
+    corners = find_corners(frames)
+    if not os.path.exists(CORNER_MODEL):
+        return corners
+    seen = model_corners(frames)
+    if seen is None:
+        return [(0, 0)] * 4
+    apart = np.mean([np.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(corners, seen)])
+    return corners if apart <= AGREE * frames[0].shape[1] and plausible(corners, frames[0].shape) else seen
+
+
+def model_corners(frames: list, weights: str = CORNER_MODEL) -> list | None:
+    """[(x, y)] like find_corners, from the corner model (YOLO pose: the 4 corner pockets, clicked by hand on 244
+    frames); None when it sees a table in under half the frames (a split screen, a close-up) or has no weights."""
+    if not os.path.exists(weights):
+        return None
+    from ultralytics import YOLO
+    seen = [r.keypoints.xy[0].cpu().numpy() for r in YOLO(weights).predict(frames, imgsz=640, conf=0.25, verbose=False)
+            if len(r.boxes)]
+    if len(seen) < (len(frames) + 1) // 2:
+        return None
+    return _extend(np.float32(np.median(np.stack(seen), axis=0)))  # already top-left, top-right, bottom-right, bottom-left
+
+
 def _corners(mask: np.ndarray, poly: bool = False) -> list:
     cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     pts = max(cnts, key=cv2.contourArea).reshape(-1, 2).astype(float)
@@ -151,7 +188,11 @@ def _corners(mask: np.ndarray, poly: bool = False) -> list:
         (a, b), (c, d) = sorted(four[:2]), sorted(four[2:])
         rough = [np.array(a), np.array(b), np.array(d), np.array(c)]
     lines = [_side_line(pts, a, b) for a, b in zip(rough, rough[1:] + rough[:1])]
-    cloth = np.float32(order(_crossings(_move_to_solid(lines, mask))))
+    return _extend(np.float32(order(_crossings(_move_to_solid(lines, mask)))))
+
+
+def _extend(cloth: np.ndarray) -> list:
+    """The cloth's corners (top-left, top-right, bottom-right, bottom-left) with the far side moved out by FAR_EDGE."""
     H = cv2.getPerspectiveTransform(np.float32([[0, 0], [1000, 0], [1000, 500], [0, 500]]), cloth)
     e = FAR_EDGE
     out = cv2.perspectiveTransform(np.float32([[[0, -e], [1000, -e], [1000, 500], [0, 500]]]), H)[0]
@@ -173,13 +214,35 @@ def _four_sides(hull: np.ndarray) -> list:
 
 def plausible(corners: list, shape: tuple) -> bool:
     """Whether found corners can be the table: the share of the picture (shape: height, width) they cover, an outline
-    that does not cross itself, no corner far outside the picture, and near and far sides about level (LEVEL)."""
+    that does not cross itself, no corner far outside the picture, near and far sides about level (LEVEL), and the
+    shape of a table (table_shaped)."""
     share = cv2.contourArea(np.float32(corners)) / (shape[0] * shape[1])
     h, w = shape[:2]
     inside = all(-OUTSIDE * w <= x <= (1 + OUTSIDE) * w and -OUTSIDE * h <= y <= (1 + OUTSIDE) * h for x, y in corners)
     (x0, y0), (x1, y1), (x2, y2), (x3, y3) = corners
     level = abs(y1 - y0) <= LEVEL * abs(x1 - x0) and abs(y2 - y3) <= LEVEL * abs(x2 - x3)
-    return AREA[0] <= share <= AREA[1] and inside and level and bool(cv2.isContourConvex(np.int32(corners)))
+    return AREA[0] <= share <= AREA[1] and inside and level and bool(cv2.isContourConvex(np.int32(corners))) \
+        and table_shaped(corners)
+
+
+def table_shaped(corners: list) -> bool:
+    """Whether the outline looks like a table seen from a fixed camera: its sides splay toward the camera (SPLAY),
+    its far rail is not a sliver of the near one (FAR_SHARE), and it is not a flat line across the cloth (FLAT)."""
+    p = sorted(corners, key=lambda c: c[1])
+    (fl, fr), (nl, nr) = sorted(p[:2]), sorted(p[2:])
+    near, far = nr[0] - nl[0], fr[0] - fl[0]
+    height = (nl[1] + nr[1] - fl[1] - fr[1]) / 2
+    return near > 0 and max(nl[0] - fl[0], fr[0] - nr[0]) <= SPLAY * near and far >= FAR_SHARE * near \
+        and near <= FLAT * max(height, 1)
+
+
+def guess_view(corners: list) -> str:
+    """"side" when the long rails run across the picture (the near rail much wider than the table is deep), else
+    "end" (the camera behind a short rail)."""
+    p = sorted(corners, key=lambda c: c[1])
+    near = abs(p[2][0] - p[3][0])
+    height = (p[2][1] + p[3][1] - p[0][1] - p[1][1]) / 2
+    return "side" if near > SIDE_ASPECT * max(height, 1) else "end"
 
 
 def draw(frame: np.ndarray, corners: list) -> np.ndarray:
