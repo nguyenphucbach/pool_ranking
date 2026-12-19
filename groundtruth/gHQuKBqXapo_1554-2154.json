@@ -1,0 +1,135 @@
+{
+ "video": "gHQuKBqXapo_1554-2154.mp4",
+ "frame_count": 18061,
+ "total_balls": 10,
+ "notes": [
+  "Counted by the user on the counting page (outputs/count.html), converted from count_gHQuKBqXapo_1554-2154.json. TUNING SET. Pot times are the user's click: seen = click - 1 s, gone = click + 0.3 s. Ball colors not given."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "end": 6073,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 1641,
+     "gone": 1679
+    },
+    {
+     "ball": "?",
+     "seen": 2163,
+     "gone": 2202
+    },
+    {
+     "ball": "?",
+     "seen": 2836,
+     "gone": 2875
+    },
+    {
+     "ball": "?",
+     "seen": 3332,
+     "gone": 3371
+    },
+    {
+     "ball": "?",
+     "seen": 4436,
+     "gone": 4475
+    },
+    {
+     "ball": "?",
+     "seen": 4919,
+     "gone": 4958
+    },
+    {
+     "ball": "?",
+     "seen": 5351,
+     "gone": 5390
+    },
+    {
+     "ball": "?",
+     "seen": 5651,
+     "gone": 5690
+    },
+    {
+     "ball": "?",
+     "seen": 5975,
+     "gone": 6014
+    }
+   ]
+  },
+  {
+   "break": [
+    7447,
+    7454
+   ],
+   "end": 15549,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 11300,
+     "gone": 11339
+    },
+    {
+     "ball": "?",
+     "seen": 12001,
+     "gone": 12040
+    },
+    {
+     "ball": "?",
+     "seen": 12594,
+     "gone": 12633
+    },
+    {
+     "ball": "?",
+     "seen": 13003,
+     "gone": 13042
+    },
+    {
+     "ball": "?",
+     "seen": 13731,
+     "gone": 13770
+    },
+    {
+     "ball": "?",
+     "seen": 14200,
+     "gone": 14239
+    },
+    {
+     "ball": "?",
+     "seen": 14584,
+     "gone": 14623
+    },
+    {
+     "ball": "?",
+     "seen": 15010,
+     "gone": 15049
+    },
+    {
+     "ball": "?",
+     "seen": 15335,
+     "gone": 15374
+    }
+   ]
+  },
+  {
+   "break": [
+    17073,
+    17081
+   ],
+   "end": 18061,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 17160,
+     "gone": 17199,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 17581,
+     "gone": 17620
+    }
+   ]
+  }
+ ]
+}

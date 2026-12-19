@@ -30,16 +30,14 @@ class TableMapper:
 
     @staticmethod
     def order_points(pts: np.ndarray) -> np.ndarray:
-        """Sort 4 points into [tl, tr, br, bl]."""
+        """Sort 4 points into [tl, tr, br, bl]: the two highest in the image are the top ones, each pair left to
+        right. (Sorting by x + y and x - y broke on a side view seen at a low angle: the far rail is much shorter
+        than the near one, so the near-left corner has a smaller x + y than the far-left one.)"""
         pts = np.asarray(pts, dtype=np.float32).reshape(-1, 2)
-        rect = np.zeros((4, 2), dtype=np.float32)
-        s = pts.sum(axis=1)
-        rect[0] = pts[np.argmin(s)]
-        rect[2] = pts[np.argmax(s)]
-        diff = np.diff(pts, axis=1)
-        rect[1] = pts[np.argmin(diff)]
-        rect[3] = pts[np.argmax(diff)]
-        return rect
+        by_y = pts[np.argsort(pts[:, 1], kind="stable")]
+        top = by_y[:2][np.argsort(by_y[:2, 0])]
+        bottom = by_y[2:][np.argsort(by_y[2:, 0])]
+        return np.array([top[0], top[1], bottom[1], bottom[0]], dtype=np.float32)
 
     def map_point(self, x: float, y: float) -> Tuple[int, int]:
         """Image -> table coordinates."""

@@ -134,6 +134,13 @@ def mark_video(db: sqlite3.Connection, video_id: str, status: str, reason: str |
         db.execute("UPDATE videos SET status = ?, reason = ? WHERE id = ?", (status, reason, video_id))
 
 
+def drop_matches(db: sqlite3.Connection, source: str) -> int:
+    """Delete a source's saved matches (with their racks, pots and shots): an earlier analysis found a table that
+    analyzing it again does not. Returns how many."""
+    with db:
+        return db.execute("DELETE FROM matches WHERE source = ?", (source,)).rowcount
+
+
 def save_video(db: sqlite3.Connection, v: dict) -> None:
     """v: discover.check() output."""
     with db:
