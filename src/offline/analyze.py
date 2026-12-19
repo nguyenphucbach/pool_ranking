@@ -92,6 +92,9 @@ END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this 
 END_BEFORE_VALLEY = 2400  # ... or this far before it (the table left empty a while after balls were put back)
 BURST_POTS = 3  # balls gone this many within BURST_S seconds (not on the break): no shots, hands clearing the table ...
 BURST_S = 5  # ... the rack is over (won with balls left on it) and those balls are not pots
+DUPLICATE_PX = 12  # table px: two detections this close are one ball boxed twice
+COUNT_FROM_S, COUNT_TO_S = 6, 20  # seconds after the break: the balls have stopped, the next shot not yet played
+COUNT_SHARE = 90  # percentile of the balls seen per frame then: the balls on the table (a player in front hides some)
 
 
 def find_breaks(frames: list, fps: float | None = None) -> list:
@@ -486,6 +489,8 @@ def analyze(frames: list, rack_balls: int | None = None, fps: float | None = Non
         if brk is not None and rack_balls:
             unseen = rack_balls - sum(1 for c in balls if not c[0]["cue"])
             pots += [{"frame": brk, "pos": None, "color": None, "on_break": True} for _ in range(max(0, unseen))]
+        if brk is not None and rack_balls:
+            pots = _break_pots_by_count(frames, brk, pots, rack_balls, fps or 30)
         play = sorted(p["frame"] for p in pots if not p["on_break"])
         window = BURST_S * (fps or 30)
         cleared = next((play[i] for i in range(len(play) - BURST_POTS + 1)
@@ -498,6 +503,30 @@ def analyze(frames: list, rack_balls: int | None = None, fps: float | None = Non
         racks.append({"start": start, "break": brk, "end": end, "balls": len(balls),
                       "pots": sorted(pots, key=lambda p: p["frame"])})
     return racks
+
+
+def _on_table(fr: dict) -> int:
+    """Balls seen in a frame, a ball boxed twice counted once."""
+    seen = []
+    for b in fr["balls"]:
+        if all(np.hypot(b[0] - x, b[1] - y) > DUPLICATE_PX for x, y in seen):
+            seen.append((b[0], b[1]))
+    return len(seen)
+
+
+def _break_pots_by_count(frames: list, brk: int, pots: list, rack_balls: int, fps: float) -> list:
+    """Balls potted on the break = a full rack and the cue ball, less the balls on the table once they have stopped
+    (before the next shot's pot). The pots seen on the break are kept up to that many, the rest get the break's
+    frame. Unchanged when the table is seen too little then."""
+    play = [p["frame"] for p in pots if not p["on_break"]]
+    hi = min([brk + COUNT_TO_S * fps] + [f - fps for f in play])
+    n = [_on_table(fr) for fr in frames if brk + COUNT_FROM_S * fps <= fr["f"] <= hi]
+    if len(n) < 10:
+        return pots
+    want = max(0, rack_balls + 1 - int(round(np.percentile(n, COUNT_SHARE))))
+    seen = [p for p in pots if p["on_break"] and p["pos"] is not None][:want]
+    unseen = [{"frame": brk, "pos": None, "color": None, "on_break": True} for _ in range(want - len(seen))]
+    return seen + unseen + [p for p in pots if not p["on_break"]]
 
 
 def _still_at_edge(seg: dict, edges: list) -> int:

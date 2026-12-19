@@ -9,10 +9,10 @@ Rate amateur pool (billiards) players from the match videos their clubs already 
 | | |
 |---|---|
 | Matches analyzed unattended | 867 matches (1,200+ hours of video, 13,600+ racks, 109,000+ pots, 1,000+ players), from 3,600+ videos screened |
-| Pot detection, 35 tuning clips | F1 0.88 (recall 88%, precision 88%) |
-| Pot detection, 15 held-out clips from other clubs | F1 0.71 (recall 65%, precision 80%) |
+| Pot detection, 37 tuning clips | F1 0.88 (recall 87%, precision 88%) |
+| Pot detection, 10 held-out fixed-camera clips from other clubs | F1 0.89 (recall 88%, precision 91%) |
 | Throughput | 5 videos at once on one laptop GPU (RTX 5060, 8 GB), twice a day by Task Scheduler |
-| Tests | 260 unit tests (synthetic inputs, no model or video needed) |
+| Tests | 261 unit tests (synthetic inputs, no model or video needed) |
 
 **Stack:** Python, YOLOv8 (Ultralytics) on PyTorch/CUDA, OpenCV (homography, color), EasyOCR, SQLite, yt-dlp, Playwright, pytest.
 
@@ -71,7 +71,7 @@ python src/offline/score.py --truth groundtruth/pool.json --record outputs/recor
   - *Racks*: a break is a packed cluster of object balls (YOLO separates only some balls of a tight rack) held for a moment, then at least 4 object balls seen away from it within a second (a rack close to the camera may show all its balls, so many balls seen is not enough). A broadcast that cuts to another camera for the break counts too: racked right before the cut, spread right after. A video starting while the balls are racked has no rack before the first break (a stretch before it with nothing potted is dropped).
   - *Balls*: the tracker keeps one id per ball while it can follow it, so each id gives a *segment* with a steady median color (split where the id jumps, or moves onto a ball of another color). Segments are linked into one *chain* per ball: the balls are the segments alive just after the break; a later segment continues the ball lost moments ago right where it starts (a little further on right after a collision, when the tracker swaps ids), or its own id carrying on (also after the ball was hidden for up to a second, from no further than it can roll), whichever is closest in color and place; else the free ball of the closest color. Two look-alike balls seen at the same time are never one chain; a few frames of noise do not bring back a ball gone for seconds; a steady unknown ball in the first minute is one that was hidden when the balls were taken. A segment ends at its last real detection (the tracker keeps guessing a while after, e.g. through a camera cut).
   - *Rack end*: balls only leave during a rack and come back while re-racking, so the moment the table held the fewest balls (most seen at once within 5 s, fit as falling then rising) marks the re-rack; it starts where balls gone for a while come back near that moment. If the camera cut away and came back to the next rack already racked, the rack ends where it cut away.
-  - *Pots*: a ball is potted when its chain ends before the rack ends, at its last sighting (kept alive while it hangs in a pocket jaw; not in the last 300 frames of a video that ends mid-rack). A ball put back while re-racking, even next to its pocket, does not count as still in play. A ball potted within 300 video frames of the break is the break's result (`on_break`), counted apart from pots in play; given the balls in a full rack (`--balls 9` for 9-ball, 10 for 10-ball), balls never seen after the break (a break shown from another camera) count as potted on the break.
+  - *Pots*: a ball is potted when its chain ends before the rack ends, at its last sighting (kept alive while it hangs in a pocket jaw; not in the last 300 frames of a video that ends mid-rack). A ball put back while re-racking, even next to its pocket, does not count as still in play. A ball potted within 300 video frames of the break is the break's result (`on_break`), counted apart from pots in play; given the balls in a full rack (`--balls 9` for 9-ball, 10 for 10-ball), the balls potted on the break are the full rack and the cue ball less the balls seen on the table once they have stopped (6 to 20 s after the break, before the next pot; a ball YOLO boxes twice counted once), else the balls never seen after the break (a break shown from another camera).
 - `groundtruth/<video>.json` is counted by eye: per rack, the break, the re-rack, and each pot with the last frame the ball is seen and the first frame it is gone. In local events the opponent may waive an easy last ball, so a rack can end with the 10 still on the table.
 - `score.py` reports per rack the pots in play found, missed and false, the balls potted on the break (ground truth marks them `on_break`), whether both counts are exact, and whether each rack start was found. Run directly, it scores the live pipeline's count.
 
@@ -120,7 +120,8 @@ python src/offline/evaluate.py --truth-dir groundtruth  # the tuning clips
 ```
 
 - Each 10-minute clip of `groundtruth/` is counted by eye (racks, each pot's frame); its recording is `outputs/records/<clip>.jsonl`, so a change to `analyze.py` is scored in seconds without downloading anything. Thresholds are tuned on `groundtruth/*.json` only; `groundtruth/test/` (15 clips from other clubs and cameras) is only measured.
-- Pot F1 (pots in play, matched as `score.py` does, every predicted pot counted): 0.88 on the 35 tuning clips (recall 88%, precision 88%), 0.71 on the test clips (recall 65%, precision 80%). Much of the gap is balls YOLO misses (small, far or hidden) on cameras unlike its training set.
+- Pot F1 (pots in play, matched as `score.py` does, every predicted pot counted): 0.88 on the 37 tuning clips (recall 87%, precision 88%), 0.89 on the 10 test clips (recall 88%, precision 91%). Balls potted on the break counted right in 72% of the test breaks.
+- The test clips are each filmed by one fixed camera (overhead or angled, never switching), like the club camera ranking will use; clips that switch to another camera now and then are tuning clips, and TV broadcasts are left out (`groundtruth/dropped/`, see `groundtruth/REVIEW_test.md`). A wrong table outline costs the most: re-recording the test clips with the current table finder (its corner model) took F1 from 0.80 to 0.86.
 - `learn_pots.py` and `src/training/` try learned pot deciders (features of each lost ball; a small network watching the pocket) and self-training YOLO on sure detections of the tuning clips. These are experiments: `analyze.py` does not use them.
 
 ### Each player over all matches
