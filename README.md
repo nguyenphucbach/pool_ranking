@@ -8,11 +8,11 @@ Rate amateur pool (billiards) players from the match videos their clubs already 
 
 | | |
 |---|---|
-| Matches analyzed unattended | 580 (8,600+ racks, 71,000+ pots), from 2,600+ videos screened |
-| Pot detection, 26 tuning clips | F1 0.89 (recall 87%, precision 90%) |
-| Pot detection, 15 held-out clips from other clubs | F1 0.71 (recall 65%, precision 78%) |
-| Throughput | 4 videos at once on one laptop GPU (RTX 5060, 8 GB), twice a day by Task Scheduler |
-| Tests | 248 unit tests (synthetic inputs, no model or video needed) |
+| Matches analyzed unattended | 867 matches (1,200+ hours of video, 13,600+ racks, 109,000+ pots, 1,000+ players), from 3,600+ videos screened |
+| Pot detection, 35 tuning clips | F1 0.88 (recall 88%, precision 88%) |
+| Pot detection, 15 held-out clips from other clubs | F1 0.71 (recall 65%, precision 80%) |
+| Throughput | 5 videos at once on one laptop GPU (RTX 5060, 8 GB), twice a day by Task Scheduler |
+| Tests | 260 unit tests (synthetic inputs, no model or video needed) |
 
 **Stack:** Python, YOLOv8 (Ultralytics) on PyTorch/CUDA, OpenCV (homography, color), EasyOCR, SQLite, yt-dlp, Playwright, pytest.
 
@@ -98,7 +98,7 @@ python src/offline/discover.py            # search YouTube; fixed-camera pool ma
 python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "analyzed" or "failed"
 ```
 
-- `crawl.py --jobs 4` (the default) analyzes 4 videos at once (about 7.6 GB of an 8 GB GPU). Candidates go in this order: titles that give the players' ranks first, then the others, pro events last; within each, channels whose videos were analyzed more often than they failed go first. `--first TEXT` puts the videos whose address has TEXT before all others (default `facebook.com`; `""` for none).
+- `crawl.py --jobs 5` (the default) analyzes 5 videos at once on one 8 GB laptop GPU. Candidates go in this order: titles that give the players' ranks first, then the others, pro events last; within each, channels whose videos were analyzed more often than they failed go first. `--first TEXT` puts the videos whose address has TEXT before all others (default `facebook.com`; `""` for none).
 - `crawl.py` runs `run.py --url` on each candidate in a process of its own (one failure does not stop the others), with `--game` when the title says 9 or 10 ball. Its output goes to `outputs/logs/crawl/<id>.log`; a failed video keeps the error's last line as its `reason`.
 - Recording takes about as long as the video, or less (a 43-minute match took about 40 minutes in all).
 - `crawl.py --until 07:00` starts no new video after 7 in the morning. Before anything it checks that torch and EasyOCR load; three videos failing in a row are put back in the queue and the run stops (the machine, not the videos). The machine is kept from sleeping while it runs (a closed laptop lid may still sleep, as its power settings say).
@@ -120,7 +120,7 @@ python src/offline/evaluate.py --truth-dir groundtruth  # the tuning clips
 ```
 
 - Each 10-minute clip of `groundtruth/` is counted by eye (racks, each pot's frame); its recording is `outputs/records/<clip>.jsonl`, so a change to `analyze.py` is scored in seconds without downloading anything. Thresholds are tuned on `groundtruth/*.json` only; `groundtruth/test/` (15 clips from other clubs and cameras) is only measured.
-- Pot F1 (pots in play, matched as `score.py` does): 0.89 on the 26 tuning clips (recall 87%, precision 90%), 0.71 on the test clips (recall 65%, precision 78%). Much of the gap is balls YOLO misses (small, far or hidden) on cameras unlike its training set.
+- Pot F1 (pots in play, matched as `score.py` does, every predicted pot counted): 0.88 on the 35 tuning clips (recall 88%, precision 88%), 0.71 on the test clips (recall 65%, precision 80%). Much of the gap is balls YOLO misses (small, far or hidden) on cameras unlike its training set.
 - `learn_pots.py` and `src/training/` try learned pot deciders (features of each lost ball; a small network watching the pocket) and self-training YOLO on sure detections of the tuning clips. These are experiments: `analyze.py` does not use them.
 
 ### Each player over all matches

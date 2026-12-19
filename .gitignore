@@ -20,3 +20,6 @@ review_daihoi_train.html
 runs/**
 !runs/**/
 !runs/detect/train6/weights/best.pt
+
+# Local tools (FFmpeg DLLs for GPU decoding)
+tools/

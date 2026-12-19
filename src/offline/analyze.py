@@ -78,9 +78,11 @@ REVIVE_MIN = 8  # ... comes back only with a segment of at least this many detec
 NEAR_GAP = 60  # video frames: a new segment where a ball was lost this recently continues that ball
 STILL_PX = SAME_SPOT / 2  # table px: a new segment this close to where a ball was lost continues it, however late
 CUE_LIGHTNESS = 215  # median L above this = cue ball (never potted, comes back after a scratch)
+CUE_CHROMA = 45.0  # ... and its color this close to grey (a, b around 128): a bright yellow ball (1, 9) is no cue ball
 RETURN_GAP = 200  # video frames (~7 s at 30 fps): gone this long, then back away from where it was = put back on the table
 RETURNS_TO_END = 2  # this many returns within RETURN_WINDOW = re-racking
 RETURN_WINDOW = 450
+RETURNS_NO_VALLEY = 4  # with no valley (the video ends while re-racking), this many returns end the rack
 END_MARGIN = 30  # a ball seen this close to the rack end is still on the table
 CUT_MARGIN = 300  # ... this close (10 s at 30 fps) when the video ends mid-rack: no re-rack to tell a pot from a ball hidden
 EDGE_PX = 3 * SAME_SPOT  # a ball lost near the table edge and then seen in a jaw this close by
@@ -88,6 +90,8 @@ VALLEY_WINDOW = 150  # video frames: balls on the table ~ the most seen at once 
 VALLEY_RISE = 2  # balls: a re-rack brings at least this many back
 END_NEAR_VALLEY = 1200  # video frames (40 s at 30 fps): re-racking starts this close to the valley ...
 END_BEFORE_VALLEY = 2400  # ... or this far before it (the table left empty a while after balls were put back)
+BURST_POTS = 3  # balls gone this many within BURST_S seconds (not on the break): no shots, hands clearing the table ...
+BURST_S = 5  # ... the rack is over (won with balls left on it) and those balls are not pots
 
 
 def find_breaks(frames: list, fps: float | None = None) -> list:
@@ -262,7 +266,9 @@ def segments(frames: list, start: int, stop: int) -> list:
             color = np.median(colors, axis=0)
             cue = sum(1 for o in part if o[3] and o[2] is not None)
             out.append({"id": tid, "t0": part[0][0], "t1": part[-1][0], "p0": part[0][1], "p1": part[-1][1],
-                        "color": color, "n": len(colors), "cue": bool(color[0] > CUE_LIGHTNESS or cue > len(colors) / 2)})
+                        "color": color, "n": len(colors),
+                        "cue": bool((color[0] > CUE_LIGHTNESS or cue > len(colors) / 2)
+                                    and np.hypot(color[1] - 128, color[2] - 128) <= CUE_CHROMA)})
     return sorted(out, key=lambda s: s["t0"])
 
 
@@ -412,24 +418,29 @@ def find_rack_end(balls: list, stop: int, valley: int | None, at: int | None = N
     rack; a ball hanging in a pocket jaw is seen again right where it was, then carried off). A ball first seen
     well after `at` (when chains() took the balls; RETURN_GAP) near the valley comes back too: it was potted before the video
     started. Returns far from the valley are balls the tracker lost and found again. VALLEY_WINDOW after the valley
-    if no ball comes back near it, `stop` if there is no valley."""
-    if valley is None:
-        return stop
+    if no ball comes back near it. With no valley (the video ends while re-racking, so the balls never rise back),
+    RETURNS_NO_VALLEY returns anywhere within RETURN_WINDOW end the rack; `stop` if they never do."""
+    need = RETURNS_TO_END if valley is not None else RETURNS_NO_VALLEY
     returns = []
     for c in balls:
         if c[0]["cue"]:
             continue
-        if at is not None and c[0]["t0"] > at + RETURN_GAP and -END_BEFORE_VALLEY <= c[0]["t0"] - valley <= END_NEAR_VALLEY:
+        if valley is not None and at is not None and c[0]["t0"] > at + RETURN_GAP \
+                and -END_BEFORE_VALLEY <= c[0]["t0"] - valley <= END_NEAR_VALLEY:
             returns.append(c[0]["t0"])  # first seen only now: a ball potted before the video started, put back
             continue
         for a, b in zip(c, c[1:]):
-            if b["t0"] - a["t1"] >= RETURN_GAP and -END_BEFORE_VALLEY <= b["t0"] - valley <= END_NEAR_VALLEY                     and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
+            if b["t0"] - a["t1"] >= RETURN_GAP \
+                    and (valley is None or -END_BEFORE_VALLEY <= b["t0"] - valley <= END_NEAR_VALLEY) \
+                    and max(np.hypot(p[0] - a["p1"][0], p[1] - a["p1"][1]) for p in (b["p0"], b["p1"])) >= SAME_SPOT:
                 returns.append(b["t0"])
                 break
     returns.sort()
-    for k in range(len(returns) - RETURNS_TO_END + 1):
-        if returns[k + RETURNS_TO_END - 1] - returns[k] <= RETURN_WINDOW:
+    for k in range(len(returns) - need + 1):
+        if returns[k + need - 1] - returns[k] <= RETURN_WINDOW:
             return returns[k]
+    if valley is None:
+        return stop
     # the valley is read from the most balls seen within VALLEY_WINDOW, so the last ball's pot (the 9 dropping right
     # before re-racking) hides in it: the re-rack starts up to VALLEY_WINDOW after
     return min(valley + VALLEY_WINDOW, stop - 1)
@@ -475,6 +486,13 @@ def analyze(frames: list, rack_balls: int | None = None, fps: float | None = Non
         if brk is not None and rack_balls:
             unseen = rack_balls - sum(1 for c in balls if not c[0]["cue"])
             pots += [{"frame": brk, "pos": None, "color": None, "on_break": True} for _ in range(max(0, unseen))]
+        play = sorted(p["frame"] for p in pots if not p["on_break"])
+        window = BURST_S * (fps or 30)
+        cleared = next((play[i] for i in range(len(play) - BURST_POTS + 1)
+                        if play[i + BURST_POTS - 1] - play[i] <= window), None)
+        if cleared is not None:
+            pots = [p for p in pots if p["on_break"] or p["frame"] < cleared]
+            end = min(end, cleared)
         if brk is None and not pots and k + 1 < len(bounds) - 1:
             continue  # before the first break with nothing potted: the video starts while the balls are racked
         racks.append({"start": start, "break": brk, "end": end, "balls": len(balls),

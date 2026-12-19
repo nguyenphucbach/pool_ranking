@@ -82,3 +82,13 @@ def test_a_channel_s_success_is_its_share_of_videos_that_gave_a_match():
     for i, status in enumerate(["analyzed", "analyzed", "failed", "candidate"]):
         store.save_video(db, {"id": str(i), "url": "u", "channel": "club", "status": status})
     assert store.channel_success(db) == {"club": (2 + 1) / (3 + 2)}
+
+
+def test_dropping_a_source_deletes_its_matches_racks_and_pots():
+    db = store.connect(":memory:")
+    store.save_match(db, MATCH, RACKS)
+    store.save_match(db, dict(MATCH, source="https://example.com/other"), RACKS)
+    assert store.drop_matches(db, MATCH["source"]) == 1
+    assert db.execute("SELECT COUNT(*) FROM matches").fetchone() == (1,)
+    assert db.execute("SELECT COUNT(*) FROM racks").fetchone() == (2,)
+    assert db.execute("SELECT COUNT(*) FROM pots").fetchone() == (3,)

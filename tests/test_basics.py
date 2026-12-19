@@ -61,6 +61,13 @@ def test_order_points_any_click_order():
     assert ordered.tolist() == [[486, 284], [896, 284], [1080, 600], [250, 600]]
 
 
+def test_order_points_low_side_view():
+    """A side view at a low angle: the near-left corner has a smaller x + y than the far-left one."""
+    clicks = np.float32([[125, 538], [975, 372], [300, 372], [1150, 538]])
+    ordered = TableMapper.order_points(clicks)
+    assert ordered.tolist() == [[300, 372], [975, 372], [1150, 538], [125, 538]]
+
+
 def test_end_view_puts_long_rails_on_the_table_long_side():
     """Camera behind a short rail: the left and right image rails are the long rails, so side pockets sit on them."""
     tl, tr, br, bl = (486, 284), (896, 284), (1080, 600), (250, 600)

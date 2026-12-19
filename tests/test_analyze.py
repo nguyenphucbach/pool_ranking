@@ -309,3 +309,26 @@ def test_with_no_ball_put_back_the_rack_ends_a_valley_window_after_the_valley_no
         return {"cue": False, "t0": t0, "t1": t1, "p0": p, "p1": p}
     assert A.find_rack_end([[seg(2, 900, (300, 300))]], 2000, valley=800, at=2) == 800 + A.VALLEY_WINDOW
     assert A.find_rack_end([[seg(2, 900, (300, 300))]], 860, valley=800, at=2) == 859  # never past the next rack
+
+
+def test_a_bright_yellow_ball_is_no_cue_ball():
+    bright_yellow = (225, 120, 205)  # as light as the cue ball under a strong lamp, but yellow
+    frames = recording([(WHITE, [(1, 0, 100, (200, 200))]), (bright_yellow, [(2, 0, 100, (600, 200))])],
+                       range(0, 102, 2))
+    cue = {s["id"]: s["cue"] for s in A.segments(frames, 0, 1000)}
+    assert cue == {1: True, 2: False}
+
+
+def test_balls_cleared_by_hand_after_an_early_win_are_no_pots():
+    racked = [(RED, [(90 + k, 900, 1008, (300 + 22 * k, 250))]) for k in range(5)]
+    spread = [(c, [(10 + k, 1010, 1100, (300 + 40 * k, 250))]) for k, c in enumerate([YELLOW] * 4 + [RED] * 4)]
+    balls = racked + spread + [
+        (BLACK, [(3, 1010, 2000, (700, 300))]),  # potted at 2000: the winning ball
+        (BLUE, [(1, 1010, 3000, (200, 100))]),   # then the balls left are taken off the table within 2 s
+        (GOLD, [(5, 1010, 3030, (100, 450))]),
+        (GREEN, [(2, 1010, 3060, (500, 240))]),
+        (WHITE, [(4, 1010, 8990, (800, 200))]),
+    ]
+    rack = A.analyze(recording(balls, range(900, 9002, 2)), fps=30)[0]
+    assert [p["frame"] for p in rack["pots"] if p["frame"] > 1100] == [2000]
+    assert rack["end"] <= 3000

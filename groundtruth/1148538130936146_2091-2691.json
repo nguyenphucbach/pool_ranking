@@ -1,0 +1,106 @@
+{
+ "video": "1148538130936146_2091-2691.mp4",
+ "frame_count": 18033,
+ "total_balls": 10,
+ "notes": [
+  "Counted by the user on the counting page (outputs/count.html), converted from count_1148538130936146_2091-2691.json. TUNING SET. Pot times are the user's click: seen = click - 1 s, gone = click + 0.3 s. Ball colors not given."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "end": 2193,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 142,
+     "gone": 181
+    },
+    {
+     "ball": "?",
+     "seen": 525,
+     "gone": 563
+    },
+    {
+     "ball": "?",
+     "seen": 911,
+     "gone": 951
+    },
+    {
+     "ball": "?",
+     "seen": 1209,
+     "gone": 1247
+    },
+    {
+     "ball": "?",
+     "seen": 1532,
+     "gone": 1571
+    },
+    {
+     "ball": "?",
+     "seen": 1792,
+     "gone": 1831
+    },
+    {
+     "ball": "?",
+     "seen": 2055,
+     "gone": 2094
+    }
+   ]
+  },
+  {
+   "break": [
+    3870,
+    3878
+   ],
+   "end": 17123,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 3926,
+     "gone": 3965,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 7442,
+     "gone": 7481
+    },
+    {
+     "ball": "?",
+     "seen": 9743,
+     "gone": 9782
+    },
+    {
+     "ball": "?",
+     "seen": 10441,
+     "gone": 10480
+    },
+    {
+     "ball": "?",
+     "seen": 11398,
+     "gone": 11437
+    },
+    {
+     "ball": "?",
+     "seen": 16040,
+     "gone": 16079
+    },
+    {
+     "ball": "?",
+     "seen": 16380,
+     "gone": 16419
+    },
+    {
+     "ball": "?",
+     "seen": 16584,
+     "gone": 16623
+    },
+    {
+     "ball": "?",
+     "seen": 16962,
+     "gone": 17001
+    }
+   ]
+  }
+ ]
+}
