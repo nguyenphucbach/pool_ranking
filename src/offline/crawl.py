@@ -33,7 +33,7 @@ NET_FAULTS = ("Failed to resolve", "getaddrinfo failed", "timed out", "Connectio
 RUN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.py")
 # Videos analyzed at once. One video keeps one CPU core busy and leaves the GPU mostly idle, so several run side by
 # side about as fast as one alone (8 cores, 8 GB of GPU memory)
-JOBS = 4
+JOBS = 5
 POLL = 5  # seconds between looks at the running videos
 LOCK = os.path.join("outputs", "crawl.pid")  # the running crawl's process id
 
@@ -207,6 +207,9 @@ def main() -> None:
                 continue
             if last_line(stderr).startswith(VIDEO_FAULTS):  # the machine worked: the video is no fixed-camera match
                 store.mark_video(db, v["id"], "failed", last_line(stderr))
+                dropped = store.drop_matches(db, v["url"])  # an earlier run's numbers, from a table found wrong
+                if dropped:
+                    print(f"    {v['id']}: deleted its {dropped} match(es) saved by an earlier run", flush=True)
                 streak = []
                 if v.get("channel"):
                     faults[v["channel"]] = faults.get(v["channel"], 0) + 1

@@ -1,0 +1,40 @@
+# graphify: keep the code (src/, tests/) and the main docs (README.md, CLAUDE.md); skip data and outputs.
+
+# Images, video, PDFs and other binaries (frames cut from videos, screenshots, demo images)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.svg
+*.pdf
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.mov
+*.pt
+*.pkl
+*.npy
+*.npz
+
+# Data, outputs, models and local tools
+data/
+outputs/
+runs/
+models/
+tools/
+notebooks/
+docs/images/
+groundtruth/
+graphify-out/
+
+# Review pages and data files generated from matches
+review_*.html
+*.jsonl
+*.csv
+*.db
+
+# Settings and agent definitions, not project docs
+.claude/

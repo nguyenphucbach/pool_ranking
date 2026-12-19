@@ -14,6 +14,8 @@ in the video's title ("A (G) - B (H)", "A VS B") replace the board's names, whic
 the ranks written after them.
 """
 import argparse
+import contextlib
+import io
 import os
 import shutil
 import subprocess
@@ -39,6 +41,11 @@ DB = os.path.join("data", "stats.db")
 # 16 minutes of video or less; the wrong ones 0-5 pots per rack, or one rack in 21-161 minutes.
 MIN_POTS_PER_RACK = 6
 MAX_MINUTES_PER_RACK = 20
+# A video over EARLY_MINUTES * 1.5 long is given up after its first EARLY_MINUTES when they hold no rack, or under
+# EARLY_POTS_PER_RACK pots per rack. On 866 crawled videos this gave up 69 of the 148 not saved (75 hours of
+# recording spared) and 7 of the 712 saved: long livestreams that wait over half an hour before play.
+EARLY_MINUTES = 30
+EARLY_POTS_PER_RACK = 3
 
 
 def doubtful(racks: list, minutes: float) -> str | None:
@@ -51,6 +58,23 @@ def doubtful(racks: list, minutes: float) -> str | None:
     if minutes / len(racks) > MAX_MINUTES_PER_RACK:
         return f"{len(racks)} racks in {minutes:.0f} minutes (a wrong table outline?)"
     return None
+
+
+def give_up_early(rec: str) -> None:
+    """Called by record() once EARLY_MINUTES are recorded: SystemExit("not saved: ...") if they look wrong."""
+    header, frames = load_record(rec)
+    fps = header.get("fps") or 30.0
+    if header["frame_count"] / fps / 60 < EARLY_MINUTES * 1.5:
+        return
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            racks = analyze(frames, None, fps)
+    except Exception:  # noqa: BLE001 (too little seen to judge: record on)
+        return
+    pots = sum(len(r["pots"]) for r in racks)
+    if not racks or pots / len(racks) < EARLY_POTS_PER_RACK:
+        raise SystemExit(f"not saved: {len(racks)} racks, {pots} pots in the first {EARLY_MINUTES} minutes "
+                         f"(a wrong table outline, or another camera?)")
 
 
 def parse_time(text: str) -> float:
@@ -80,7 +104,7 @@ def download(url: str, start: float | None = None, end: float | None = None, bro
         opts["download_ranges"] = download_range_func(None, [(start or 0, end if end is not None else float("inf"))])
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
-        return ydl.prepare_filename(info), info.get("title")
+        return ydl.prepare_filename(info), discover.title_of(info)
 
 
 def cut(video: str, start: float, end: float | None) -> str:
@@ -127,7 +151,7 @@ def find_corners(video: str) -> list:
     frames = table_finder.sample_frames(video)
     if not frames:
         raise SystemExit(f"Cannot read frames of {video}")
-    corners = table_finder.find_corners(frames)
+    corners = table_finder.checked_corners(frames)
     os.makedirs(CORNERS, exist_ok=True)
     check = os.path.join(CORNERS, os.path.splitext(os.path.basename(video))[0] + ".jpg")
     cv2.imwrite(check, table_finder.draw(frames[len(frames) // 2], corners))
@@ -163,7 +187,7 @@ def main() -> None:
     a.add_argument("--score-boxes", help="the scoreboard's score digits of player A then B, in image px: "
                                          "'x1,y1,x2,y2 x1,y1,x2,y2' (same order as --players); gives each rack's winner "
                                          "(else found on the board)")
-    a.add_argument("--view", choices=("end", "side"), default="end")
+    a.add_argument("--view", choices=("end", "side"), help="where the camera stands (else guessed from the table's shape)")
     a.add_argument("--cookies-from-browser", metavar="BROWSER",
                    help="download with this browser's cookies (firefox; Chrome and Edge cannot be read)")
     a.add_argument("--rerecord",action="store_true", help="record again even if a recording exists")
@@ -186,12 +210,17 @@ def main() -> None:
 
     corners = parse_corners(args.corners) if args.corners else pick_corners(video) if args.click else find_corners(video)
     print(f"corners: --corners \"{' '.join(f'{x},{y}' for x, y in corners)}\"")
+    view = args.view or table_finder.guess_view(corners)
+    print(f"view: {view}")
 
     rec = os.path.join(RECORDS, os.path.splitext(os.path.basename(video))[0] + ".jsonl")
-    same = os.path.exists(rec) and [tuple(c) for c in load_record(rec)[0]["corners"]] == [tuple(c) for c in corners]
+    same = os.path.exists(rec) and [tuple(c) for c in load_record(rec)[0]["corners"]] == [tuple(c) for c in corners] \
+        and load_record(rec)[0].get("view", "end") == view
     if args.rerecord or not same:
         print(f"recording -> {rec}")
-        record(video, corners, rec, args.view)
+        whole = not (args.start or args.end)
+        record(video, corners, rec, view, check_at=EARLY_MINUTES * 60 if whole else None,
+               stop_if=give_up_early if whole else None)
     else:
         print(f"reusing {rec} (same corners)")
     header, frames = load_record(rec)

@@ -1,0 +1,183 @@
+{
+ "video": "3363479137374371_1341-1941.mp4",
+ "frame_count": 18033,
+ "total_balls": 10,
+ "notes": [
+  "Counted by the user on the counting page (outputs/count.html), converted from count_3363479137374371_1341-1941.json. TUNING SET. Pot times are the user's click: seen = click - 1 s, gone = click + 0.3 s. Ball colors not given."
+ ],
+ "racks": [
+  {
+   "break": null,
+   "end": 6088,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 1224,
+     "gone": 1263
+    },
+    {
+     "ball": "?",
+     "seen": 4012,
+     "gone": 4051
+    },
+    {
+     "ball": "?",
+     "seen": 4520,
+     "gone": 4559
+    },
+    {
+     "ball": "?",
+     "seen": 5067,
+     "gone": 5106
+    },
+    {
+     "ball": "?",
+     "seen": 5582,
+     "gone": 5621
+    },
+    {
+     "ball": "?",
+     "seen": 6000,
+     "gone": 6039
+    }
+   ]
+  },
+  {
+   "break": [
+    6779,
+    6786
+   ],
+   "end": 8475,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 6775,
+     "gone": 6814,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 6780,
+     "gone": 6819,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 6893,
+     "gone": 6932,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 7616,
+     "gone": 7655
+    },
+    {
+     "ball": "?",
+     "seen": 8056,
+     "gone": 8095
+    },
+    {
+     "ball": "?",
+     "seen": 8339,
+     "gone": 8379
+    }
+   ]
+  },
+  {
+   "break": [
+    9229,
+    9237
+   ],
+   "end": 13640,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 9231,
+     "gone": 9270,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 10439,
+     "gone": 10478
+    },
+    {
+     "ball": "?",
+     "seen": 10819,
+     "gone": 10858
+    },
+    {
+     "ball": "?",
+     "seen": 11379,
+     "gone": 11417
+    },
+    {
+     "ball": "?",
+     "seen": 11972,
+     "gone": 12011
+    },
+    {
+     "ball": "?",
+     "seen": 12327,
+     "gone": 12366
+    },
+    {
+     "ball": "?",
+     "seen": 12818,
+     "gone": 12857
+    },
+    {
+     "ball": "?",
+     "seen": 13175,
+     "gone": 13214
+    },
+    {
+     "ball": "?",
+     "seen": 13538,
+     "gone": 13577
+    }
+   ]
+  },
+  {
+   "break": [
+    14784,
+    14792
+   ],
+   "end": 18033,
+   "pots": [
+    {
+     "ball": "?",
+     "seen": 14780,
+     "gone": 14819,
+     "on_break": true
+    },
+    {
+     "ball": "?",
+     "seen": 15725,
+     "gone": 15764
+    },
+    {
+     "ball": "?",
+     "seen": 15790,
+     "gone": 15829
+    },
+    {
+     "ball": "?",
+     "seen": 16098,
+     "gone": 16137
+    },
+    {
+     "ball": "?",
+     "seen": 16791,
+     "gone": 16830
+    },
+    {
+     "ball": "?",
+     "seen": 17555,
+     "gone": 17594
+    }
+   ]
+  }
+ ]
+}

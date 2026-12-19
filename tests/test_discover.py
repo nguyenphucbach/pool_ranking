@@ -95,3 +95,11 @@ def test_a_given_link_is_judged_by_its_length_and_frames_not_its_title(monkeypat
     assert D.check(dict(post), None)["reason"] == "could not read frames"  # title passed, frames looked at
     assert D.check(dict(post, duration=60), None)["reason"].startswith("shorter than")
     assert D.check(dict(post, given=False), None)["reason"] is not None  # a searched one: its title counts
+
+
+def test_a_facebook_live_is_titled_by_its_post_text():
+    post = "🔴 TRỰC TIẾP: Hùng (C) vs Nam (D)\n🏆 Giải hạng C D\n\n#bida #pool"
+    assert D.title_of({"title": "Facebook Live", "description": post}) == "🔴 TRỰC TIẾP: Hùng (C) vs Nam (D) | 🏆 Giải hạng C D"
+    assert D.title_ranks(D.title_of({"title": "Facebook Live", "description": post})) == ["C", "D"]
+    assert D.title_of({"title": "A (G) vs B (H)", "description": post}) == "A (G) vs B (H)"
+    assert D.title_of({"title": "Facebook Live", "description": None}) == "Facebook Live"

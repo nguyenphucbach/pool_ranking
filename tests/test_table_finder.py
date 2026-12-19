@@ -65,3 +65,33 @@ def test_corners_covering_the_whole_frame_or_a_sliver_are_no_table():
     assert not T.plausible([(-371, 1587), (492, 572), (1081, 574), (241, 504)], (720, 1280))
     # a corner taken from a bump on the outline: the far side slopes steeply
     assert not T.plausible([(182, 413), (824, 175), (1067, 568), (238, 563)], (720, 1280))
+
+
+def test_guess_view_side_and_end():
+    assert T.guess_view([(300, 372), (975, 372), (1150, 538), (125, 538)]) == "side"  # a side view at a low angle
+    assert T.guess_view([(367, 18), (878, 16), (1090, 523), (76, 525)]) == "end"  # from behind a short rail
+
+
+def test_outlines_that_are_no_table():
+    assert T.table_shaped([(599, 174), (798, 169), (941, 695), (264, 695)])  # a high camera at the table's end
+    assert T.table_shaped([(300, 372), (975, 372), (1150, 538), (125, 538)])  # a side view at a low angle
+    assert not T.table_shaped([(100, 0), (1180, 0), (1000, 600), (280, 600)])  # widens away: took in the wall
+    assert not T.table_shaped([(148, 198), (169, 198), (292, 329), (21, 377)])  # a far rail of a few px
+    assert not T.table_shaped([(100, 400), (1100, 400), (1150, 440), (60, 440)])  # a line across the cloth
+
+
+def test_checked_corners_trusts_the_model_when_they_differ(monkeypatch, tmp_path):
+    frames = [np.zeros((720, 1280, 3), np.uint8)]
+    colour = [(300, 200), (980, 200), (1150, 600), (130, 600)]
+    weights = tmp_path / "w.pt"
+    weights.write_bytes(b"")
+    monkeypatch.setattr(T, "CORNER_MODEL", str(weights))
+    monkeypatch.setattr(T, "find_corners", lambda f: colour)
+    near = [(x + 10, y) for x, y in colour]
+    monkeypatch.setattr(T, "model_corners", lambda f: near)
+    assert T.checked_corners(frames) == colour  # they agree: the colour's outline
+    far = [(x + 200, y) for x, y in colour]
+    monkeypatch.setattr(T, "model_corners", lambda f: far)
+    assert T.checked_corners(frames) == far  # they differ: the model's
+    monkeypatch.setattr(T, "model_corners", lambda f: None)
+    assert not T.plausible(T.checked_corners(frames), frames[0].shape)  # no table seen
