@@ -1,12 +1,20 @@
-# Pool ranking (computer vision)
+# Pool Match Analytics | Computer Vision & Sports Analytics
+
+Track every ball, count pots on the break and identify rack winners from fixed-camera pool videos. The demo shows how balls per visit and the percentage of shots that pocket a ball translate into an experimental A–H player grade.
+
+[![Watch the full demo of ball tracking and top-down replay](docs/images/tracking.gif)](docs/demo.md)
+
+<p align="center">
+  <a href="docs/demo.md"><strong>▶ Watch Full Demo</strong></a>
+</p>
+
+## Key Results
 
 [![tests](https://github.com/nguyenphucbach/pool_ranking/actions/workflows/tests.yml/badge.svg)](https://github.com/nguyenphucbach/pool_ranking/actions/workflows/tests.yml)
 
-Rate amateur pool (billiards) players from the match videos their clubs already post. The system finds fixed-camera matches on YouTube and Facebook, detects and tracks every ball, works out each rack, pot, shot and foul, reads the scoreboard for the players and the score, and keeps every player's numbers in SQLite, with Elo ratings and a comparison of the Vietnamese amateur ranks (A best ... K).
+The demo shows a later local run on the same 10 development clips. It identified **15/16 rack winners**, counted **18/25 breaks** exactly and reached **0.838 micro F1** for pots in play. The table below records the earlier run for comparison.
 
-![YOLOv8 detections and the top-down table view](docs/images/detection.jpg)
-
-## Interim results
+### Interim results
 
 The local development build was evaluated on 10 fixed-camera clips. Both runs used the same saved ball detections. We reviewed errors on these clips during development, so these results still need validation on independent videos. The changes are not yet on `main`.
 
@@ -23,13 +31,23 @@ The current SQLite database contains **833 matches**, 13,117 racks, 105,342 pots
 
 **Throughput:** The scheduled pipeline runs five videos at once on an RTX 5060 laptop GPU (8 GB).
 
+## Technical Architecture
+
+Rate amateur pool (billiards) players from the match videos their clubs already post. The system finds fixed-camera matches on YouTube and Facebook, detects and tracks every ball, works out each rack, pot, shot and foul, reads the scoreboard for the players and the score, and keeps every player's numbers in SQLite, with Elo ratings and a comparison of the Vietnamese amateur ranks (A best ... K).
+
 **Stack:** Python, YOLOv8 (Ultralytics) on PyTorch/CUDA, OpenCV (homography, color), EasyOCR, SQLite, yt-dlp, Playwright, pytest.
+
+## Methodology
 
 **How it works, in short:** YOLO finds the balls and the cue stick in each frame; the four table corners (found from the picture) give a homography to a fixed top-down table; a tracker keeps one id per ball; a second pass over the whole recording links the tracks into one chain per ball, finds each break and re-rack, and calls a ball potted when its chain ends before the rack does.
 
 ![A saved match replayed in 2D, shot by shot](docs/images/replay.jpg)
 
-## Quick start
+**What separates grades H and G?** The demo compares each player's numbers with fixed thresholds. The H example averages **0.73 balls per visit** and pockets a ball on **42.1%** of non-break shots. The G example reaches **0.98** and **50.0%**. Both measures exclude balls pocketed on the break. The prototype assigns a grade only when both measures agree, independently of the opponent's rating or the match result.
+
+## Installation
+
+### Quick start
 
 ```bash
 python -m venv .venv
@@ -120,6 +138,10 @@ python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "
 - After many downloads in a row YouTube asks to "sign in to confirm you're not a bot". `--cookies-from-browser firefox` (on `nightly.py`, `crawl.py` or `run.py`) downloads with the cookies of a Firefox signed in to YouTube. Chrome's and Edge's cookies cannot be read (they are encrypted to the browser since 2024). Close Firefox before the run: while it is open, new cookies are not yet in the file yt-dlp reads. Signed in, YouTube gives video formats only once its JavaScript challenges are solved: that needs Node on PATH and `yt-dlp-ejs` (in requirements.txt).
 
 - Facebook: most matches of ranked (A–K) amateur players are posted on club pages, not YouTube. `facebook.py` scrolls the Videos and Live tabs of the pages in `data/facebook_pages.txt` (one URL per line) in a headless Chromium signed in with Firefox's Facebook cookies, and appends the new long-video links (not reels) to `data/facebook_links.txt`; `discover.py --urls-file data/facebook_links.txt --cookies-from-browser firefox` then checks them like search results (a given link is judged only by its length and its frames, not its title). `nightly.py` does both when `data/facebook_pages.txt` exists. Needs `playwright install chromium` once.
+
+## Evaluation & Limitations
+
+The A–H grading prototype shown in the demo is a local experiment. It assigned grades to 54 of 100 profiles, and 19 of those 54 matched the labels in video titles. The other 46 profiles remained ungraded. Title labels are unverified, and the system cannot reliably distinguish a safety from a missed shot.
 
 ### Earlier benchmarks on `main` (35 tuning clips and 15 test clips)
 
