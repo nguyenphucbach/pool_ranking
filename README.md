@@ -6,17 +6,26 @@ Rate amateur pool (billiards) players from the match videos their clubs already 
 
 ![YOLOv8 detections and the top-down table view](docs/images/detection.jpg)
 
-| | |
-|---|---|
-| Matches analyzed unattended | 867 matches (1,200+ hours of video, 13,600+ racks, 109,000+ pots, 1,000+ players), from 3,600+ videos screened |
-| Pot detection, 35 tuning clips | F1 0.88 (recall 88%, precision 88%) |
-| Pot detection, 15 held-out clips from other clubs | F1 0.71 (recall 65%, precision 80%) |
-| Throughput | 5 videos at once on one laptop GPU (RTX 5060, 8 GB), twice a day by Task Scheduler |
-| Tests | 260 unit tests (synthetic inputs, no model or video needed) |
+## Interim results
+
+The local development build was evaluated on 10 fixed-camera clips. Both runs used the same saved ball detections. We reviewed errors on these clips during development, so these results still need validation on independent videos. The changes are not yet on `main`.
+
+| Metric | Before | Latest local run |
+|---|---:|---:|
+| Correct rack winner (scoreboard side A or B) | 6/16 (37.5%) | **15/16 (93.75%)** |
+| Exact object-ball count on the break | 9/25 (36%) | **15/25 (60%)** |
+| Exact counts both on the break and in play | 8/26 (30.8%) | **11/26 (42.3%)** |
+| Pot detection in play, micro F1 | 0.828 | **0.832** |
+
+Of the 16 racks with a labeled winner, the latest run left one unresolved and assigned none to the wrong side. This check does not measure OCR accuracy for player names. For 147 labeled pots in play, recall was 81.0% and precision was 85.6%. All 277 local unit tests passed.
+
+The current SQLite database contains **833 matches**, 13,117 racks, 105,342 pots and 152,356 shots. It has a recorded winner for 5,261 racks (40.1% coverage). The database has not been reprocessed with the latest changes.
+
+**Throughput:** The scheduled pipeline runs five videos at once on an RTX 5060 laptop GPU (8 GB).
 
 **Stack:** Python, YOLOv8 (Ultralytics) on PyTorch/CUDA, OpenCV (homography, color), EasyOCR, SQLite, yt-dlp, Playwright, pytest.
 
-**How it works, in short:** YOLO finds the balls and the cue stick in each frame; the four table corners (found from the picture) give a homography to a fixed top-down table; a tracker keeps one id per ball; a second pass over the whole recording links the tracks into one chain per ball, finds each break and re-rack, and calls a ball potted when its chain ends before the rack does. Every change is scored against hand-counted clips, and thresholds are tuned only on the tuning set, never on the held-out one.
+**How it works, in short:** YOLO finds the balls and the cue stick in each frame; the four table corners (found from the picture) give a homography to a fixed top-down table; a tracker keeps one id per ball; a second pass over the whole recording links the tracks into one chain per ball, finds each break and re-rack, and calls a ball potted when its chain ends before the rack does.
 
 ![A saved match replayed in 2D, shot by shot](docs/images/replay.jpg)
 
@@ -112,14 +121,16 @@ python src/offline/crawl.py --limit 1     # run.py on the next candidate; then "
 
 - Facebook: most matches of ranked (A–K) amateur players are posted on club pages, not YouTube. `facebook.py` scrolls the Videos and Live tabs of the pages in `data/facebook_pages.txt` (one URL per line) in a headless Chromium signed in with Firefox's Facebook cookies, and appends the new long-video links (not reels) to `data/facebook_links.txt`; `discover.py --urls-file data/facebook_links.txt --cookies-from-browser firefox` then checks them like search results (a given link is judged only by its length and its frames, not its title). `nightly.py` does both when `data/facebook_pages.txt` exists. Needs `playwright install chromium` once.
 
-### How accurate: pot F1 on hand-counted clips
+### Earlier benchmarks on `main` (35 tuning clips and 15 test clips)
+
+These historical measurements used a different clip set from the interim results above. The following commands rerun pot evaluation with the recordings available locally.
 
 ```bash
-python src/offline/evaluate.py                          # held-out test clips: groundtruth/test/*.json
+python src/offline/evaluate.py                          # test clips: groundtruth/test/*.json
 python src/offline/evaluate.py --truth-dir groundtruth  # the tuning clips
 ```
 
-- Each 10-minute clip of `groundtruth/` is counted by eye (racks, each pot's frame); its recording is `outputs/records/<clip>.jsonl`, so a change to `analyze.py` is scored in seconds without downloading anything. Thresholds are tuned on `groundtruth/*.json` only; `groundtruth/test/` (15 clips from other clubs and cameras) is only measured.
+- Each 10-minute clip of `groundtruth/` is counted by eye (racks, each pot's frame); its recording is `outputs/records/<clip>.jsonl`, so a change to `analyze.py` is scored in seconds without downloading anything.
 - Pot F1 (pots in play, matched as `score.py` does, every predicted pot counted): 0.88 on the 35 tuning clips (recall 88%, precision 88%), 0.71 on the test clips (recall 65%, precision 80%). Much of the gap is balls YOLO misses (small, far or hidden) on cameras unlike its training set.
 - `learn_pots.py` and `src/training/` try learned pot deciders (features of each lost ball; a small network watching the pocket) and self-training YOLO on sure detections of the tuning clips. These are experiments: `analyze.py` does not use them.
 
@@ -222,7 +233,7 @@ pool-ranking/
 │   └── tracking/
 │       └── ball_tracker.py         # ID assignment
 ├── runs/detect/train6/weights/best.pt  # default model (only weights file in git)
-├── groundtruth/                    # hand-counted racks and pots per clip (test/: held out)
+├── groundtruth/                    # hand-counted racks and pots per clip (test/: evaluation clips)
 ├── tests/                          # pytest unit tests
 ├── requirements.txt
 ├── requirements-dev.txt            # + pytest
